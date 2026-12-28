@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 from urllib.error import HTTPError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 BUCKET = "isoline-releases"
@@ -128,7 +128,10 @@ def upload(cf, work, keys):
 def verify(release, keys):
     """Check the public host without using cf or passing account credentials."""
     def fetch(path, policy=None):
-        with urlopen(f"https://{HOST}/{path}", timeout=20) as response:
+        request = Request(f"https://{HOST}/{path}", headers={
+            "User-Agent": "ISOLINE/1.0 (+https://github.com/rezics/isoline)"
+        })
+        with urlopen(request, timeout=20) as response:
             cache = response.headers.get("Cache-Control", "")
             if response.status != 200 or (policy and policy not in cache):
                 raise ValueError(f"Unexpected status or cache policy: /{path}")

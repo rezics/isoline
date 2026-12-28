@@ -144,7 +144,9 @@ class ReleaseTest(unittest.TestCase):
         objects["data/latest.json"] = (self.dist / "data/latest.json").read_bytes()
         objects[""] = objects["en"] = b"<html>ISOLINE</html>"
 
-        def fetch(url, timeout):
+        def fetch(request, timeout):
+            self.assertIn("ISOLINE/", request.get_header("User-agent"))
+            url = request.full_url
             key = url.removeprefix(f"https://{release.HOST}/")
             if key not in objects:
                 raise HTTPError(url, 404, "Not Found", {}, None)
