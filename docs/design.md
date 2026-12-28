@@ -22,9 +22,10 @@ summit. The canvas and typography use paper and graphite tones.
 | Burnt Sienna | `#AE5224` | Highest relief, active time and brand accent |
 
 [The palette module](../src/palette.ts) adds working shades and a paper tint.
-The model, map cells and flat view use the same stops. Lighting changes the
-apparent color of the 3D faces. The simulation legend is illustrative.
-Measured columns use a single slate-green scale and explicit numeric labels.
+Terrain and directly measured tiles use the same scale. A separate lavender
+hatch marks estimates on the base so a reader can distinguish the evidence
+even when the surface is continuous. Warm gray indicates an unknown score.
+The table repeats the evidence status in words. Lighting affects the 3D faces.
 
 ## Space and time
 
@@ -32,7 +33,9 @@ Measured columns use a single slate-green scale and explicit numeric labels.
   separate the layers and isolate the base. The bottom slab remains pickable.
 - Draw the reference as a translucent plane with a line at its intersection
   with the mesh. Layer separation changes the display offset only.
-- Use the smooth surface for the illustrative field. Actual measurements
-  occupy separate columns. A missing value leaves the base exposed.
-- The flat view provides keyboard selection and numeric lookup. Reduced
-  motion disables the simulated transition between adjacent monthly frames.
+- Hold measured anchors fixed while smoothing the estimates on dense maps.
+  Columns and table values preserve the unsmoothed score. An unknown cell
+  never acquires a score from the interpolation above it.
+- The table provides keyboard selection and numeric lookup. Reduced motion
+  disables the transition between adjacent frames. Touch users can switch
+  views, inspect peaks and adjust the date without a mouse.

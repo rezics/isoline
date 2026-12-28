@@ -1,110 +1,255 @@
 import { strict as assert } from "node:assert";
+import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { preview } from "vite";
 
-const server = await preview({ preview: { host: "127.0.0.1", port: 0 } });
-const url = server.resolvedUrls.local[0];
+const server = process.env.SITE ? null : await preview({ preview: { host: "127.0.0.1", port: 0 } });
+const url = process.env.SITE || server.resolvedUrls.local[0];
 const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
 const failures = [];
-try {
-	for (const mobile of [false, true]) {
-		const page = await browser.newPage({
-			viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
-			isMobile: mobile,
-			hasTouch: mobile,
-			permissions: ["clipboard-read", "clipboard-write"],
-		});
-		page.setDefaultTimeout(8000);
-		page.on("pageerror", (error) => failures.push(error.message));
-		page.on("console", (msg) => {
-			if (msg.type() === "error") failures.push(msg.text());
-		});
-		await page.goto(url);
-		await page.waitForFunction(() => document.querySelector("canvas.scene")?.width > 300);
-		const button = (title) => page.getByTitle(title, { exact: true });
-		const click = async (name) => page.getByRole("button", { name, exact: true }).click();
-		assert.equal(
-			await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-			true,
-		);
-		const spacing = page.getByRole("slider", { name: "图层间距" });
-		const geometry = async () => page.locator("canvas.scene").screenshot();
-		const defaultLayers = await geometry();
-		await spacing.press("End");
-		assert.equal(await spacing.inputValue(), "3");
-		assert(!defaultLayers.equals(await geometry()), "Separating layers should move the surface");
-		await spacing.press("Home");
-		assert.equal(await spacing.inputValue(), "0.2");
-		assert(!defaultLayers.equals(await geometry()), "Closing the gap should move the surface");
-		await button("恢复默认间距").click();
-		assert.equal(await spacing.inputValue(), "1");
-		await click("单看底图");
-		assert(await spacing.isDisabled());
-		await page.locator("canvas.scene").click();
-		await page.locator(".inspector").waitFor();
-		await button("关闭详情").click();
-		await click("显示曲面");
-		if (!mobile) {
-			const center = { x: 215, y: 225, width: 940, height: 410 };
-			const capture = async () => {
-				await page.mouse.move(24, 28);
-				return page.screenshot({ clip: center, animations: "disabled" });
-			};
-			const home = await capture();
-			await page.mouse.move(700, 400);
-			await page.mouse.down();
-			await page.mouse.move(815, 458, { steps: 6 });
-			await page.mouse.up();
-			assert(!home.equals(await capture()), "Dragging should rotate the mesh");
-			await button("复位视角").click();
-			assert(home.equals(await capture()), "Reset should restore the original camera");
-		}
-		await button("人类基准面").click();
-		assert.equal(await button("人类基准面").getAttribute("aria-pressed"), "false");
-		await button("放大").click();
-		await button("复位视角").click();
-		await page.locator("canvas.scene").click();
-		await page.locator(".inspector").waitFor();
-		await button("关闭详情").click();
-		await button("播放").click();
-		await page.waitForFunction(
-			() => document.querySelector('input[aria-label="时间轴"]').value === "1",
-		);
-		await button("暂停").click();
-		await click("日");
-		const date = page.getByLabel("选择日期");
-		await date.fill("2025-08-07");
-		await button("后一天").click();
-		assert.equal(await date.inputValue(), "2025-08-08");
-		await click("实测峰值");
-		await button("平面视图").click();
-		await page.getByText("GPQA Diamond", { exact: false }).click();
-		const selected = page.locator(".inspector");
-		await selected.getByText(/2025-08-07 UTC/).waitFor();
-		await button("上个纪录日").click();
-		assert.equal(await date.inputValue(), "2025-08-07");
-		await button("分享视图").click();
-		const pinned = await page.evaluate(() => navigator.clipboard.readText());
-		assert.match(pinned, /release=[0-9a-f]{64}/);
-		await page.goto(pinned);
-		await selected.getByText("GPQA Diamond", { exact: true }).waitFor();
-		assert.equal(await date.inputValue(), "2025-08-07");
-		await button("关闭详情").click();
-		await button("数据来源").click();
-		await page.getByText("P90", { exact: true }).click();
-		await page.getByText(/与基准持平/).waitFor();
-		await page.getByText(/正确率第 75 百分位/).waitFor();
-		await button("关闭").click();
-		await button("方法说明").click();
-		await page.getByText("实测峰值怎么算？").waitFor();
-		await page.keyboard.press("Escape");
-		await button("三维视图").click();
-		await page.waitForFunction(() => document.querySelector("canvas.scene")?.width > 300);
-		await page.close();
-		console.log(mobile ? "Phone passed" : "Desktop passed");
+
+async function open(viewport, mobile = false) {
+	const p = await browser.newPage({
+		viewport,
+		isMobile: mobile,
+		hasTouch: mobile,
+		permissions: ["clipboard-read", "clipboard-write"],
+	});
+	p.setDefaultTimeout(18000);
+	p.on("pageerror", (e) => failures.push(e.message));
+	p.on("console", (e) => {
+		if (e.type() === "error") failures.push(e.text());
+	});
+	p.on("response", (r) => {
+		if (r.status() >= 400) failures.push(r.status() + " " + r.url());
+	});
+	return p;
+}
+async function visible(page) {
+	await page.waitForFunction(() => document.querySelector("canvas.scene")?.width > 300);
+	await page.evaluate(() => document.fonts.ready);
+}
+async function fits(p) {
+	assert(
+		await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+		"Page overflowed at " + p.url(),
+	);
+}
+async function exercise(mobile) {
+	const page = await open(
+		mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+		mobile,
+	);
+	const title = (name) => page.getByTitle(name, { exact: true });
+	const click = async (name) => page.getByRole("button", { name, exact: true }).click();
+	const esc = () => page.keyboard.press("Escape");
+	const choose = async (id) => {
+		await title("Switch map").click();
+		await page.locator('[data-map="' + id + '"]').click();
+	};
+	const inspect = page.locator(".inspector");
+	const count = async (k) => Number(await page.locator(".legend ." + k + " b").innerText());
+	const canvas = page.locator("canvas.scene");
+	await page.goto(url);
+	await visible(page);
+	await fits(page);
+	assert.equal(await page.locator("html").getAttribute("lang"), "en");
+	assert.equal(await count("measured"), 16);
+	assert.equal(await count("estimated"), 240);
+	const gap = page.getByRole("slider", { name: "Layer gap" });
+	const geometry = async () => {
+		await page.mouse.move(4, 4);
+		return canvas.screenshot();
+	};
+	const home = await geometry();
+	await gap.press("End");
+	assert.equal(await gap.inputValue(), "3");
+	assert(!home.equals(await geometry()), "Changing the layer gap should move the surface");
+	await gap.press("Home");
+	assert.equal(await gap.inputValue(), "0.2");
+	await title("Reset layer gap").click();
+	assert.equal(await gap.inputValue(), "1");
+	await click("Base only");
+	assert(await gap.isDisabled());
+	await canvas.click();
+	await inspect.waitFor();
+	await title("Close").click();
+	await click("Show surface");
+	if (!mobile) {
+		const labels = async () => {
+			await page.mouse.move(4, 4);
+			return page.locator("canvas.overlay").evaluate((node) => node.toDataURL());
+		};
+		const start = await labels();
+		await page.mouse.move(680, 400);
+		await page.mouse.down();
+		await page.mouse.move(805, 455, { steps: 6 });
+		await page.mouse.up();
+		assert(start !== (await labels()), "Dragging should orbit the mesh");
+		await title("Reset camera").click();
+		assert(start === (await labels()), "Reset must restore the original camera");
 	}
+	await title("Reference plane").click();
+	assert.equal(await title("Reference plane").getAttribute("aria-pressed"), "false");
+	await title("Zoom in").click();
+	await title("Reset camera").click();
+	await title("Play").click();
+	await page.waitForFunction(() => document.querySelector(".rail input").value === "1");
+	await title("Pause").click();
+	await click("Day");
+	const date = page.getByLabel("Choose date");
+	await date.fill("2025-08-07");
+	await title("Next day").click();
+	assert.equal(await date.inputValue(), "2025-08-08");
+	assert((await count("unknown")) > 0);
+	await choose("benchmarks");
+	await click("Table");
+	await page.getByRole("searchbox").fill("gpqa");
+	await title("GPQA Diamond").click();
+	await inspect.getByText("2025-08-07", { exact: true }).waitFor();
+	await title("Previous record day").click();
+	assert.equal(await date.inputValue(), "2025-08-07");
+	await title("Add to custom map").click();
+	await title("Share view").click();
+	const pinned = await page.locator("#permalink").inputValue();
+	assert.match(pinned, /release=[0-9a-f]{64}/);
+	assert.equal(new URL(pinned).searchParams.get("task"), "gpqa_diamond");
+	if (!mobile) {
+		await click("Copy link");
+		assert.equal(await page.evaluate(() => navigator.clipboard.readText()), pinned);
+	}
+	await page.goto(pinned);
+	await inspect.getByText("GPQA Diamond", { exact: true }).waitFor();
+	assert.equal(await date.inputValue(), "2025-08-07");
+	await title("Close").click();
+	await title("Sources").click();
+	assert.equal(await page.locator("dialog details").count(), 18);
+	await esc();
+	await title("Methodology").click();
+	await page.getByText("Reading the map").waitFor();
+	await esc();
+	await title("Language").click();
+	assert((await page.locator(".languages button").count()) >= 9);
+	await esc();
+	await title("3D terrain").click();
+	await visible(page);
+	if (!mobile) {
+		await title("Contours").click();
+		await page.locator("canvas[aria-label=Contours]").waitFor();
+		await title("Columns").click();
+		await page.locator("canvas[aria-label=Columns]").waitFor();
+		await title("3D terrain").click();
+		await title("Share view").click();
+		for (const kind of ["PNG", "CSV", "JSON"]) {
+			const down = page.waitForEvent("download");
+			await click(kind);
+			const blob = await readFile(await (await down).path());
+			assert(blob.length > 300);
+			if (kind === "PNG") assert.equal(blob.readUInt32BE(0), 0x89504e47);
+			if (kind === "JSON") assert.equal(JSON.parse(blob).rows.length, 16);
+		}
+		await esc();
+		await title("Compare").click();
+		await page.getByLabel("Baseline").fill("2025-05-01");
+		await page.locator(".compareForm").first().locator("button").click();
+		await page.getByText(/Δ 2025-05-01/).waitFor();
+		await title("Compare").click();
+		await page.locator("dialog select").selectOption("@OpenAI");
+		await page.getByText(/Δ @OpenAI/).waitFor();
+		await title("Compare").click();
+		await page.getByLabel("Release ID or link").fill(pinned);
+		await page.locator(".compareForm").last().locator("button").click();
+		await page
+			.getByText("Best by task · Δ " + new URL(pinned).searchParams.get("release").slice(0, 9))
+			.waitFor();
+		await title("Clear").click();
+		await page.locator(".rail input").press("End");
+		await choose("human");
+		await title("Filters").click();
+		await page.getByLabel("Reference", { exact: true }).selectOption("p90");
+		await click("Apply");
+		assert.equal(await count("measured"), 2);
+		await choose("frontier");
+		await title("Filters").click();
+		await page.getByLabel("Measured only").check();
+		await click("Apply");
+		assert.equal(await count("estimated"), 0);
+		assert.equal(await count("unknown"), 240);
+		await title("Clear").click();
+		await title("Explore").click();
+		await page.getByRole("searchbox").fill("Learning objectives");
+		await title("Learning objectives").click();
+		await inspect.getByText("Estimated", { exact: true }).waitFor();
+		await title("Add to custom map").click();
+		await title("Close").click();
+		await title("Switch map").click();
+		await page.locator("dialog").getByText("Custom map", { exact: true }).click();
+		assert.equal(await page.locator("dialog .pick").count(), 2);
+		await page.locator(".pick input").first().fill("3");
+		await click("Open map");
+		await title("Share view").click();
+		const custom = await page.locator("#permalink").inputValue();
+		assert.equal(
+			JSON.parse(new URL(custom).searchParams.get("collection"))["benchmarks/gpqa_diamond"],
+			3,
+		);
+		await page.goto(custom);
+		await visible(page);
+		assert.equal(await count("estimated"), 1);
+		assert.equal(await count("measured"), 1);
+		await title("Table").click();
+		await title("Switch map").click();
+		const maps = await page
+			.locator("dialog [data-map]")
+			.evaluateAll((b) =>
+				b.map((n) => [n.dataset.map, Number(n.querySelector("code").textContent)]),
+			);
+		await esc();
+		assert.equal(maps.length, 18);
+		for (const [id, n] of maps) {
+			await choose(id);
+			assert.equal(await page.locator(".finder tbody tr").count(), n, id);
+		}
+	}
+	await page.close();
+	console.log(mobile ? "Phone passed" : "Desktop, exports, comparisons and 18 map tables passed");
+}
+try {
+	await exercise(false);
+	await exercise(true);
+	const page = await open({ width: 360, height: 812 }, true);
+	for (const [locale, dir] of [
+		["zh-Hans", "ltr"],
+		["ar", "rtl"],
+		["de", "ltr"],
+	]) {
+		await page.goto(new URL(locale + "/?map=employment", url).href);
+		await visible(page);
+		await fits(page);
+		assert.equal(await page.locator("html").getAttribute("lang"), locale);
+		assert.equal(await page.locator("html").getAttribute("dir"), dir);
+		assert.notEqual(await page.locator("h1").innerText(), "US employment");
+	}
+	await page.close();
+	const unsupported = await browser.newPage();
+	await unsupported.addInitScript(() => {
+		const get = HTMLCanvasElement.prototype.getContext;
+		HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+			return type.startsWith("webgl") ? null : get.call(this, type, ...args);
+		};
+		Object.defineProperty(window, "localStorage", {
+			get() {
+				throw new Error("disabled");
+			},
+		});
+	});
+	await unsupported.goto(url);
+	await unsupported.getByText("3D is unavailable.", { exact: false }).waitFor();
+	assert.equal(await unsupported.locator(".finder tbody tr").count(), 256);
+	await unsupported.close();
+	console.log("Language routes, RTL and WebGL fallback passed");
 	assert.deepEqual(failures, []);
 } finally {
 	await browser.close();
-	await server.close();
+	await server?.close();
 }

@@ -1,13 +1,25 @@
 import * as T from "three";
-import { paint, levels, spectrum } from "./palette";
-import { type Frame, surface, formatValue } from "./terrain";
+import { cellPaint, hatch, levels, levelFor, spectrum } from "./palette";
+import {
+	containingCell,
+	interpolate,
+	lattice,
+	sameLayout,
+	regions,
+	type Region,
+	type Lattice,
+} from "./relief";
+import type { Cell, Frame } from "./terrain";
 
 const W = 18,
-	D = 7.6;
+	D = 7.6,
+	H = 4.45;
 const home = { yaw: -0.2, pitch: 0.318, zoom: 1, panX: 0, panY: 0 };
-const heightFor = (value: number) => 2.42 + 1.96 * value;
-const floorOfPeak = heightFor(1);
 const clamp = T.MathUtils.clamp;
+const centerX = (c: Cell) => (c.x + c.w / 2 - 0.5) * W;
+const centerZ = (c: Cell) => (c.y + c.h / 2 - 0.5) * D;
+const fontFamily = '"Manrope Variable","Noto Sans CJK SC",sans-serif';
+
 const vertexShader = `
 varying vec3 world;
 varying vec3 slope;
@@ -19,66 +31,157 @@ void main(){
 const fragmentShader = `
 varying vec3 world;
 varying vec3 slope;
-uniform bool showPlane;
+uniform bool contours;
+uniform bool strict;
+uniform float reference;
+uniform sampler2D coverage;
 uniform vec3 pigments[6];
 float meshLine(vec2 uv){
-  vec2 d=abs(fract(uv-.5)-.5)/fwidth(uv);
-  return 1.-smoothstep(.0,.76,min(d.x,d.y));
+  vec2 d=abs(fract(uv-.5)-.5)/max(fwidth(uv),vec2(.00001));
+  return 1.-smoothstep(.0,.74,min(d.x,d.y));
 }
 void main(){
-  float r=(world.y-2.42)/1.96;
+  vec2 uv=world.xz/vec2(${W.toFixed(2)},${D.toFixed(2)})+.5;
+  float known=textureLod(coverage,vec2(uv.x,1.-uv.y),strict||contours?0.:4.4).r;
+  float r=world.y/${H.toFixed(2)};
   vec3 ink=pigments[0];
   ${levels}
   vec3 n=normalize(slope);
-  float light=dot(n,normalize(vec3(-.6,1.,.34)));
-  ink*=.795+.255*light;
-  float grid=meshLine((world.xz+vec2(9.,3.8))*vec2(2.78,4.21));
-  ink=mix(ink, vec3(.13,.21,.20),grid*.26);
-  float isoline=abs(fract(r*6.-.5)-.5)/max(fwidth(r*6.),.001);
-  ink=mix(ink,vec3(1.,.98,.91),.66*(1.-smoothstep(0.,1.,isoline)));
-  if(showPlane) ink=mix(ink,vec3(.16,.22,.2),.83*(1.-smoothstep(.0,1.12,abs(r-1.)/max(fwidth(r),.001))));
-  gl_FragColor=vec4(ink,1.);
+  float light=dot(n,normalize(vec3(-.58,1.,.38)));
+  ink*=contours?.95+.09*light:.825+.235*light;
+  float grid=meshLine(uv*vec2(50.,32.));
+  if(!contours) ink=mix(ink,vec3(.13,.21,.20),grid*.22);
+  float d=max(fwidth(r),.00001);
+  float step=contours?15.:14.;
+  float isoline=abs(fract(r*step-.5)-.5)/(d*step);
+  if(d>.00002){
+    float level=1.-smoothstep(.0,1.1,isoline);
+    ink=mix(ink,contours?vec3(.22,.29,.27):vec3(1.,.98,.91),level*(contours?.55:.7));
+    if(reference>=0.) ink=mix(ink,vec3(.16,.22,.2),.86*(1.-smoothstep(.0,1.35,abs(r-reference)/d)));
+  }
+  if(strict && known<.5) discard;
+  // Unsupported spans remain visible as a pale veil. The color of a bridge
+  // must never give the impression of a new scored cell.
+  ink=mix(mix(ink,vec3(.83,.82,.78),.48),ink,known);
+  gl_FragColor=vec4(ink,mix(.26,1.,known));
 }`;
 
-function gridTexture(frame: Frame, ctx: CanvasRenderingContext2D, narrow: boolean) {
-	const { size, cells, measured } = frame;
-	const width = ctx.canvas.width,
-		height = ctx.canvas.height;
-	const w = width / size,
-		h = height / size;
-	ctx.fillStyle = "#faf9f3";
+function newTexture(width: number, height: number) {
+	const canvas = document.createElement("canvas");
+	canvas.width = width;
+	canvas.height = height;
+	const ctx = canvas.getContext("2d")!;
+	return { ctx, texture: new T.CanvasTexture(canvas) };
+}
+type SurfaceTexture = ReturnType<typeof newTexture>;
+
+function drawBase(
+	frame: Frame,
+	board: SurfaceTexture,
+	coverage: SurfaceTexture,
+	areas: Region[],
+	compact: boolean,
+) {
+	const { ctx } = board;
+	const { width, height } = ctx.canvas;
+	const mask = coverage.ctx;
+	const scale = mask.canvas.width / width;
+	mask.fillStyle = "black";
+	mask.fillRect(0, 0, mask.canvas.width, mask.canvas.height);
+	mask.fillStyle = "white";
+	ctx.fillStyle = "#fcfbf6";
 	ctx.fillRect(0, 0, width, height);
+	const stroke = frame.cells.length < 70 ? 2 : 1;
+	const showNames =
+		!compact &&
+		frame.mode === "terrain" &&
+		!frame.baseOnly &&
+		frame.cells.some((c) => c.value !== null && (!frame.strict || c.status === "measured"));
+	ctx.lineWidth = 1.65;
+	ctx.strokeStyle = hatch;
 	ctx.textAlign = "center";
 	ctx.textBaseline = "middle";
-
-	for (const [i, cell] of cells.entries()) {
-		const x = (i % size) * w,
-			z = Math.floor(i / size) * h;
-		const { fill, ink } = paint(cell.value, measured);
+	// Keep small leaves uncluttered. The screen-space name layer takes over
+	// when the map is magnified or the base is isolated.
+	for (const c of frame.cells) {
+		const x = c.x * width,
+			y = c.y * height,
+			w = c.w * width,
+			h = c.h * height;
+		const value =
+			c.status === "unknown" || (frame.strict && c.status === "estimated") ? null : c.value;
+		if (value !== null) {
+			// Snap shared edges once. Extending every rectangle by half a pixel
+			// leaks strict-mode fragments into adjacent missing cells.
+			const l = Math.round(x * scale),
+				t = Math.round(y * scale);
+			mask.fillRect(l, t, Math.round((x + w) * scale) - l, Math.round((y + h) * scale) - t);
+		}
+		const { fill, ink } = cellPaint(value, c.status, frame.delta);
+		const inset = Math.min(w / 8, h / 8, stroke * 0.5);
 		ctx.fillStyle = fill;
-		ctx.fillRect(x + 1, z + 1, w - 2, h - 2);
-		if (narrow && !measured && !frame.baseOnly) continue;
+		ctx.fillRect(x + inset, y + inset, w - 2 * inset, h - 2 * inset);
+		if (value !== null && c.status === "estimated") {
+			ctx.save();
+			ctx.beginPath();
+			ctx.rect(x, y, w, h);
+			ctx.clip();
+			ctx.globalAlpha = 0.37;
+			ctx.beginPath();
+			for (let i = -h; i < w; i += 13) {
+				ctx.moveTo(x + i, y + h);
+				ctx.lineTo(x + i + h, y);
+			}
+			ctx.stroke();
+			ctx.restore();
+		}
+		if (!showNames || areas.length || w < 85 || h < 30) continue;
+		const size = Math.min(27, h / 2.3, w / 4.4);
+		ctx.font = "580 " + size + "px " + fontFamily;
+		if (size < 12 || ctx.measureText(c.name).width > w * 1.6) continue;
 		ctx.save();
-		ctx.translate(x + w / 2, z + h * 0.49);
-		ctx.scale(1, frame.baseOnly ? 1.21 : measured ? 1 : 2.15);
-		ctx.font = measured
-			? "600 25px Manrope Variable, sans-serif"
-			: frame.baseOnly
-				? '550 29px "Noto Sans CJK SC",sans-serif'
-				: '500 26px "Noto Sans CJK SC",sans-serif';
 		ctx.fillStyle = ink;
-		ctx.fillText(cell.name, 0, 0, w * 0.92);
+		ctx.translate(x + w / 2, y + h / 2);
+		ctx.scale(1, 1.8);
+		ctx.fillText(c.name, 0, 0, w * 0.91);
 		ctx.restore();
 	}
+	for (const region of areas) {
+		const x = region.x * width,
+			y = region.y * height,
+			w = region.w * width,
+			h = region.h * height;
+		ctx.lineWidth = 2.8;
+		ctx.strokeStyle = "#fffdf6";
+		ctx.strokeRect(x, y, w, h);
+		if (!showNames || w < 165 || h < 92) continue;
+		ctx.save();
+		ctx.translate(x + w / 2, y + h / 2);
+		ctx.scale(1, 1.7);
+		ctx.font = "690 28px " + fontFamily;
+		const room = Math.min(w * 0.88, ctx.measureText(region.name).width);
+		if (ctx.measureText(region.name).width <= room * 1.5) {
+			ctx.fillStyle = "rgba(255,253,246,.88)";
+			ctx.beginPath();
+			ctx.roundRect(-room / 2 - 9, -20, room + 18, 40, 5);
+			ctx.fill();
+			ctx.fillStyle = "#243435";
+			ctx.fillText(region.name, 0, 0, room);
+		}
+		ctx.restore();
+	}
+	board.texture.needsUpdate = true;
+	coverage.texture.needsUpdate = true;
 }
 
 export type MapControls = {
 	reset: () => void;
 	zoom: (factor: number) => void;
+	focus: (index: number) => void;
 	update: (frame: Frame) => void;
+	snapshot: () => HTMLCanvasElement;
 	dispose: () => void;
 };
-
 export function createMap(
 	canvas: HTMLCanvasElement,
 	overlay: HTMLCanvasElement,
@@ -93,37 +196,40 @@ export function createMap(
 		width = 0,
 		height = 0;
 	const view = { ...home };
-	const pitchDefault = () => (frame.measured ? 1.03 : frame.baseOnly ? 1.065 : home.pitch);
-	const gap = () => (frame.measured || frame.baseOnly ? 0 : 3.75 * frame.separation - 2.42);
-	view.pitch = pitchDefault();
 	let hover = -1;
+	const board = newTexture(2048, 1024);
+	const coverage = newTexture(1024, 512);
+	board.texture.colorSpace = T.SRGBColorSpace;
+	board.texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+	coverage.texture.generateMipmaps = true;
+	coverage.texture.minFilter = T.LinearMipmapLinearFilter;
+	const base = new T.Mesh(
+		new T.PlaneGeometry(W, D).rotateX(-Math.PI / 2),
+		new T.MeshBasicMaterial({ map: board.texture }),
+	);
+	scene.add(base);
+	const uniforms = {
+		contours: { value: false },
+		strict: { value: false },
+		reference: { value: -1 },
+		coverage: { value: coverage.texture },
+		pigments: {
+			value: spectrum.map((rgb) => new T.Vector3().fromArray(rgb).multiplyScalar(1 / 255)),
+		},
+	};
 	const surfaceMesh = new T.Mesh(
-		new T.PlaneGeometry(W, D, 180, 110).rotateX(-Math.PI / 2),
+		new T.BufferGeometry(),
 		new T.ShaderMaterial({
 			vertexShader,
 			fragmentShader,
-			uniforms: {
-				showPlane: { value: true },
-				pigments: {
-					value: spectrum.map((rgb) => new T.Vector3().fromArray(rgb).multiplyScalar(1 / 255)),
-				},
-			},
+			uniforms,
+			transparent: true,
 			side: T.DoubleSide,
+			forceSinglePass: true,
 		}),
 	);
+	surfaceMesh.renderOrder = 1;
 	scene.add(surfaceMesh);
-	const gridCanvas = document.createElement("canvas");
-	gridCanvas.width = 2048;
-	gridCanvas.height = 1024;
-	const grid = gridCanvas.getContext("2d")!;
-	const texture = new T.CanvasTexture(gridCanvas);
-	texture.colorSpace = T.SRGBColorSpace;
-	texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-	const base = new T.Mesh(
-		new T.PlaneGeometry(W, D).rotateX(-Math.PI / 2),
-		new T.MeshBasicMaterial({ map: texture }),
-	);
-	scene.add(base);
 	const pedestal = new T.Mesh(
 		new T.BoxGeometry(W, 0.33, D),
 		new T.ShaderMaterial({
@@ -160,6 +266,14 @@ export function createMap(
 	);
 	shadow.position.set(0.13, -0.41, 0.14);
 	scene.add(shadow);
+	function lines(coords: number[], color: number, opacity: number) {
+		const geometry = new T.BufferGeometry();
+		geometry.setAttribute("position", new T.Float32BufferAttribute(coords, 3));
+		return new T.LineSegments(
+			geometry,
+			new T.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false }),
+		);
+	}
 	const plane = new T.Mesh(
 		new T.PlaneGeometry(W + 0.72, D + 0.7).rotateX(-Math.PI / 2),
 		new T.MeshBasicMaterial({
@@ -170,105 +284,100 @@ export function createMap(
 			side: T.DoubleSide,
 		}),
 	);
-	plane.position.y = floorOfPeak;
-	const gridLines: number[] = [];
-	const [left, right, top, bottom] = [-W / 2 - 0.36, W / 2 + 0.36, -D / 2 - 0.35, D / 2 + 0.35];
+	const gridLines: number[] = [],
+		guideLines: number[] = [];
+	const right = W / 2 + 0.36,
+		bottom = D / 2 + 0.35;
 	for (let i = 0; i <= 20; i++) {
-		const x = left + ((right - left) * i) / 20,
-			z = top + ((bottom - top) * i) / 20;
-		gridLines.push(x, 0, top, x, 0, bottom, left, 0, z, right, 0, z);
+		const x = (i / 10 - 1) * right,
+			z = (i / 10 - 1) * bottom;
+		gridLines.push(x, 0, -bottom, x, 0, bottom, -right, 0, z, right, 0, z);
 	}
-	function lines(coords: number[], color: number, opacity: number) {
-		const geometry = new T.BufferGeometry();
-		geometry.setAttribute("position", new T.Float32BufferAttribute(coords, 3));
-		return new T.LineSegments(
-			geometry,
-			new T.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false }),
-		);
-	}
-	plane.add(
-		lines(gridLines, 0x5d706f, 0.28),
-		lines(
-			[
-				left,
-				0,
-				top,
-				right,
-				0,
-				top,
-				right,
-				0,
-				top,
-				right,
-				0,
-				bottom,
-				right,
-				0,
-				bottom,
-				left,
-				0,
-				bottom,
-				left,
-				0,
-				bottom,
-				left,
-				0,
-				top,
-			],
-			0x445c5e,
-			0.82,
-		),
+	for (const x of [-W / 2, W / 2])
+		for (const z of [-D / 2, D / 2]) guideLines.push(x, 0, z, x, 1, z);
+	const edge = [-right, 0, -bottom, right, 0, -bottom, right, 0, bottom, -right, 0, bottom];
+	const outline = new T.LineLoop(
+		new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(edge, 3)),
+		new T.LineBasicMaterial({
+			color: 0x445c5e,
+			transparent: true,
+			opacity: 0.82,
+			depthWrite: false,
+		}),
 	);
-	scene.add(plane);
-	const guides = lines(
-		[
-			left + 0.36,
-			0,
-			top + 0.35,
-			left + 0.36,
-			floorOfPeak,
-			top + 0.35,
-			right - 0.36,
-			0,
-			top + 0.35,
-			right - 0.36,
-			floorOfPeak,
-			top + 0.35,
-			left + 0.36,
-			0,
-			bottom - 0.35,
-			left + 0.36,
-			floorOfPeak,
-			bottom - 0.35,
-			right - 0.36,
-			0,
-			bottom - 0.35,
-			right - 0.36,
-			floorOfPeak,
-			bottom - 0.35,
-		],
-		0x636f68,
-		0.29,
-	);
-	scene.add(guides);
-	const columns = Array.from({ length: 16 }, (_, i) => {
-		const cube = new T.Mesh(
-			new T.BoxGeometry(W / 4 - 0.17, 1, D / 4 - 0.1),
-			new T.MeshStandardMaterial({ roughness: 0.78 }),
-		);
-		cube.position.set(
-			(((i % 4) + 0.5) / 4 - 0.5) * W,
-			0,
-			((Math.floor(i / 4) + 0.5) / 4 - 0.5) * D,
-		);
-		cube.userData.index = i;
-		scene.add(cube);
-		return cube;
-	});
-	const sun = new T.DirectionalLight(0xffffff, 2.15);
+	plane.add(lines(gridLines, 0x5d706f, 0.28), outline);
+	plane.renderOrder = 2;
+	const guides = lines(guideLines, 0x636f68, 0.29);
+	scene.add(plane, guides);
+	const cubeGeometry = new T.BoxGeometry(1, 1, 1);
+	const cubeMaterial = new T.MeshStandardMaterial({ roughness: 0.78 });
+	const cube = new T.Object3D();
+	const color = new T.Color();
+	let columns = new T.InstancedMesh(cubeGeometry, cubeMaterial, Math.max(1, initial.cells.length));
+	const indices: number[] = [];
+	scene.add(columns);
+	const sun = new T.DirectionalLight(0xfffcf9, 2);
 	sun.position.set(-4, 12, 6);
-	scene.add(new T.AmbientLight(0xe2f5ff, 1.79), sun);
-
+	scene.add(new T.AmbientLight(0xe2f5ff, 1.8), sun);
+	const useColumns = () => frame.mode === "columns" && !frame.baseOnly;
+	const useContours = () => frame.mode === "contours" && !frame.baseOnly;
+	const topLevel = () => (frame.delta ? 0.5 : 0);
+	const heightFor = (value: number) => levelFor(value, frame.delta) * (useColumns() ? 2.25 : H);
+	const gap = () =>
+		frame.baseOnly || useColumns() ? 0 : useContours() ? 0.02 : 3.75 * frame.separation;
+	const active = (c: Cell) =>
+		c.value !== null && c.status !== "unknown" && !(frame.strict && c.status === "estimated");
+	const useBase = () => frame.baseOnly || (!columns.visible && !surfaceMesh.visible);
+	function updateColumns() {
+		if (columns.instanceMatrix.count < frame.cells.length) {
+			scene.remove(columns);
+			columns.dispose();
+			columns = new T.InstancedMesh(cubeGeometry, cubeMaterial, frame.cells.length);
+			scene.add(columns);
+		}
+		indices.length = 0;
+		for (const [i, c] of frame.cells.entries()) {
+			if (!active(c)) continue;
+			const start = topLevel() * 2.25,
+				end = heightFor(c.value!);
+			const w = W * c.w,
+				h = D * c.h;
+			cube.scale.set(
+				w - Math.min(w * 0.055, 0.075),
+				Math.max(0.023, Math.abs(end - start)),
+				h - Math.min(h * 0.055, 0.055),
+			);
+			cube.position.set(centerX(c), (end + start) / 2, centerZ(c));
+			cube.updateMatrix();
+			columns.setMatrixAt(indices.length, cube.matrix);
+			columns.setColorAt(indices.length, color.set(cellPaint(c.value, c.status, frame.delta).fill));
+			indices.push(i);
+		}
+		columns.count = indices.length;
+		columns.instanceMatrix.needsUpdate = true;
+		if (columns.instanceColor) columns.instanceColor.needsUpdate = true;
+		columns.computeBoundingSphere();
+		columns.visible = !!columns.count;
+	}
+	let mesh: Lattice | undefined;
+	let areas: Region[] = [];
+	function prepareMesh() {
+		const dense = frame.cells.length > 400;
+		mesh = lattice(frame.cells, dense ? 214 : 165, dense ? 135 : 101);
+		const vertices = new Float32Array(mesh.u.length * 3);
+		for (let i = 0; i < mesh.u.length; i++) {
+			vertices[3 * i] = (mesh.u[i]! - 0.5) * W;
+			vertices[3 * i + 2] = (mesh.v[i]! - 0.5) * D;
+		}
+		surfaceMesh.geometry.dispose();
+		const geometry = new T.BufferGeometry();
+		geometry.setIndex(mesh.indices);
+		geometry.setAttribute(
+			"position",
+			new T.BufferAttribute(vertices, 3).setUsage(T.DynamicDrawUsage),
+		);
+		surfaceMesh.geometry = geometry;
+	}
 	const ray = new T.Raycaster();
 	const scratch = new T.Vector3();
 	function project(x: number, y: number, z: number) {
@@ -276,17 +385,31 @@ export function createMap(
 		return [((scratch.x + 1) * width) / 2, ((1 - scratch.y) * height) / 2] as const;
 	}
 	function anchor(i: number) {
-		const s = frame.size;
-		return project(
-			(((i % s) + 0.5) / s - 0.5) * W,
-			frame.measured
-				? frame.cells[i]?.run
-					? columns[i]!.scale.y
-					: 0
-				: frame.baseOnly
-					? 0
-					: heightFor(frame.cells[i]!.value!) + gap(),
-			((Math.floor(i / s) + 0.5) / s - 0.5) * D,
+		const c = frame.cells[i]!;
+		const elevation =
+			surfaceMesh.visible && mesh && active(c)
+				? surfaceMesh.geometry.getAttribute("position").getY(mesh.first + i) * surfaceMesh.scale.y +
+					gap()
+				: columns.visible && active(c)
+					? Math.max(topLevel() * 2.25, heightFor(c.value!))
+					: 0;
+		return project(centerX(c), elevation, centerZ(c));
+	}
+	type Box = { x: number; y: number; w: number; h: number };
+	const placed: Box[] = [];
+	function available(b: Box, pad = 3) {
+		return (
+			b.x > 2 &&
+			b.y > 2 &&
+			b.x + b.w < width - 2 &&
+			b.y + b.h < height - 2 &&
+			!placed.some(
+				(p) =>
+					p.x + p.w + pad > b.x &&
+					p.y + p.h + pad > b.y &&
+					b.x + b.w + pad > p.x &&
+					b.y + b.h + pad > p.y,
+			)
 		);
 	}
 	function line(x: number, y: number, dx: number, dy: number, color: string) {
@@ -296,134 +419,319 @@ export function createMap(
 		ctx.strokeStyle = color;
 		ctx.stroke();
 	}
-	function label(i: number, dx: number, dy: number, active = false) {
-		const cell = frame.cells[i];
-		if (!cell) return;
-		const [x, y] = anchor(i);
-		const font = width < 650 ? 11 : 13;
-		const name = cell.name,
-			value = formatValue(cell.value, frame.measured);
-		ctx.textAlign = "left";
-		ctx.textBaseline = "middle";
-		ctx.font = "600 " + font + 'px "Manrope Variable","Noto Sans CJK SC",sans-serif';
-		const nw = ctx.measureText(name).width;
-		const w = nw + ctx.measureText(value).width + 30;
-		const lx = clamp(x + dx - (dx > 0 ? 0 : dx === 0 ? w / 2 : w), 5, width - w - 5);
-		const ly = clamp(y + dy, !active && width > 760 ? 49 : 18, height - 18);
-		line(x, y, clamp(x, lx + 12, lx + w - 12), ly, "#435250");
+	function pin(x: number, y: number, r = 4) {
 		ctx.beginPath();
-		ctx.arc(x, y, 4, 0, Math.PI * 2);
-		ctx.fillStyle = "#2f3e41";
+		ctx.arc(x, y, r, 0, Math.PI * 2);
+		ctx.fillStyle = "#2e3e41";
 		ctx.fill();
-		ctx.strokeStyle = "white";
-		ctx.lineWidth = 1.8;
+		ctx.strokeStyle = "#fffdf9";
+		ctx.lineWidth = 1.55;
 		ctx.stroke();
 		ctx.lineWidth = 1;
+	}
+	function fit(text: string, w: number) {
+		if (ctx.measureText(text).width <= w) return text;
+		const chars = Array.from(text);
+		let lo = 0,
+			hi = chars.length;
+		while (hi > lo + 1) {
+			const m = (lo + hi) >> 1;
+			if (ctx.measureText(chars.slice(0, m).join("") + "…").width > w) hi = m;
+			else lo = m;
+		}
+		return chars.slice(0, lo).join("").trimEnd() + "…";
+	}
+	function readout(c: Cell) {
+		if (!active(c)) return "—";
+		return c.status === "estimated" && !/^[≈~]/.test(c.display) ? "≈" + c.display : c.display;
+	}
+	function label(i: number, highlight: boolean) {
+		const c = frame.cells[i]!;
+		const [x, y] = anchor(i);
+		if (x < 0 || y < 0 || x > width || y > height) return false;
+		const font = width < 650 ? 11 : 12.5;
+		ctx.font = "650 " + font + "px " + fontFamily;
+		const value = readout(c);
+		const vw = ctx.measureText(value).width;
+		const name = fit(c.name, Math.min(highlight ? 350 : 147, width - 52 - vw));
+		const nw = ctx.measureText(name).width,
+			w = nw + vw + 30;
+		const side = x < width * 0.5 ? -1 : 1;
+		const lx = (offset: number) =>
+			clamp(x + offset - (offset > 0 ? 0 : offset === 0 ? w / 2 : w), 5, width - w - 5);
+		const candidates = (highlight || width < 560 ? [0] : [26 * side, -26 * side, 0]).map(
+			(offset) => ({
+				x: lx(offset),
+				y: clamp(y - (width < 560 ? 50 : 62), width > 760 ? 46 : 7, height - 34),
+				w,
+				h: 30,
+			}),
+		);
+		if (highlight && y < candidates[0]!.y + 38) candidates[0]!.y = y + 20;
+		const box = highlight
+			? candidates[0]
+			: candidates.find(
+					(b) => available(b, 11) && (b.y + b.h < y - 6 || b.x > x + 6 || b.x + b.w < x - 6),
+				);
+		if (!box) return false;
+		const cy = box.y + 15;
+		placed.push(box);
+		placed.push({ x: x - 4, y: y - 4, w: 8, h: 8 });
+		line(x, y, clamp(x, box.x + 12, box.x + w - 12), cy, "#435250");
+		pin(x, y);
 		ctx.beginPath();
-		ctx.roundRect(lx, ly - 15, w, 30, 3);
+		ctx.roundRect(box.x, box.y, w, 30, 3);
 		ctx.shadowColor = "rgba(13,61,79,.18)";
-		ctx.shadowBlur = 10;
+		ctx.shadowBlur = 9;
 		ctx.shadowOffsetY = 2;
-		ctx.fillStyle = active ? "#263836" : "rgba(255,255,255,.97)";
+		ctx.fillStyle = highlight ? "#263836" : "rgba(255,255,255,.97)";
 		ctx.fill();
 		ctx.shadowBlur = 0;
 		ctx.shadowOffsetY = 0;
-		ctx.fillStyle = active ? "#fff" : "#263836";
-		ctx.fillText(name, lx + 10, ly);
-		ctx.fillStyle = active ? "#f5bf91" : "#9b421d";
-		ctx.fillText(value, lx + 19 + nw, ly);
+		ctx.textAlign = "left";
+		ctx.textBaseline = "middle";
+		ctx.fillStyle = highlight ? "#fff" : "#263836";
+		ctx.fillText(name, box.x + 10, cy);
+		ctx.fillStyle = highlight ? "#f9cd9e" : "#9b421d";
+		ctx.fillText(value, box.x + 19 + nw, cy);
+		return true;
 	}
+	function marker(i: number) {
+		const c = frame.cells[i]!;
+		const [x, y] = project(centerX(c), 0, centerZ(c));
+		const [u, v] = anchor(i);
+		if (surfaceMesh.visible && !useContours() && active(c)) {
+			ctx.setLineDash([3, 4]);
+			line(u, v, x, y, "#34454c");
+			ctx.setLineDash([]);
+			pin(x, y, 3.5);
+		}
+		if (useBase() || useContours() || !active(c) || (!useColumns() && view.pitch < 0.66)) {
+			ctx.beginPath();
+			const left = (c.x - 0.5) * W,
+				top = (c.y - 0.5) * D;
+			for (const [a, b] of [
+				[0, 0],
+				[1, 0],
+				[1, 1],
+				[0, 1],
+			] as const)
+				ctx.lineTo(...project(left + a * c.w * W, 0, top + b * c.h * D));
+			ctx.closePath();
+			ctx.lineWidth = 3;
+			ctx.strokeStyle = "#ffffffe0";
+			ctx.stroke();
+			ctx.lineWidth = 1.5;
+			ctx.strokeStyle = "#263836";
+			ctx.stroke();
+			ctx.lineWidth = 1;
+		}
+		label(i, true);
+	}
+	// Screen-space labels stay sharp at high zoom. Very small rectangles simply
+	// expose their names on hover, touch or keyboard-driven focus.
+	function topLabels(selected: number) {
+		if (view.pitch < 0.57) return;
+		const contour = useContours();
+		const pitch = Math.sin(view.pitch);
+		const unit = (height * view.zoom) / span;
+		const overview = areas.length > 0 && (W * unit) / Math.sqrt(frame.cells.length) < 91;
+		const font = width < 650 ? 10 : overview ? 13 : 11.5;
+		ctx.font = "650 " + font + "px " + fontFamily;
+		ctx.textAlign = "center";
+		ctx.textBaseline = "middle";
+		function stamp(text: string, x: number, y: number, box: Box) {
+			ctx.fillStyle = "rgba(255,254,247,.89)";
+			ctx.beginPath();
+			ctx.roundRect(box.x, box.y, box.w, box.h, 3);
+			ctx.fill();
+			ctx.fillStyle = "#263936";
+			ctx.fillText(text, x, y);
+		}
+		if (overview) {
+			for (const area of areas) {
+				const room = area.w * W * unit - 14;
+				const roomY = area.h * D * unit * scene.scale.z * pitch;
+				if (room < 46 || roomY < font * 2.1) continue;
+				const [x, y] = project(
+					(area.x + area.w / 2 - 0.5) * W,
+					useColumns() ? 1.8 : 0,
+					(area.y + area.h / 2 - 0.5) * D,
+				);
+				const msg = fit(area.name, room);
+				const w = ctx.measureText(msg).width + 10,
+					h = font + 8;
+				const box = { x: x - w / 2, y: y - h / 2, w, h };
+				if (!available(box)) continue;
+				placed.push(box);
+				stamp(msg, x, y, box);
+			}
+			return;
+		}
+		for (let i = 0; i < frame.cells.length; i++) {
+			const c = frame.cells[i]!;
+			if (i === selected || (!useBase() && !active(c))) continue;
+			const [x, y] = anchor(i);
+			if (x < 0 || x > width || y < 0 || y > height) continue;
+			const spanX = c.w * W * unit;
+			const spanY = c.h * D * scene.scale.z * unit * pitch;
+			if (spanX < 44 || spanY < 14 || (contour && (spanX < 98 || spanY < 40))) continue;
+			const room = Math.min(spanX * 0.84, 260);
+			const value = readout(c);
+			const scoreOnly = useColumns() && (spanX < 98 || spanY < font * 3.6);
+			const showScore = !useBase() && (spanY > font * 3.35 || scoreOnly);
+			const lines: string[] = [];
+			const firstLine = fit(c.name, room);
+			if (!scoreOnly) {
+				const split = firstLine.lastIndexOf(" ");
+				const end =
+					split > 2
+						? split
+						: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(firstLine)
+							? firstLine.length - 1
+							: 0;
+				if (firstLine !== c.name && end && spanY > font * (showScore ? 4.85 : 3.1))
+					lines.push(c.name.slice(0, end), fit(c.name.slice(end).trimStart(), room));
+				else lines.push(firstLine);
+			}
+			if (!showScore && firstLine.endsWith("…") && firstLine.length < 5 && lines.length === 1)
+				continue;
+			const boxW =
+				Math.max(
+					...lines.map((line) => ctx.measureText(line).width),
+					showScore ? ctx.measureText(value).width + 8 : 0,
+				) + 8;
+			const lineH = font * 1.23;
+			const boxH = lineH * (lines.length + Number(showScore)) + 4;
+			const box = { x: x - boxW / 2, y: y - boxH / 2, w: boxW, h: boxH };
+			if (!available(box, contour ? 18 : 2)) continue;
+			if (columns.visible && indices.length < 100) {
+				// Hide a label if a taller column would cover its text.
+				const visible = (yy: number) => {
+					ray.setFromCamera(new T.Vector2((2 * x) / width - 1, 1 - (2 * yy) / height), camera);
+					const hit = ray.intersectObject(columns, false)[0];
+					return hit?.instanceId !== undefined && indices[hit.instanceId] === i;
+				};
+				if (!visible(y - boxH * 0.37) || !visible(y + boxH * 0.37)) continue;
+			}
+			placed.push(box);
+			if (contour) {
+				ctx.fillStyle = "rgba(255,254,247,.84)";
+				ctx.beginPath();
+				ctx.roundRect(box.x, box.y, box.w, box.h, 2);
+				ctx.fill();
+				ctx.fillStyle = "#213436";
+			} else ctx.fillStyle = cellPaint(active(c) ? c.value : null, c.status, frame.delta).ink;
+			let yy = box.y + lineH / 2 + 2;
+			for (const line of lines) {
+				ctx.fillText(line, x, yy);
+				yy += lineH;
+			}
+			if (showScore) {
+				ctx.font = "760 " + (font + 1) + "px " + fontFamily;
+				ctx.fillText(value, x, yy, room);
+				ctx.font = "650 " + font + "px " + fontFamily;
+			}
+		}
+	}
+	function referenceLabel() {
+		if (
+			!plane.visible ||
+			!frame.referenceLabel ||
+			width < 730 ||
+			view.zoom > 1.2 ||
+			Math.abs(view.yaw - home.yaw) > 0.43
+		)
+			return;
+		const [x, y] = project(right, plane.position.y, bottom);
+		ctx.textAlign = "right";
+		ctx.textBaseline = "middle";
+		ctx.font = "600 12px " + fontFamily;
+		const message = fit(frame.referenceLabel, 175);
+		const w = ctx.measureText(message).width + 13;
+		const box = { x: clamp(x + 4 - w, 7, width - 70 - w), y: y + 22, w, h: 24 };
+		if (!available(box)) return;
+		placed.push(box);
+		line(x, y, box.x + w - 5, box.y, "#536561");
+		ctx.fillStyle = "#fafaf6";
+		ctx.beginPath();
+		ctx.roundRect(box.x, box.y, w, 24, 4);
+		ctx.fill();
+		ctx.fillStyle = "#3b5350";
+		ctx.fillText(message, box.x + w - 6, box.y + 12);
+	}
+	let peaks: number[] = [];
 	function annotate() {
 		ctx.clearRect(0, 0, width, height);
-		if (hover >= 0 && !frame.measured) {
-			if (!frame.baseOnly) {
-				const [u, v] = anchor(hover);
-				const [x, y] = project(
-					(((hover % 10) + 0.5) / 10 - 0.5) * W,
-					0,
-					((Math.floor(hover / 10) + 0.5) / 10 - 0.5) * D,
-				);
-				ctx.setLineDash([3, 4]);
-				line(u, v, x, y, "#34454c");
-				ctx.setLineDash([]);
-				ctx.beginPath();
-				ctx.arc(x, y, 4.2, 0, Math.PI * 2);
-				ctx.fillStyle = "#34454c";
-				ctx.fill();
-				ctx.lineWidth = 1.5;
-				ctx.strokeStyle = "white";
-				ctx.stroke();
-				ctx.lineWidth = 1;
-			}
-			label(hover, 0, -47, true);
+		placed.length = 0;
+		const selected = hover !== -1 ? hover : (frame.selected ?? -1);
+		if (frame.cells[selected]) marker(selected);
+		if (useColumns() || useContours() || useBase()) {
+			topLabels(selected);
 			return;
 		}
-		if (frame.baseOnly) return;
 		if (
+			selected >= 0 ||
+			!surfaceMesh.visible ||
 			view.zoom > 1.3 ||
 			Math.abs(view.yaw - home.yaw) > 0.45 ||
-			Math.abs(view.pitch - pitchDefault()) > 0.25
-		) {
-			if (hover >= 0) label(hover, 0, -47, true);
+			Math.abs(view.pitch - home.pitch) > 0.25
+		)
 			return;
-		}
-		const small = width < 760;
-		if (!frame.measured) {
-			label(11, small ? 0 : 36, small ? -34 : -45);
-			if (width > 560) label(25, 25, -49);
-			if (width > 940 && height > 420 && anchor(17)[0] - anchor(25)[0] > 105) label(17, 46, -45);
-			if (frame.plane && !small) {
-				const [x, y] = project(right, floorOfPeak + gap(), bottom);
-				const tx = clamp(x + 4, 130, width - 73);
-				line(x, y, tx - 4, y + 32, "#536561");
-				ctx.textAlign = "right";
-				ctx.textBaseline = "middle";
-				ctx.font = '600 12px "Manrope Variable",sans-serif';
-				ctx.fillStyle = "#fafaf6";
-				ctx.beginPath();
-				ctx.roundRect(tx - 115, y + 32, 120, 24, 5);
-				ctx.fill();
-				ctx.fillStyle = "#3b5350";
-				ctx.fillText("人类基准  1.00×", tx - 4, y + 44);
-			}
-		} else {
-			const compact = width < 700;
-			const size = compact ? 10 : Math.min(14, Math.max(10, height / 47));
-			ctx.textAlign = "center";
-			ctx.textBaseline = "middle";
-			frame.cells.forEach((cell, i) => {
-				if (!cell.run) return;
-				const [x, y] = anchor(i);
-				if (hover === i) {
-					ctx.strokeStyle = cell.value! > 0.78 ? "#fff" : "#34377d";
-					line(x - size * 2, y + size * 1.6, x + size * 2, y + size * 1.6, ctx.strokeStyle);
+		const max = width < 590 ? 1 : height < 420 || width < 980 ? 2 : 3;
+		const anchors: number[] = [];
+		const shown = new Set<string>();
+		// Distinct observed scores first. Use estimated highlights or ties
+		// only when the frame has too few spatially separated observations.
+		highlights: for (let pass = 0; pass < 3; pass++)
+			for (const i of peaks) {
+				const c = frame.cells[i]!;
+				if ((pass === 0 && c.status !== "measured") || (pass < 2 && shown.has(c.display))) continue;
+				const [x] = anchor(i);
+				if (anchors.some((p) => Math.abs(p - x) < Math.min(width / 7, 123))) continue;
+				if (label(i, false)) {
+					anchors.push(x);
+					shown.add(c.display);
 				}
-				ctx.fillStyle = cell.value! > 0.78 ? "#ffffff" : "#182923";
-				ctx.font = "650 " + size + 'px "Manrope Variable",sans-serif';
-				const maxWidth = Math.min(width * 0.18, height * 0.315) * view.zoom;
-				ctx.fillText(cell.name, x, y - size * 0.68, maxWidth);
-				ctx.font = "800 " + (size + 1) + 'px "Manrope Variable",sans-serif';
-				ctx.fillText(formatValue(cell.value, true), x, y + size * 0.68, maxWidth);
-			});
-		}
+				if (anchors.length >= max) break highlights;
+			}
+		referenceLabel();
+	}
+	let span = 1;
+	function resetView() {
+		Object.assign(view, home);
+		if (useContours()) {
+			view.yaw = 0;
+			view.pitch = Math.PI / 2 - 0.00001;
+		} else if (useBase() || useColumns()) view.pitch = useColumns() ? 1.04 : 1.09;
+		hover = -1;
 	}
 	function draw() {
+		if (!width || !height) return;
 		const { pitch, yaw } = view;
 		const tall = clamp(height / width, 0.5, 1.35);
+		const single = useBase() || useContours();
 		scene.scale.set(
 			1,
 			1 + (tall - 0.5) * 0.94,
-			(frame.measured ? 1.28 : frame.baseOnly ? 1.36 : 1) + (tall - 0.5) * 0.57,
+			(useColumns() ? 1.28 : single ? 1.36 : 1) + (tall - 0.5) * 0.57,
 		);
+		const reliefHeight = H * surfaceMesh.scale.y;
 		const focus =
-			(frame.measured ? 0.92 : frame.baseOnly ? -0.34 : 3.57 + gap() / 2) * scene.scale.y;
+			(single ? -0.17 : useColumns() ? 0.94 : (gap() + reliefHeight) / 2 - 0.28) * scene.scale.y;
 		const distance = 52;
-		// Reserve room for the entire projected cuboid as the camera orbits.
 		const depth = W * Math.abs(Math.sin(yaw)) + D * scene.scale.z * Math.abs(Math.cos(yaw));
-		const vertical = (frame.measured ? 2.56 : frame.baseOnly ? 0.35 : 7.91 + gap()) * scene.scale.y;
+		const vertical =
+			(single ? 0.41 : useColumns() ? 2.56 : reliefHeight + 0.65 + gap()) * scene.scale.y;
 		const bounds = (depth * Math.sin(pitch) + vertical * Math.cos(pitch)) * 1.095;
-		const minSpan = frame.measured ? 12.6 : frame.baseOnly ? 13 : 12.17 + gap();
-		const span = Math.max(bounds, minSpan, ((width < 760 ? 22.7 : 24) * height) / width);
+		const minSpan = single
+			? useContours()
+				? 11.2
+				: 13
+			: useColumns()
+				? 12.65
+				: 5.3 + reliefHeight + gap();
+		span = Math.max(bounds, minSpan, ((width < 760 ? 22.7 : 24) * height) / width);
 		camera.aspect = width / height;
 		camera.fov = (2 * Math.atan(span / (2 * distance * view.zoom)) * 180) / Math.PI;
 		camera.position.set(
@@ -440,75 +748,120 @@ export function createMap(
 		annotate();
 	}
 	let transition = 0;
+	let settle: (() => void) | undefined;
+	let initialized = false;
 	const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-	const pos = surfaceMesh.geometry.getAttribute("position");
-	const previous = new Float32Array(pos.count),
-		target = new Float32Array(pos.count);
-	function morph(start: number, duration: number) {
-		const fraction = Math.min(1, (performance.now() - start) / duration);
-		const eased = fraction * fraction * (3 - 2 * fraction);
-		for (let i = 0; i < pos.count; i++)
-			pos.setY(i, T.MathUtils.lerp(previous[i]!, target[i]!, eased));
-		pos.needsUpdate = true;
-		surfaceMesh.geometry.computeVertexNormals();
-		surfaceMesh.geometry.computeBoundingSphere();
-		draw();
-		if (fraction < 1) transition = requestAnimationFrame(() => morph(start, duration));
+	function moveSurface(values: Float32Array, animate: boolean) {
+		const pos = surfaceMesh.geometry.getAttribute("position");
+		const previous = animate ? Float32Array.from(values, (_, i) => pos.getY(i)) : null;
+		const start = performance.now();
+		function tick(now = performance.now()) {
+			const f = previous ? clamp((now - start) / 250, 0, 1) : 1;
+			const eased = f * f * (3 - 2 * f);
+			for (let i = 0; i < pos.count; i++) {
+				const target = heightFor(values[i]!);
+				pos.setY(i, previous ? T.MathUtils.lerp(previous[i]!, target, eased) : target);
+			}
+			pos.needsUpdate = true;
+			surfaceMesh.geometry.computeVertexNormals();
+			surfaceMesh.geometry.computeBoundingSphere();
+			draw();
+			if (f < 1) transition = requestAnimationFrame(tick);
+			else settle = undefined;
+		}
+		// Export and programmatic focus must use the current date's target,
+		// even when invoked partway through a playback transition.
+		settle = () => {
+			cancelAnimationFrame(transition);
+			tick(start + 250);
+		};
+		tick();
 	}
-	function update(next: Frame, resized = false) {
-		const delta = Math.abs(next.progress - frame.progress);
+	function update(next: Frame) {
+		const before = frame;
+		const layout = !initialized || before.id !== next.id || !sameLayout(before.cells, next.cells);
+		const mode = layout || before.mode !== next.mode || before.baseOnly !== next.baseOnly;
+		const data =
+			mode ||
+			next.strict !== before.strict ||
+			next.delta !== before.delta ||
+			before.cells.some(
+				(c, i) => c.value !== next.cells[i]!.value || c.status !== next.cells[i]!.status,
+			);
+		const names =
+			layout ||
+			before.locale !== next.locale ||
+			before.cells.some(
+				(c, i) => c.name !== next.cells[i]!.name || c.group !== next.cells[i]!.group,
+			);
+		const prevBase = useBase();
 		const animate =
-			!frame.measured && !next.measured && !reduceMotion.matches && delta > 0.01 && delta < 0.07;
-		const modeChanged = frame.measured !== next.measured || frame.baseOnly !== next.baseOnly;
-		if (frame.separation !== next.separation) {
+			!mode &&
+			!before.baseOnly &&
+			!prevBase &&
+			before.strict === next.strict &&
+			before.delta === next.delta &&
+			!reduceMotion.matches;
+		frame = next;
+		initialized = true;
+		if (layout) mesh = undefined;
+		if (names) areas = frame.cells.length >= 100 ? regions(frame.cells) : [];
+		if (data || names) drawBase(frame, board, coverage, areas, width < 610);
+		uniforms.strict.value = frame.strict;
+		uniforms.contours.value = useContours();
+		uniforms.reference.value =
+			frame.reference !== null && frame.plane && !frame.baseOnly
+				? levelFor(frame.reference, frame.delta)
+				: -1;
+		surfaceMesh.position.y = gap();
+		// Reduce vertical exaggeration on dense maps without changing the values.
+		surfaceMesh.scale.y = useContours()
+			? 0.008
+			: clamp(4.15 / Math.pow(frame.cells.length, 0.3), 0.5, 1);
+		plane.position.y =
+			gap() + heightFor(frame.reference ?? 0) * (useColumns() ? 1 : surfaceMesh.scale.y);
+		guides.scale.y = plane.position.y;
+		let targets: Float32Array | null = null;
+		if (data) {
+			cancelAnimationFrame(transition);
+			settle = undefined;
+			columns.visible = false;
+			surfaceMesh.visible = false;
+			hover = -1;
+			if (useColumns()) updateColumns();
+			else if (!frame.baseOnly && frame.cells.some(active)) {
+				if (!mesh) prepareMesh();
+				targets = interpolate(mesh!, frame.cells, frame.strict);
+				surfaceMesh.visible = !!targets;
+				peaks = frame.cells
+					.map((_, i) => i)
+					.filter((i) => active(frame.cells[i]!))
+					.sort((a, b) => {
+						const c = frame.cells[a]!,
+							d = frame.cells[b]!;
+						const x = c.value!,
+							y = d.value!;
+						return (
+							(frame.delta ? Math.abs(y) - Math.abs(x) : y - x) ||
+							Number(d.status === "measured") - Number(c.status === "measured") ||
+							d.w * d.h - c.w * c.h
+						);
+					});
+			}
+		}
+		plane.visible = !useBase() && !useContours() && uniforms.reference.value >= 0;
+		guides.visible = plane.visible && !useColumns();
+		if (mode || prevBase !== useBase()) resetView();
+		if (before.separation !== frame.separation) {
 			view.zoom = 1;
 			view.panX = 0;
 			view.panY = 0;
 		}
-		frame = next;
-		if (modeChanged) {
-			hover = -1;
-			Object.assign(view, home);
-			view.pitch = pitchDefault();
-		}
-		surfaceMesh.visible = !frame.measured && !frame.baseOnly;
-		surfaceMesh.position.y = gap();
-		plane.position.y = floorOfPeak + gap();
-		guides.scale.y = plane.position.y / floorOfPeak;
-		plane.visible = frame.plane;
-		guides.visible = frame.plane;
-		surfaceMesh.material.uniforms.showPlane!.value = frame.plane;
-		// Spacing and reference-plane toggles only affect transforms and uniforms.
-		// Keep the geometry, label texture and any ongoing time transition intact.
-		if (!resized && !modeChanged && delta === 0) {
-			draw();
-			return;
-		}
-		cancelAnimationFrame(transition);
-		for (const [i, cube] of columns.entries()) {
-			const score = frame.cells[i]?.value;
-			cube.visible = frame.measured && score != null;
-			if (cube.visible && score != null) {
-				cube.scale.y = 0.075 + 2.1 * score;
-				cube.position.y = cube.scale.y / 2;
-				cube.material.color.set("#dbece2").lerp(new T.Color("#77a59b"), Math.min(score * 1.6, 1));
-				if (score > 0.55) cube.material.color.lerp(new T.Color("#254848"), (score - 0.55) / 0.45);
-			}
-		}
-		if (surfaceMesh.visible) {
-			for (let i = 0; i < pos.count; i++) {
-				previous[i] = pos.getY(i);
-				target[i] = heightFor(
-					surface(pos.getX(i) / W + 0.5, pos.getZ(i) / D + 0.5, frame.progress),
-				);
-			}
-		}
-		gridTexture(frame, grid, width < 665);
-		texture.needsUpdate = true;
-		if (!surfaceMesh.visible) draw();
-		else morph(animate ? performance.now() : -1000, 310);
+		if (targets) moveSurface(targets, animate);
+		else draw();
 	}
 	function resize() {
+		const wasCompact = width < 610;
 		width = canvas.clientWidth;
 		height = canvas.clientHeight;
 		if (!width || !height) return;
@@ -518,7 +871,10 @@ export function createMap(
 		overlay.width = width * dpr;
 		overlay.height = height * dpr;
 		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-		update(frame, true);
+		if (initialized) {
+			if (wasCompact !== width < 610) drawBase(frame, board, coverage, areas, width < 610);
+			draw();
+		} else update(frame);
 	}
 	const observer = new ResizeObserver(resize);
 	observer.observe(canvas);
@@ -527,33 +883,40 @@ export function createMap(
 		const rect = canvas.getBoundingClientRect();
 		ray.setFromCamera(
 			new T.Vector2(
-				((e.clientX - rect.left) / width) * 2 - 1,
-				1 - ((e.clientY - rect.top) / height) * 2,
+				(2 * (e.clientX - rect.left)) / width - 1,
+				1 - (2 * (e.clientY - rect.top)) / height,
 			),
 			camera,
 		);
-		const hit = ray.intersectObjects(
-			frame.measured
-				? [base, ...columns.filter((c) => c.visible)]
-				: frame.baseOnly
-					? [base]
-					: [base, surfaceMesh],
-			false,
-		)[0];
-		if (!hit) return -1;
-		if (hit.object.userData.index != null) return hit.object.userData.index;
-		const cell = (v: number) => clamp(Math.floor((v + 0.5) * frame.size), 0, frame.size - 1);
-		return cell(hit.point.x / W) + cell(hit.point.z / scene.scale.z / D) * frame.size;
+		const objects: T.Object3D[] = [base];
+		if (columns.visible) objects.push(columns);
+		if (surfaceMesh.visible) objects.push(surfaceMesh);
+		for (const hit of ray.intersectObjects(objects, false)) {
+			if (hit.instanceId != null) return indices[hit.instanceId] ?? -1;
+			const i = containingCell(
+				frame.cells,
+				clamp(hit.point.x / W + 0.5, 0, 1),
+				clamp(hit.point.z / scene.scale.z / D + 0.5, 0, 1),
+			);
+			if (i === -1) continue;
+			if (hit.object === surfaceMesh && frame.strict && !active(frame.cells[i]!)) continue;
+			return i;
+		}
+		return -1;
 	}
 	const pointers = new Map<number, T.Vector2>();
 	let dragged = false;
 	const events = new AbortController();
 	const signal = events.signal;
+	function pan(x: number, y: number) {
+		const limit = Math.max(0.84, view.zoom * 0.58);
+		view.panX = clamp(x, -width * limit, width * limit);
+		view.panY = clamp(y, -height * limit, height * limit);
+	}
 	function zoom(factor: number, x = 0, y = 0) {
 		const prev = view.zoom;
-		view.zoom = clamp(prev * factor, 0.52, 3.6);
-		view.panX = clamp(x + ((view.panX - x) * view.zoom) / prev, -width * 0.84, width * 0.84);
-		view.panY = clamp(y + ((view.panY - y) * view.zoom) / prev, -height * 0.84, height * 0.84);
+		view.zoom = clamp(prev * factor, 0.52, 16);
+		pan(x + ((view.panX - x) * view.zoom) / prev, y + ((view.panY - y) * view.zoom) / prev);
 		hover = -1;
 		draw();
 	}
@@ -593,16 +956,22 @@ export function createMap(
 			hover = -1;
 			const old = pinch();
 			prev.set(e.clientX, e.clientY);
-			if (pointers.size > 1 || e.shiftKey || e.buttons === 2) {
-				view.panX = clamp(view.panX + dx / pointers.size, -width * 0.84, width * 0.84);
-				view.panY = clamp(view.panY + dy / pointers.size, -height * 0.84, height * 0.84);
-				if (old) zoom(pinch() / old);
-				else draw();
+			canvas.style.cursor = "grabbing";
+			if (pointers.size > 1 || e.shiftKey || e.buttons === 2 || useContours()) {
+				pan(view.panX + dx / pointers.size, view.panY + dy / pointers.size);
+				if (old) {
+					const rect = canvas.getBoundingClientRect();
+					const [a, b] = [...pointers.values()];
+					zoom(
+						pinch() / old,
+						(a!.x + b!.x - width) / 2 - rect.left,
+						(a!.y + b!.y - height) / 2 - rect.top,
+					);
+				} else draw();
 				return;
 			}
 			view.yaw -= dx * 0.0065;
 			view.pitch = clamp(view.pitch + dy * 0.005, 0.055, 1.55);
-			canvas.style.cursor = "grabbing";
 			draw();
 		},
 		{ signal },
@@ -641,23 +1010,49 @@ export function createMap(
 	return {
 		zoom,
 		update,
-		reset() {
-			Object.assign(view, home);
-			view.pitch = pitchDefault();
-			hover = -1;
+		focus(i) {
+			const c = frame.cells[i];
+			if (!c) return;
+			settle?.();
+			resetView();
+			if (!useBase() && !useColumns() && !useContours()) view.pitch = active(c) ? 0.87 : 0.25;
+			view.zoom = clamp(0.18 / Math.sqrt(c.w * c.h), 1.3, 10);
 			draw();
+			const [x, y] = anchor(i);
+			pan(width * (width > 760 ? 0.43 : 0.5) - x, height * 0.48 - y);
+			draw();
+		},
+		reset() {
+			resetView();
+			draw();
+		},
+		snapshot() {
+			const out = document.createElement("canvas");
+			out.width = canvas.width;
+			out.height = canvas.height;
+			const target = out.getContext("2d")!;
+			if (settle) settle();
+			else draw();
+			target.drawImage(canvas, 0, 0);
+			target.drawImage(overlay, 0, 0);
+			return out;
 		},
 		dispose() {
 			cancelAnimationFrame(transition);
 			observer.disconnect();
 			events.abort();
 			scene.traverse((obj) => {
-				if (obj instanceof T.Mesh || obj instanceof T.LineSegments) {
+				if (obj instanceof T.Mesh || obj instanceof T.Line) {
 					obj.geometry.dispose();
 					obj.material.dispose();
 				}
 			});
-			texture.dispose();
+			columns.dispose();
+			board.texture.dispose();
+			coverage.texture.dispose();
+			// A second viewer may reuse this canvas and its WebGL context.
+			// Restore texture unpack flags before Three creates placeholder textures.
+			renderer.resetState();
 			renderer.dispose();
 		},
 	};

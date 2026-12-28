@@ -1,0 +1,284 @@
+/* Text in the time controls must not set the minimum width of the entire app. */
+.app {
+	grid-template-columns: minmax(0, 1fr);
+}
+[dir="rtl"] .byline {
+	margin-right: 13px;
+	margin-left: 0;
+}
+[dir="rtl"] .baseSwitch {
+	border-left: 0;
+	padding-left: 0;
+	border-right: 1px solid #c9ccc6;
+	padding-right: 11px;
+}
+.separation .readout {
+	direction: ltr;
+	flex: none;
+}
+dialog header button,
+.history .section > div {
+	flex: none;
+}
+.choiceList button,
+.pick > div {
+	min-width: 0;
+}
+.choiceList button > :first-child,
+.pick > div,
+.prose,
+.inspector a,
+.finder td button {
+	overflow-wrap: anywhere;
+}
+.actions button {
+	max-width: 100%;
+	min-height: 36px;
+	height: auto;
+	line-height: 1.35;
+}
+.inspector > .section:first-child {
+	position: sticky;
+	top: -19px;
+	padding: 12px 21px 6px;
+	margin: -12px -21px 0;
+	background: white;
+	z-index: 1;
+}
+@media (min-width: 761px) {
+	.finder th.date {
+		display: table-cell;
+		border-left: none;
+		font: inherit;
+		font-weight: 650;
+		letter-spacing: normal;
+	}
+	.hint {
+		max-width: calc(50% - var(--pad));
+		text-wrap: balance;
+	}
+}
+@media (min-width: 761px) and (max-width: 1360px) {
+	.topbar .share {
+		max-width: clamp(165px, 13.5vw, 184px);
+		padding-inline: clamp(9px, 5vw - 48px, 16px);
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+		line-height: 1.15;
+	}
+}
+
+@media (max-width: 760px) {
+	/* Let the heading and layer controls determine the canvas start. Some
+	   translations require a second line for both the legend and the slider. */
+	main {
+		display: flex;
+		flex-direction: column;
+	}
+	.heading {
+		position: relative;
+		inset: auto;
+		margin: 14px 10px 0;
+	}
+	.separation,
+	[dir="rtl"] .separation {
+		position: static;
+		order: 1;
+		margin: 7px 8px 2px;
+		height: auto;
+		min-height: 32px;
+	}
+	.viewport,
+	main:has(.separation) .viewport {
+		position: relative;
+		order: 2;
+		flex: 1;
+		min-height: 0;
+		inset: auto;
+		margin-bottom: 97px;
+	}
+	main:not(:has(.separation)) .viewport {
+		margin-top: 11px;
+	}
+	main .viewport.flat {
+		inset: auto;
+		margin: 11px 12px 42px;
+	}
+	.noScores {
+		z-index: 2;
+	}
+	/* Wrap the translated text before shrinking the slider or its readout. */
+	.separation label,
+	.separation label span,
+	.separation .baseSwitch {
+		min-width: 0;
+		white-space: normal;
+		text-wrap: balance;
+		line-height: 1.15;
+		overflow-wrap: anywhere;
+		hyphens: auto;
+	}
+	.separation input {
+		flex: none;
+	}
+	.legend {
+		max-width: 100%;
+		line-height: 1.2;
+	}
+	.legend .evidence {
+		min-width: 0;
+		white-space: normal;
+		text-wrap: balance;
+		overflow-wrap: anywhere;
+	}
+	.legend b {
+		flex: none;
+		white-space: nowrap;
+	}
+	.hint,
+	[dir="rtl"] .hint {
+		bottom: 0;
+		height: 39px;
+		padding: 0 8px;
+		line-height: 1.15;
+		text-wrap: balance;
+		text-align: center;
+	}
+	.timeline {
+		grid-template-columns: auto minmax(max-content, 1fr) minmax(0, max-content);
+	}
+	.timeline .compact,
+	.timeline .timeOptions,
+	.timeline .compact button {
+		min-width: 0;
+	}
+	.timeline .compact button {
+		padding-inline: 7px;
+		white-space: normal;
+		overflow-wrap: anywhere;
+		line-height: 1.1;
+	}
+	.speed {
+		flex: none;
+	}
+	.inspector > .section:first-child {
+		top: -14px;
+		padding: 10px 18px 5px;
+		margin: -10px -18px 0;
+	}
+	/* In the mobile finder the three remaining fields fit without a sideways scroll. */
+	.finder table {
+		table-layout: fixed;
+	}
+	.finder th.name {
+		width: 35%;
+	}
+	.finder th.evidence {
+		width: 34%;
+	}
+	.finder th,
+	.finder td,
+	.finder .evidence,
+	.finder th button {
+		white-space: normal;
+		overflow-wrap: anywhere;
+		line-height: 1.28;
+	}
+	.finder th button {
+		gap: 3px;
+		text-align: inherit;
+	}
+	.finder .evidence {
+		gap: 4px;
+	}
+	.finder .evidence:before {
+		width: 9px;
+		height: 9px;
+	}
+}
+@media (max-width: 450px) {
+	.languages {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.languages button {
+		align-items: flex-start;
+		flex-direction: column;
+		justify-content: center;
+		gap: 1px;
+		line-height: 1.25;
+	}
+	.languages small {
+		font-size: 11px;
+	}
+	.finder th button,
+	.finder td .evidence {
+		font-size: 10.5px;
+	}
+	.finder th button svg {
+		display: none;
+	}
+	.searchLine input::placeholder {
+		font-size: 13px;
+	}
+	.searchLine input {
+		text-overflow: ellipsis;
+	}
+}
+@media (max-width: 365px) {
+	.timeline {
+		padding-inline: 7px;
+	}
+	.timeline .compact button {
+		padding-inline: 4px;
+	}
+	.timeline .transport button:not(.play) {
+		width: 24px;
+	}
+	.timeline .date {
+		font-size: 13px;
+	}
+	.timeline .date svg {
+		width: 12px;
+	}
+	.separation label > svg {
+		display: none;
+	}
+	.hint,
+	[dir="rtl"] .hint {
+		font-size: 10px;
+	}
+}
+@media (max-width: 340px) {
+	.timeline .compact {
+		padding: 2px;
+		gap: 1px;
+	}
+	.timeline .compact button {
+		padding-inline: 3px;
+		font-size: 10.5px;
+	}
+}
+
+/* Keep playback on screen on shorter phones. */
+@media (max-width: 760px) and (max-height: 679px) {
+	.app {
+		min-height: 568px;
+		grid-template-rows: 50px minmax(0, 1fr) 100px;
+	}
+	.heading {
+		margin-top: 8px;
+		gap: 7px;
+	}
+	.separation,
+	[dir="rtl"] .separation {
+		margin-top: 10px;
+	}
+	.timeline {
+		grid-template-rows: 42px 46px;
+		row-gap: 4px;
+		padding-top: 4px;
+	}
+	.track {
+		height: 44px;
+	}
+}

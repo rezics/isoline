@@ -15,6 +15,7 @@ from zipfile import BadZipFile
 from check import ATLAS as ATLAS_DIR, verify_archive
 from epoch import ROOT, SOURCE, digest, download, encode, normalize, read_snapshot
 from evidence import SCHEMA, claims, merge
+from maps import MAPS, compile_maps, validate
 
 CACHE = ROOT / ".isoline"
 PUBLIC = ROOT / "public/data"
@@ -76,7 +77,7 @@ def partitions(rows):
     return result
 
 
-def build(runs=None, notes=None):
+def build(runs=None, notes=None, maps=None):
     verify_archive()
     blob = RUNS.read_bytes() if runs is None else runs
     header, rows = read_snapshot(blob)
@@ -102,15 +103,29 @@ def build(runs=None, notes=None):
     evidence["supplement"] = list(extra.values())
     context = put(CACHE, "parts", encode(evidence))
     source = {k: SOURCE[k] for k in ("credit", "source", "license")}
+    observations = put(CACHE, "parts", encode(sorted((r for r in rows.values() if r["started"]),
+                                                      key=lambda r:(r["series"],r["started"],r["id"]))))
+    published_maps, map_changes = [], []
+    calendar = list(dates)
+    for atlas_map in compile_maps(atlas, maps):
+        events = [e for c in atlas_map["cells"] for e in c.get("events", [])]
+        calendar.extend(e["date"] for e in events)
+        content = encode(atlas_map)
+        if not object_path(CACHE, "parts", digest(content)).exists():
+            map_changes.append(atlas_map["id"])
+        part = put(CACHE, "parts", content)
+        published_maps.append({"id":atlas_map["id"], "name":atlas_map["name"], "hash":part,
+                               "count":len(atlas_map["cells"]), "observations":len(events)})
     manifest = {
-        "schema": 1, "compiler": COMPILER,
+        "schema": 2, "compiler": COMPILER, "maps":published_maps,
+        "observations":{"hash":observations}, "mapCompiler":"evidence-v1",
         "source": {**header, **source, "input": digest(blob)},
-        "from": min(dates), "to": max(dates), "count": len(dates), "undated": len(rows)-len(dates),
+        "from": min(calendar), "to": max(calendar), "count": len(dates), "undated": len(rows)-len(dates),
         "series": parts, "atlas": {"hash": context, "snapshot": atlas["snapshot"]},
     }
     release = put(CACHE, "releases", encode(manifest))
     return {"release": release, "rebuilt": rebuilt, "dated": len(dates),
-            "undated": len(rows)-len(dates), "supplement": len(extra)}
+            "undated": len(rows)-len(dates), "supplement": len(extra), "rebuiltMaps":map_changes}
 
 
 def diff(kind, before, after, full=False):
@@ -185,11 +200,12 @@ def publish(key, rollback=False):
     store = PUBLIC if rollback else CACHE
     blob = checked(object_path(store, "releases", key), key)
     manifest = json.loads(blob)
-    if manifest["schema"] != 1 or not manifest["series"]:
+    if manifest["schema"] not in (1,2) or not manifest["series"]:
         raise ValueError("Invalid release")
     if not rollback and build()["release"] != key:
         raise ValueError("Release does not match the approved inputs. Review before publishing.")
-    for item in [*manifest["series"], manifest["atlas"]]:
+    extra = [*manifest["maps"], manifest["observations"]] if manifest["schema"]==2 else []
+    for item in [*manifest["series"], manifest["atlas"], *extra]:
         part = checked(object_path(store, "parts", item["hash"]), item["hash"])
         if not rollback:
             put(PUBLIC, "parts", part)
@@ -225,7 +241,8 @@ def explain(series, day, key=None):
 def execute(args):
     cmd = args.command
     if cmd == "sources":
-        return {"epoch": SOURCE, "atlas": {"snapshot": "2026-12-29",
+        return {"maps":[{k:m[k] for k in ("id","name","source","credit","metric")}
+                        for m in compile_maps(json.loads(ATLAS.read_bytes()))], "epoch": SOURCE, "atlas": {"snapshot": "2026-12-29",
                 "catalog": str(ATLAS.parent.parent.relative_to(ROOT) / "docs/01-Sources.md")},
                 "evidence": list(claims(NOTES.read_bytes()).values())}
     if cmd == "schema":
@@ -233,6 +250,14 @@ def execute(args):
     if cmd == "status":
         return {"active": active(), "approved": read_snapshot(RUNS.read_bytes())[0],
                 "localReleases": sorted(p.stem for p in (PUBLIC / "releases").glob("*.json"))}
+    if cmd == "update" and getattr(args, "all", False):
+        import refresh
+        if args.file:
+            raise ValueError("For saved Epoch downloads use update --file without --all")
+        epoch_result = execute(argparse.Namespace(command="update",file=None))
+        maps_result = refresh.update(refresh=True)
+        return {"epoch":epoch_result, "maps":maps_result,
+                "changed":epoch_result["changed"] or maps_result["changed"]}
     if cmd == "update":
         raw = args.file.read_bytes() if args.file else download()
         header, _ = read_snapshot(RUNS.read_bytes())
@@ -263,7 +288,10 @@ def execute(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="isoline", description=__doc__)
+    parser = argparse.ArgumentParser(prog="isoline", description=__doc__, epilog=(
+        "Also available via ./isoline: maps list | maps update [--refresh] | maps review ID | "
+        "maps accept ID | coverage [MAP] | estimate --missing | estimate --validate | "
+        "explain MAP/CELL [--at DATE] | history MAP/CELL | match [--search TEXT] [--target MAP/CELL] | diff OLD_HASH | model --help | translate audit | translate --help | release --help"))
     commands = parser.add_subparsers(dest="command", required=True)
     for cmd, help_text in (
         ("sources", "List sources, allowed series and supplemental evidence"),
@@ -273,7 +301,9 @@ def main():
         ("ensure", "Verify the current local release or bootstrap the first one"),
     ):
         commands.add_parser(cmd, help=help_text)
-    commands.add_parser("update", help="Fetch Epoch and stage a diff and build").add_argument(
+    update = commands.add_parser("update", help="Fetch Epoch and stage a diff and build")
+    update.add_argument("--all",action="store_true",help="Also collect and stage map adapters")
+    update.add_argument(
         "--file", type=Path, help="Use a local ZIP instead of the network")
     commands.add_parser("ingest", help="Stage supplemental evidence").add_argument(
         "file", help="JSONL file or - for stdin")

@@ -11,11 +11,12 @@
 		"build": "python3 scripts/data.py ensure && tsc --noEmit && vite build",
 		"test": "vitest run",
 		"preview": "vite preview --host 127.0.0.1",
-		"check": "python3 scripts/check.py && python3 -m unittest discover -s tests && vitest run && tsc --noEmit"
+		"check": "python3 scripts/check.py && ./isoline translate audit && python3 -m unittest discover -s tests && vitest run && tsc --noEmit"
 	},
 	"dependencies": {
 		"@fontsource-variable/manrope": "5.3.0",
 		"lucide-react": "1.43.0",
+		"native-i18n": "0.2.0",
 		"react": "19.2.8",
 		"react-dom": "19.2.8",
 		"three": "0.188.0"
@@ -27,6 +28,7 @@
 		"@types/react-dom": "19.2.7",
 		"@types/three": "0.188.0",
 		"@vitejs/plugin-react": "6.1.1",
+		"cf": "1.4.0",
 		"playwright": "1.64.1",
 		"typescript": "7.0.2",
 		"vite": "8.2.2",

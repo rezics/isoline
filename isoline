@@ -1,2 +1,21 @@
 #!/bin/sh
-exec python3 "$(dirname "$0")/scripts/data.py" "$@"
+set -eu
+tools=$(dirname "$0")/scripts
+case "${1-}" in
+  release) shift; exec python3 "$tools/release.py" "$@" ;;
+  model) shift; exec python3 "$tools/model.py" "$@" ;;
+  translate) shift;
+    if [ "${1-}" = "audit" ]; then exec python3 "$tools/check_locales.py"; fi; exec python3 "$tools/translate.py" "$@" ;;
+  maps)
+    shift
+    case "${1-list}" in
+      list) if [ "$#" -gt 0 ]; then shift; fi; exec node "$tools/query.mjs" list "$@" ;;
+      build) shift; exec python3 "$tools/data.py" build "$@" ;;
+      *) exec python3 "$tools/refresh.py" "$@" ;;
+    esac ;;
+  explain) case "${2-}" in */*) exec node "$tools/query.mjs" "$@" ;; esac ;;
+  estimate) if [ "${2-}" = "--validate" ]; then exec node "$tools/backtest.mjs"; fi
+            exec node "$tools/query.mjs" "$@" ;;
+  coverage|match|diff|history) exec node "$tools/query.mjs" "$@" ;;
+esac
+exec python3 "$tools/data.py" "$@"

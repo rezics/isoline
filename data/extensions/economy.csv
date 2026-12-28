@@ -1,0 +1,22 @@
+id,naics,sector,group,jobs_thousands,occupations
+11,11,"Agriculture, forestry, fishing, and hunting",Resources and production,1462.4,45-2092 45-4011 45-2091
+21,21,"Mining, quarrying, and oil and gas extraction",Resources and production,573.5,17-2171 19-2042 47-5012
+22,22,Utilities,Resources and production,601.3,51-8013 51-8031 49-9081
+23,23,Construction,Resources and production,8266.7,47-2031 47-2111 11-9021
+31-32-33,"31, 32, 33",Manufacturing,Resources and production,12633.7,17-2141 17-2112 51-1011
+42,42,Wholesale trade,Trade and transport,6059.5,41-4012 41-4011 43-4151
+44-45,"44, 45",Retail trade,Trade and transport,15440.9,41-2031 41-2011 41-1011
+48-492-493,"48, 492, 493",Transportation and warehousing,Trade and transport,6639.5,43-5011 53-3032 13-1081
+51,51,Information,Information and business,2861.9,27-4032 27-3023 27-3041
+52,52,Finance and insurance,Information and business,6739.3,13-2051 13-2052 13-1031
+53,53,Real estate and rental and leasing,Information and business,2456.7,41-9022 11-9141 41-2021
+54,54,"Professional, scientific, and technical services",Information and business,10779.2,15-1252 13-2011 23-1011
+55,55,Management of companies and enterprises,Information and business,2623.7,11-1011 11-3121 11-3031
+56,56,Administrative and support and waste management and remediation services,Information and business,9013.1,37-2011 37-3011 53-7081
+61,61,Educational services (private),Education and care,4048.8,25-2021 25-9031 25-1021
+62,62,Healthcare and social assistance (private),Education and care,23290.0,29-1141 11-9111 21-1021
+71,71,"Arts, entertainment, and recreation",Recreation and services,2681.7,27-2021 27-2042 39-9032
+72,72,Accommodation and food services,Recreation and services,14202.1,35-2014 11-9081 35-1011
+81,81,Other services (except public administration),Recreation and services,6575.7,39-5012 49-3023 51-6011
+federal,,Federal government,Government,2903.3,43-5052 13-2081 53-2021
+state-local,,State and local government,Government,20605.5,33-2011 25-2021 53-3051

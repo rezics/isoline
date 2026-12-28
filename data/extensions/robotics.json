@@ -1,0 +1,103 @@
+[
+  {
+    "paper": "2405.05941v1", "page": 19, "date": "2024-05-09", "unit": "fraction",
+    "tables": [
+      {
+        "table": "IV", "setup": "google-real", "n": [75, 60, 54, 27],
+        "results": [
+          ["RT-1 (converged)", 0.853, 0.633, 0.870, 0.185],
+          ["RT-1-X", 0.760, 0.450, 0.630, 0.407],
+          ["RT-2-X", 0.907, 0.733, 0.481, 0.074],
+          ["Octo-Base", 0.293, 0.350, 0.333, 0.000]
+        ]
+      },
+      {
+        "table": "IV", "setup": "google-vm",
+        "results": [
+          ["RT-1 (converged)", 0.857, 0.442, 0.730, 0.065],
+          ["RT-1-X", 0.567, 0.317, 0.597, 0.213],
+          ["RT-2-X", 0.787, 0.779, 0.250, 0.037],
+          ["Octo-Base", 0.170, 0.042, 0.227, 0.000]
+        ]
+      },
+      {
+        "table": "IV", "setup": "google-va",
+        "results": [
+          ["RT-1 (converged)", 0.898, 0.500, 0.323, 0.026],
+          ["RT-1-X", 0.490, 0.323, 0.294, 0.101],
+          ["RT-2-X", 0.823, 0.792, 0.353, 0.206],
+          ["Octo-Base", 0.006, 0.031, 0.011, 0.000]
+        ]
+      },
+      {
+        "table": "V", "setup": "widowx-real",
+        "results": [
+          ["RT-1-X", 0.000, 0.000, 0.000, 0.000],
+          ["Octo-Base", 0.333, 0.250, 0.000, 0.233],
+          ["Octo-Small", 0.417, 0.083, 0.125, 0.433]
+        ]
+      },
+      {
+        "table": "V", "setup": "widowx-vm",
+        "results": [
+          ["RT-1-X", 0.000, 0.042, 0.000, 0.000],
+          ["Octo-Base", 0.125, 0.083, 0.000, 0.431],
+          ["Octo-Small", 0.472, 0.097, 0.042, 0.569]
+        ]
+      }
+    ]
+  },
+  {
+    "paper": "2406.09246v3", "page": 37, "date": "2024-09-05", "unit": "percent",
+    "tables": [
+      {
+        "table": "12", "setup": "libero", "n": [1500, 1500, 1500, 1500],
+        "results": [
+          ["Diffusion Policy (scratch)", 78.3, 92.5, 68.3, 50.5],
+          ["Octo (fine-tuned)", 78.9, 85.7, 84.6, 51.1],
+          ["OpenVLA (fine-tuned)", 84.7, 88.4, 79.2, 53.7]
+        ]
+      }
+    ]
+  },
+  {
+    "paper": "2411.19650v1", "page": 6, "date": "2024-11-29", "unit": "percent",
+    "tables": [
+      {
+        "table": "1", "setup": "google-vm", "n": [300, 240, 216, 108],
+        "results": [["CogACT", 91.3, 85.0, 71.8, 50.9]]
+      },
+      {
+        "table": "1", "setup": "google-va", "n": [825, 600, 378, 189],
+        "results": [["CogACT", 89.6, 80.8, 28.3, 46.6]]
+      },
+      {
+        "table": "2", "setup": "widowx-vm", "n": [120, 120, 120, 120],
+        "results": [["CogACT", 71.7, 50.8, 15.0, 67.5]]
+      }
+    ]
+  },
+  {
+    "paper": "2502.19645v1", "page": 6, "date": "2025-02-27", "unit": "percent",
+    "tables": [
+      {
+        "table": "I", "setup": "libero", "n": [500, 500, 500, 500],
+        "results": [
+          ["OpenVLA + PD & AC", 91.3, 92.7, 90.5, 86.5],
+          ["OpenVLA + PD & AC, Cont-L1", 96.2, 98.3, 96.2, 90.7],
+          ["OpenVLA + PD & AC, Cont-Diffusion", 96.9, 98.1, 95.5, 91.1],
+          ["OpenVLA-OFT", 97.6, 98.4, 97.9, 94.5]
+        ]
+      }
+    ]
+  },
+  {
+    "paper": "2510.10274v1", "page": 9, "date": "2025-10-11", "unit": "percent",
+    "tables": [
+      {
+        "table": "2", "setup": "libero",
+        "results": [["X-VLA (0.9B)", 98.2, 98.6, 97.8, 97.6]]
+      }
+    ]
+  }
+]

@@ -1,15 +1,28 @@
-import { ArrowUpRight, X } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { type Evidence, readPart, type Release } from "./data";
-
+import { ArrowUpRight, ChevronLeft, ChevronRight, Crosshair, Plus, Minus, X } from "lucide-react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import {
+	history as series,
+	trace,
+	type AtlasMap,
+	type Query,
+	type Row,
+	type Sample,
+} from "./engine";
+import { readPart, type Evidence, type Release } from "./data";
+import type { Text } from "./i18n";
+import { format, type Item } from "./presentation";
+import { useState } from "react";
+const repo = "https://github.com/rezics/isoline";
 export function Modal({
 	title,
 	close,
 	children,
+	wide = false,
 }: {
 	title: string;
 	close: () => void;
 	children: ReactNode;
+	wide?: boolean;
 }) {
 	const ref = useRef<HTMLDialogElement>(null);
 	useEffect(() => {
@@ -19,8 +32,9 @@ export function Modal({
 	}, []);
 	return (
 		<dialog
-			aria-label={title}
 			ref={ref}
+			aria-label={title}
+			className={wide ? "wide" : ""}
 			onCancel={close}
 			onClick={(e) => {
 				if (e.target === ref.current) close();
@@ -29,8 +43,8 @@ export function Modal({
 			<div>
 				<header>
 					<h2>{title}</h2>
-					<button title="关闭" onClick={close}>
-						<X size={19} />
+					<button aria-label={title + " ×"} onClick={close}>
+						<X size={18} />
 					</button>
 				</header>
 				<div className="prose">{children}</div>
@@ -38,166 +52,359 @@ export function Modal({
 		</dialog>
 	);
 }
-
-function Link({ url, children }: { url: string; children: ReactNode }) {
+export function Link({ href, children }: { href: string; children: ReactNode }) {
+	if (!href.startsWith("https://")) return <span>{children}</span>;
 	return (
-		<a href={url} target="_blank" rel="noreferrer">
-			{children} <ArrowUpRight size={13} />
+		<a href={href} target="_blank" rel="noreferrer">
+			{children}
+			<ArrowUpRight size={13} />
 		</a>
 	);
 }
-function Studies({ evidence: e }: { evidence: Evidence }) {
-	const [imo, setImo] = useState(1),
-		[physics, setPhysics] = useState(0),
-		[work, setWork] = useState(6);
-	const [median, setMedian] = useState(true);
-	const math = e.imo.ai[imo]!,
-		ref = e.imo.human.find((h) => h.edition === math.edition)!;
-	const dist = ref.distributions.find((r) => r.item === "total")!;
-	const gap = math.score - (median ? dist.p50 : dist.p90);
-	const phy = e.phybench.ai[physics]!;
-	const pair = e.gdpval.ai[work]!;
+function Credit({ value }: { value: string }) {
 	return (
 		<>
-			<h4>国际数学奥林匹克 · IMO {math.edition}</h4>
-			<select aria-label="IMO 评测系统" value={imo} onChange={(ev) => setImo(+ev.target.value)}>
-				{e.imo.ai.map((m, i) => (
-					<option key={m.system} value={i}>
-						{m.edition} · {m.system}
-					</option>
-				))}
-			</select>
-			<p>
-				{math.score} / 42 分。同届 {dist.n} 名选手中，同分折半后的百分位为 P
-				{math.midrank_pct.toFixed(2)}。
+			{value.split(/(https:\/\/[^\s·)]+)/g).map((chunk, i) =>
+				chunk.startsWith("https://") ? (
+					<Link key={i} href={chunk.replace(/[.,]$/, "")}>
+						{chunk.split("/")[2]}
+					</Link>
+				) : (
+					chunk
+				),
+			)}
+		</>
+	);
+}
+export function Sources({ text, data, map }: { text: Text; data: Release; map: AtlasMap }) {
+	const { t, label } = text;
+	const [notes, setNotes] = useState<Evidence["supplement"]>();
+	useEffect(() => {
+		readPart<Evidence>(data.atlas.hash)
+			.then((e) => setNotes(e.supplement))
+			.catch(() => setNotes([]));
+	}, [data]);
+	return (
+		<>
+			<p>{t.sourceNote}</p>
+			<p className="small">
+				{t.version} · <code>{data.id.slice(0, 16)}</code> · {data.to} UTC
 			</p>
-			<div className="reference">
-				<div className="switch compact">
-					{[true, false].map((m) => (
-						<button key={String(m)} aria-pressed={median === m} onClick={() => setMedian(m)}>
-							{m ? "P50" : "P90"}
-						</button>
-					))}
-				</div>
-				<strong>
-					{median ? dist.p50 : dist.p90} 分 ·{" "}
-					{gap === 0 ? "与基准持平" : (gap > 0 ? "高于" : "低于") + "基准 " + Math.abs(gap) + " 分"}
-				</strong>
-			</div>
-			<Link url={ref.source}>选手成绩</Link>　<Link url={math.source}>系统成绩</Link>
-			<h4>物理推理 · PHYBench</h4>
-			<select
-				aria-label="PHYBench 评测系统"
-				value={physics}
-				onChange={(ev) => setPhysics(+ev.target.value)}
-			>
-				{e.phybench.ai.map((m, i) => (
-					<option key={m.system} value={i}>
-						{m.system}
-					</option>
+			{[map, ...data.maps.filter((m) => m.id !== map.id)]
+				.filter((m) => m.id !== "custom")
+				.map((m, i) => (
+					<details key={m.id} className="srcDoc" open={i === 0}>
+						<summary>
+							{label(m.name)} <small>· {m.cells.length}</small>
+						</summary>
+						<p>{label(m.about)}</p>
+						<Link href={m.source}>{t.source}</Link>
+						<p className="small">
+							<Credit value={m.credit} />
+						</p>
+						{m.id === "benchmarks" && (
+							<small>
+								{data.count.toLocaleString(text.locale)} · {data.source.collectedAt.slice(0, 10)}{" "}
+								UTC · {data.undated} {t.unknown}
+							</small>
+						)}
+						{["academic", "research", "subjects", "engineering", "math", "livebench"].includes(
+							m.id,
+						) && <Link href={repo + "/tree/main/data/science"}>{t.credits}</Link>}
+					</details>
 				))}
-			</select>
-			<p>
-				正确率 {phy.accuracy_pct}%，{e.phybench.human.people} 名学生抽样均值{" "}
-				{e.phybench.human.mean_accuracy_pct}%，相差 {phy.accuracy_gap_pp.toFixed(1)}{" "}
-				个百分点。模型与学生的作答范围不同。
-			</p>
-			<Link url={e.phybench.source}>论文图 1 与第 4.2 节</Link>
-			<h4>专业工作 · GDPval Gold</h4>
-			<select
-				aria-label="GDPval 评测系统"
-				value={work}
-				onChange={(ev) => setWork(+ev.target.value)}
-			>
-				{e.gdpval.ai.map((m, i) => (
-					<option key={m.system} value={i}>
-						{m.system}
-					</option>
-				))}
-			</select>
-			<p>
-				在 220 项任务的总体配对评审中，胜出或打平的比例为 {pair.win_or_tie_pct}%。未分配给单个职业。
-			</p>
-			<Link url={e.gdpval.source}>评测说明</Link>　
-			<Link url="https://arxiv.org/html/2510.04374v1">论文图 5</Link>
-			{e.supplement?.map((r) => (
-				<div className="entry" key={r.id}>
+			<h3>{t.origin}</h3>
+			<Link href={repo + "/tree/main/research/atlas-2026-12-29"}>
+				AI Capability Atlas · {data.atlas.snapshot}
+			</Link>
+			{notes?.map((n) => (
+				<div className="entry" key={n.id}>
 					<h4>
-						{r.series} · {r.metric}
+						{t.supplement} · {n.series}
 					</h4>
 					<p>
-						{r.subject} · {r.value}
-						{r.unit}。{r.scope}
+						{label(n.subject)} · {label(n.metric)} · {n.value}
+						{n.unit} · {label(n.scope)}
 					</p>
-					<Link url={r.url}>
-						{r.locator} · {r.date}
+					<Link href={n.url}>
+						{n.locator} · {n.date}
 					</Link>
 				</div>
 			))}
 		</>
 	);
 }
-export function Sources({ data }: { data: Release }) {
-	const [evidence, setEvidence] = useState<Evidence>();
-	const [failed, setFailed] = useState(false);
-	useEffect(() => {
-		readPart<Evidence>(data.atlas.hash)
-			.then(setEvidence)
-			.catch(() => setFailed(true));
-	}, [data]);
+export function Method({ text }: { text: Text }) {
+	const { t } = text;
 	return (
 		<>
-			<h3>能力曲面 · 示意数据</h3>
-			<p>
-				100 项任务由模拟函数生成，仅演示地形与时间的关系。分值与位置不代表测量结论。视觉参考为 Wang
-				Jie 的《人类与 AI 的工作能力对比》示意图。
-			</p>
-			<h3>实测峰值 · Epoch AI</h3>
-			<p>
-				{data.series.length} 项评测，{data.count.toLocaleString("en-US")} 条带日期的记录。另有{" "}
-				{data.undated} 条缺少开始时间，未放入回放。仅选用 Epoch AI 自有评测数据，按 UTC
-				开始日计算各表 mean_score 的历史最高值。
-			</p>
-			<Link url={data.source.source}>{data.source.credit}</Link>　
-			<Link url={data.source.license}>CC BY 4.0</Link>
-			<p className="small">
-				采集于 {data.source.collectedAt.slice(0, 10)} UTC · 版本 {data.id.slice(0, 12)}
-			</p>
-			<h3>人机对照 · 研究样本</h3>
-			<p>Atlas 快照 {data.atlas.snapshot}。这 30 条成绩仅适用于对应任务及参照组，独立于地图。</p>
-			{evidence ? (
-				<Studies evidence={evidence} />
-			) : failed ? (
-				<p role="alert">研究样本读取失败</p>
-			) : (
-				<p>正在读取研究样本…</p>
-			)}
+			<h3>{t.read}</h3>
+			<p>{t.readBody}</p>
+			<h3>{t.units}</h3>
+			<p>{t.unitsBody}</p>
+			<h3>{t.estimated}</h3>
+			<p>{t.estimateRule}</p>
+			<p>{t.notHuman}</p>
+			<Link href={repo + "/blob/main/docs/backtest.md"}>
+				{t.estimated} · {text.label("Occupational skills")} · MAE
+			</Link>
+			<h3>{t.time}</h3>
+			<p>{t.timeBody}</p>
+			<p>{t.datesNote}</p>
+			<Link href={repo + "/blob/main/docs/methodology.md"}>{t.method}</Link>
 		</>
 	);
 }
-export function Method() {
+export function About({ text }: { text: Text }) {
 	return (
 		<>
-			<h3>怎么看这张图？</h3>
+			<div className="wordmark">
+				<img src="/isoline.svg" width={52} alt="" />
+				ISOLINE
+			</div>
+			<h3>{text.t.tagline}</h3>
+			<p>{text.t.intro}</p>
+			<Link href={repo}>{text.t.repository}</Link>
+			<h3>{text.t.credits}</h3>
 			<p>
-				能力曲面把 100 个任务放在固定位置。下层是任务格，中间的半透明网格代表假设的人类基准
-				1.00×。上层曲面离基准面越高，模拟比值越大。曲面与基准面相交的线标出两者相等的位置。
+				<Link href="https://github.com/rezics">REZICS</Link> ·{" "}
+				<Link href="https://www.dictionaryofcolorcombinations.com/#combination-263">
+					Sanzo Wada · 263
+				</Link>
 			</p>
-			<p>
-				从青绿到赭色，颜色随模拟比值连续变化。点选任务可查看该格中心的值。拖动「层间距」会让曲面和基准面一起升降，数值保持不变。选择「单看底图」可以从上方查看全部任务。
-			</p>
-			<h3>实测峰值怎么算？</h3>
-			<p>
-				每格只比较同一评测表内的记录。截至所选日期，取 mean_score
-				最高的一次运行，并列时保留先出现的记录。各格可能来自不同模型、预算与运行配置。方柱表示各自量表上的分数，不能合成总分，也不能推断人类水平。
-			</p>
-			<h3>时间轴表示什么？</h3>
-			<p>
-				实测图按评测开始日（UTC）回看，同一日显示截至当天的峰值。月视图用月末，末月截止到最后一条评测。刻度上方标记有新峰值的时间。首次记录前留空，此后没有更新时保留上次峰值。评测开始日与成绩公开日可能不同。
-			</p>
-			<p>
-				分享链接会固定资料版本和所选日期。新收录的历史记录可能修正新版曲线，已发布的旧版仍可按原链接查看。
-			</p>
+			<p className="small">Wang Jie · 人类与 AI 的工作能力对比 · 2026</p>
 		</>
+	);
+}
+function EventDetail({ sample, source, text }: { sample: Sample; source: Row; text: Text }) {
+	const { t, label, pct } = text,
+		{ event: e } = sample;
+	return (
+		<div className="event">
+			<b>
+				{label(source.cell.label)} · {pct(e.score)}
+			</b>
+			<p>
+				<bdi>{e.model}</bdi>
+				<br />
+				<bdi>{e.date}</bdi>
+				{e.n != null && (
+					<>
+						{" "}
+						· {t.samples} {e.n}
+					</>
+				)}
+			</p>
+			<Link href={e.url ?? source.map.source}>{label(source.map.name)}</Link>
+			<p className="small">
+				<bdi>{e.ref}</bdi>
+			</p>
+		</div>
+	);
+}
+export function Inspector({
+	item,
+	text,
+	data,
+	query,
+	close,
+	focus,
+	selected,
+	change,
+	jump,
+	source,
+	go,
+}: {
+	item: Item;
+	text: Text;
+	data: Release;
+	query: Query;
+	close: () => void;
+	focus?: () => void;
+	selected: boolean;
+	change: () => void;
+	jump: (day: string) => void;
+	source: () => void;
+	go: (r: Row) => void;
+}) {
+	const { t, label, pct, number } = text;
+	const { row, result, previous } = item;
+	const actual = row.cell.direct ? (data.db.get(row.cell.direct) ?? row) : row;
+	const history = useMemo(
+		() =>
+			series(data.db, row, {
+				system: query.system,
+				strict: query.strict,
+				family: query.family,
+				date: data.to,
+			}),
+		[data, row, query.system, query.strict, query.family],
+	);
+	const graphLabel = row.cell.links?.length ? t.estimated + " · " + t.timeline : t.records;
+	const graphY = (score: number) =>
+		44 -
+		40 *
+			(query.family === "ratio"
+				? score / (1 + score)
+				: query.family === "raw"
+					? score
+					: 0.5 + score * 0.5);
+	const earlier = history.findLast((e) => e.date < query.date),
+		later = history.find((e) => e.date > query.date);
+	const [all, setAll] = useState(false);
+	const path = (date: string) =>
+		((Date.parse(date) - Date.parse(data.from)) /
+			Math.max(86400000, Date.parse(data.to) - Date.parse(data.from))) *
+			236 +
+		2;
+	const past = history.filter((e) => e.date <= query.date);
+	const scoreLabel = label(row.map.metric);
+	return (
+		<aside className="inspector" aria-label={t.details}>
+			<div className="section">
+				<span className="eyebrow">{item.group}</span>
+				<button title={t.close} onClick={close}>
+					<X />
+				</button>
+			</div>
+			<h2>{item.name}</h2>
+			<div className="value">
+				<bdi>{item.display}</bdi>
+			</div>
+			<span className={"evidence " + item.status}>{t[item.status]}</span>
+			{item.older && <small> · {t.older}</small>}
+			{previous && (
+				<p>
+					{t.baseline} <bdi>{format(text, query.family, previous.score)}</bdi> → {t.current}{" "}
+					<bdi>{format(text, query.family, result.score)}</bdi>
+				</p>
+			)}
+			<p>{scoreLabel}</p>
+			{row.cell.detail && <p>{label(row.cell.detail)}</p>}
+			{row.cell.weight != null && (
+				<p>
+					{t.weight} · {number(row.cell.weight)} {row.map.id === "employment" ? t.unitJobs : null}
+				</p>
+			)}
+			{actual.cell.human && (
+				<div className="event">
+					<b>{t.human}</b>
+					<p>
+						{label(actual.cell.population!)} · n={actual.cell.humanN}
+					</p>
+					{(["mean", "p50", "p90"] as const).map((k) =>
+						actual.cell.human?.[k] !== undefined ? (
+							<p key={k}>
+								{t[k]} ·{" "}
+								{actual.cell.unitMax
+									? number(actual.cell.human[k]! * actual.cell.unitMax) +
+										" / " +
+										actual.cell.unitMax
+									: pct(actual.cell.human[k]!)}
+							</p>
+						) : null,
+					)}
+					{actual.cell.unitMax && result.raw != null && (
+						<p>
+							AI · {number(result.raw * actual.cell.unitMax)} / {actual.cell.unitMax}
+						</p>
+					)}
+					<Link href={actual.cell.humanUrl!}>{t.source}</Link>
+				</div>
+			)}
+			{result.status === "unknown" && <p>{t.noData}</p>}
+			{result.status === "estimated" && (
+				<>
+					<p>{t.proxy}</p>
+					{result.range && (
+						<p>
+							{t.spread} · {pct(result.range[0])} – {pct(result.range[1])}
+						</p>
+					)}
+					<h4>
+						{t.estSources} · {result.samples.length} / {trace(data.db, row.cell).length}
+					</h4>
+				</>
+			)}
+			{result.samples.slice(0, all ? undefined : 4).map((s) => {
+				const src = data.db.get(s.key)!;
+				return (
+					<div key={s.key}>
+						<EventDetail sample={s} source={src} text={text} />
+						{s.key !== row.path && (
+							<button className="textLink" onClick={() => go(src)}>
+								{t.openMap} →
+							</button>
+						)}
+					</div>
+				);
+			})}
+			{!all && result.samples.length > 4 && (
+				<button className="textLink" onClick={() => setAll(true)}>
+					{t.showAll}
+				</button>
+			)}
+			{history.length > 0 && (
+				<div className={"history" + (row.cell.links?.length ? " proxyHistory" : "")}>
+					<div className="section">
+						{graphLabel}
+						<div dir="ltr">
+							<button
+								title={row.cell.links?.length ? t.earlier : t.previousRecord}
+								disabled={!earlier}
+								onClick={() => earlier && jump(earlier.date)}
+							>
+								<ChevronLeft />
+							</button>
+							<button
+								title={row.cell.links?.length ? t.later : t.nextRecord}
+								disabled={!later}
+								onClick={() => later && jump(later.date)}
+							>
+								<ChevronRight />
+							</button>
+						</div>
+					</div>
+					{past[0] && (
+						<svg viewBox="0 0 240 48" role="img" aria-label={graphLabel}>
+							<path d="M0 4H240 M0 24H240 M0 44H240" stroke="#d9dcd3" />
+							<path
+								d={
+									"M" +
+									path(past[0].date) +
+									" " +
+									graphY(past[0].score) +
+									past
+										.slice(1)
+										.map((e) => " H" + path(e.date) + " V" + graphY(e.score))
+										.join("") +
+									" H" +
+									path(query.date)
+								}
+								fill="none"
+								stroke="currentColor"
+								strokeDasharray={row.cell.links?.length ? "4 2" : undefined}
+								strokeWidth="1.8"
+							/>
+							{past.map((e, i) => (
+								<circle key={i} cx={path(e.date)} cy={graphY(e.score)} r="2" fill="currentColor" />
+							))}
+						</svg>
+					)}
+				</div>
+			)}
+			<div className="actions">
+				{focus && (
+					<button title={t.focus} onClick={focus}>
+						<Crosshair />
+					</button>
+				)}
+				<button onClick={change} title={selected ? t.remove : t.add}>
+					{selected ? <Minus /> : <Plus />}
+					{t.custom}
+				</button>
+				<button onClick={source}>{t.sources}</button>
+			</div>
+		</aside>
 	);
 }

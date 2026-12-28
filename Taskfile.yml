@@ -23,3 +23,4 @@ tasks:
     deps: [build]
     cmds:
       - node tests/browser.mjs
+      - node tests/locales.mjs

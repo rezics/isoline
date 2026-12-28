@@ -1,0 +1,118 @@
+# Reading ISOLINE
+
+## Start with one cell
+
+The overview fixes 256 tasks in 16 domains. Changing the date, score, system
+or evidence filter leaves every task in place. Choose a cell to see its task
+definition, metric, source, date, system, sample size when reported, and the
+records that contributed to its score. Plain percentages are fractions on
+the named scale. They have different meanings across sources.
+
+| Base | What is available |
+| --- | --- |
+| Colored | A direct observation on that cell's exact test or study outcome. This can include an AI judge. |
+| Lavender hatching | An estimate from one or more explicitly related tasks. |
+| Gray | No eligible score, or no comparable pair in a difference view. |
+
+The **Measured only** filter excludes every estimate. Estimated cells never
+supply a measured record, including when an estimate exceeds every direct
+observation. Neighboring rectangles do not supply statistical evidence.
+
+## Replaying the frontier
+
+Within a cell, filter observations by the selected system and date. Keep the
+highest eligible score, including zero. Ties retain the first observation in
+the source ordering. The default uses the best result **per task**. The peaks
+can represent different models, tool access and evaluation budgets. Provider
+names are inferred from known identifiers. An unrecognized identifier remains
+available for exact selection.
+
+A day includes observations through that UTC date. A month uses its end or the
+last day of the release. Epoch dates are evaluation start days. Other sources
+use study commits, sampled leaderboard snapshots, paper versions or documented
+months. A month-only human comparison enters at month end, capped at the
+archive date. The dates describe the evidence in this version. They cannot
+establish the day the public learned a result. Four undated Epoch runs remain
+outside the initial replay.
+
+The time bar marks evidence days. The inspector's step plot shows changes,
+coalescing multiple runs on a day. A dashed line denotes linked estimates.
+A record older than 365 days has an age marker. Moving the slider between
+observations holds the value constant. Short transitions help the eye follow
+a change and never generate intermediate data.
+
+## Estimates and gaps
+
+1. Follow the approved task links down to primary observations. An education
+   field, for example, can point to occupations which link to specific
+   computer-task results. Count the same primary cell once per estimate.
+2. Apply the date and system filters independently to each primary cell.
+   Take its best measured score. Ignore missing scores. A request without
+   any eligible observation remains unknown.
+3. Average the values within each contributing map. Average those map means
+   with equal weights. The spread shown is the minimum and maximum of the
+   individual contributing scores. It is a descriptive range with no
+   probability or confidence level attached.
+
+An estimate can fall when additional coverage arrives. In the first release
+**Debugging** had one related benchmark at 83.47% on April 20, 2026.
+A demanding programming simulation entered on December 22. The two-source
+estimate became 52.85%. The existing benchmark record was unchanged.
+Inspect the [timeline](https://isoline.telic.cc/?map=frontier&task=debugging&step=day&date=2026-12-22)
+or run `./isoline history frontier/debugging`.
+
+The [occupational backtest](backtest.md) held out scores for 619 occupations
+per difficulty. Predicting scores from the ten nearest skill profiles gave
+mean absolute errors of **23.25 percentage points** on everyday work and
+**15.91 points** on demanding work. The global median performed better on the
+demanding set. This diagnostic evaluates a possible method for filling gaps.
+Its predictions stay out of the published maps. These error figures cannot
+be assigned to the editorial links in the overview.
+
+## Heights and area
+
+A direct score anchors the terrain at its cell center. The renderer joins
+heights with positive inverse-distance weights. Estimates have less influence
+between centers. At 100 cells or more the renderer smooths estimates over a
+half-cell radius to suppress isolated spikes. A surface can pass over empty
+space. The table, columns, inspector and exports use the unsmoothed values.
+The overview's reference plane is the midpoint of the display scale.
+
+Equal areas describe layout on the overview. Other maps name their own area
+basis, such as employment or the number of programs. A custom map can contain
+up to 32 cells with weights from 1 to 1,000. Weights change area only.
+Different tasks often share inputs. Neither area coverage nor an average of
+the overview estimates a job displacement rate or total economic output.
+
+## Human comparisons
+
+- **IMO** compares scores on a 42-point scale with the corresponding year's
+  contestants. Choose the mean, median or 90th percentile. These contestants
+  are a selected population.
+- **PHYBench** compares model accuracy with the reported student mean.
+  Students answered a sample and models attempted the full set. The separately
+  sourced 75th percentile stays in the source notes.
+- **GDPval Gold** uses aggregate expert preferences with full credit for
+  ties. The occupation-level map uses a separate study with AI judges and
+  half credit for ties. No population-wide human score is inferred.
+
+Subtracting a reference gives a difference in percentage points. The
+**Relative score** divides by a documented positive human mean. A ratio
+of 1 is the reference plane. The display compresses a ratio r to r/(1+r).
+The inspector retains the literal value. Missing references stay blank.
+
+## Comparisons and releases
+
+Changes are current minus baseline. Both sides must exist for the same
+stable cell ID. An estimate on either side marks the difference as estimated.
+New contributors, corrections and changed protocols can move a difference.
+Inspect both versions before attributing a change to model progress.
+
+Version links pin a SHA-256 manifest and the selection. Immutable data
+objects remain available across deployments. The app and translations can
+evolve independently. JSON includes the release link, per-cell metric, source
+records, baseline observations and unsmoothed differences. CSV preserves
+machine-readable numeric fields and quotes spreadsheet formula-like text.
+
+See [the catalog](frontier.md), [the original measurement notes](../research/atlas-2026-12-29/docs/02-Measurement.md),
+[the replay rules](../src/engine.ts) and [the renderer](../src/relief.ts).

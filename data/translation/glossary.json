@@ -1,0 +1,14 @@
+{
+  "preserve": [
+    "ISOLINE", "REZICS", "Epoch AI", "OpenAI", "Google DeepMind",
+    "GDPval", "PHYBench", "IMO", "O*NET", "MMLU", "GPQA",
+    "SWE-bench", "FrontierMath", "SimpleQA", "MirrorCode", "SpireClimb",
+    "UTC", "CC BY", "mean_score"
+  ],
+  "translations": {
+    "zh-Hans": {"Observed peak": "实测峰值", "Estimated": "估算", "Human baseline": "人类基准"},
+    "zh-Hant": {"Observed peak": "實測峰值", "Estimated": "估算", "Human baseline": "人類基準"},
+    "es": {"Switch map": "Cambiar de mapa", "Observed peak": "Máximo observado", "Human baseline": "Referencia humana"},
+    "fr": {"Observed peak": "Pic observé", "Human baseline": "Référence humaine"}
+  }
+}

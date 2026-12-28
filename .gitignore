@@ -20,3 +20,9 @@ coverage/
 # Source downloads, staged builds and generated static data
 /.isoline/
 /public/data/
+
+# Local deployment and translation tools
+.cloudflare/
+.wrangler/
+*.gguf
+*.gguf.partial

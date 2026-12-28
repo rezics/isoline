@@ -1,0 +1,53 @@
+name: Deploy ISOLINE
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Validate the Worker and data without uploading
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isoline-production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: corepack yarn install --immutable
+      - run: corepack yarn check
+      - run: corepack yarn build
+      - if: inputs.dry_run
+        run: python3 scripts/release.py --dry-run
+      - if: ${{ !inputs.dry_run }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          python3 scripts/release.py --deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Verify the public site
+        if: ${{ !inputs.dry_run }}
+        run: |
+          for delay in 0 10 20 30 60; do
+            sleep "$delay"
+            if python3 scripts/release.py --verify; then exit 0; fi
+          done
+          exit 1
