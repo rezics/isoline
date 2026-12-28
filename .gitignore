@@ -1,0 +1,22 @@
+# Local inputs, drafts and environment
+/.temp/
+/.shots/
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Local tooling and generated outputs
+__pycache__/
+*.py[cod]
+.venv/
+.task/
+node_modules/
+.yarn/install-state.gz
+dist/
+coverage/
+*.tsbuildinfo
+
+# Source downloads, staged builds and generated static data
+/.isoline/
+/public/data/

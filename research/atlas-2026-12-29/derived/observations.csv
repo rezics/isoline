@@ -1,0 +1,31 @@
+﻿document_month,series,system,metric,value,reference,reference_value,gap_native,midrank_pct,source
+2025-05,PHYBench-v2-paper,Claude 3.7 Sonnet,accuracy_pct,12.9,student_mean,61.9,-49,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,Claude 3.7 Sonnet Thinking,accuracy_pct,15.3,student_mean,61.9,-46.6,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,DeepSeek-R1,accuracy_pct,25,student_mean,61.9,-36.9,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,DeepSeek-R1-Distill-Qwen-32B,accuracy_pct,1.2,student_mean,61.9,-60.7,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,DeepSeek-V3,accuracy_pct,13.6,student_mean,61.9,-48.3,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,GPT-4.1,accuracy_pct,13.2,student_mean,61.9,-48.7,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,GPT-4o,accuracy_pct,7,student_mean,61.9,-54.9,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,Gemini 2.0 Flash Thinking,accuracy_pct,18.2,student_mean,61.9,-43.7,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,Gemini 2.5 pro,accuracy_pct,36.9,student_mean,61.9,-25,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,Grok 3 - Beta,accuracy_pct,21.2,student_mean,61.9,-40.7,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,QwQ-32B,accuracy_pct,2.6,student_mean,61.9,-59.3,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,Qwen2.5-max,accuracy_pct,6.1,student_mean,61.9,-55.8,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,o1,accuracy_pct,18,student_mean,61.9,-43.9,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,o3 (high),accuracy_pct,34.8,student_mean,61.9,-27.1,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,o3-mini,accuracy_pct,21.3,student_mean,61.9,-40.6,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,o3-mini (high),accuracy_pct,25,student_mean,61.9,-36.9,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,o3-mini (low),accuracy_pct,13.7,student_mean,61.9,-48.2,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,o4-mini,accuracy_pct,24.9,student_mean,61.9,-37,,https://arxiv.org/pdf/2504.16074v2
+2025-05,PHYBench-v2-paper,o4-mini (high),accuracy_pct,29.4,student_mean,61.9,-32.5,,https://arxiv.org/pdf/2504.16074v2
+2025-07,IMO-2025,Gemini 2.5 Pro,points_42,13,contestant_median,19,-6,34.048,https://matharena.ai/imo/
+2025-07,IMO-2025,Gemini Deep Think (advanced IMO system),points_42,35,contestant_median,19,16,92.222,https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/
+2025-09,GDPval-gold-2025,Claude Opus 4.1,win_or_tie_pct,47.6,expert_deliverables,,,,https://arxiv.org/html/2510.04374v1/assets/gdpval_winrates.png
+2025-09,GDPval-gold-2025,GPT-4o,win_or_tie_pct,12.4,expert_deliverables,,,,https://arxiv.org/html/2510.04374v1/assets/gdpval_winrates.png
+2025-09,GDPval-gold-2025,GPT-5 high,win_or_tie_pct,38.8,expert_deliverables,,,,https://arxiv.org/html/2510.04374v1/assets/gdpval_winrates.png
+2025-09,GDPval-gold-2025,Gemini 2.5 Pro,win_or_tie_pct,25.5,expert_deliverables,,,,https://arxiv.org/html/2510.04374v1/assets/gdpval_winrates.png
+2025-09,GDPval-gold-2025,Grok 4,win_or_tie_pct,24.3,expert_deliverables,,,,https://arxiv.org/html/2510.04374v1/assets/gdpval_winrates.png
+2025-09,GDPval-gold-2025,o3 high,win_or_tie_pct,34.1,expert_deliverables,,,,https://arxiv.org/html/2510.04374v1/assets/gdpval_winrates.png
+2025-09,GDPval-gold-2025,o4-mini high,win_or_tie_pct,27.9,expert_deliverables,,,,https://arxiv.org/html/2510.04374v1/assets/gdpval_winrates.png
+2026-09,IMO-2026,Nemotron 3 Ultra (3-checkpoint pipeline),points_42,30,contestant_median,16,14,94.595,https://arxiv.org/abs/2609.10712
+2026-12,IMO-2026,FM-Pochi-32B system,points_42,21,contestant_median,16,5,67.718,https://arxiv.org/abs/2612.17241

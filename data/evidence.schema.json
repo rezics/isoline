@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ISOLINE supplemental evidence, one JSON object per line",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "series", "subject", "metric", "value", "unit", "date", "dateBasis", "url", "locator", "scope"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"},
+    "series": {"type": "string", "minLength": 1},
+    "subject": {"type": "string", "minLength": 1},
+    "metric": {"type": "string", "minLength": 1},
+    "value": {"type": "number"},
+    "unit": {"enum": ["%", "points", "pp", "count"]},
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$"},
+    "dateBasis": {"enum": ["document", "published", "evaluated"]},
+    "url": {"type": "string", "pattern": "^https://[^\\s]+$"},
+    "locator": {"type": "string", "minLength": 1},
+    "scope": {"type": "string", "minLength": 1}
+  }
+}

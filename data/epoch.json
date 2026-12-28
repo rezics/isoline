@@ -1,0 +1,26 @@
+{
+  "credit": "Epoch AI, Capabilities & benchmarking",
+  "source": "https://epoch.ai/benchmarks/use-this-data",
+  "url": "https://epoch.ai/data/benchmark_data.zip",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "metric": "mean_score",
+  "time": "Started at",
+  "series": {
+    "math_level_5": "MATH L5",
+    "otis_mock_aime_2024_2025": "OTIS AIME",
+    "gpqa_diamond": "GPQA Diamond",
+    "simpleqa_verified": "SimpleQA Verified",
+    "frontiermath": "FrontierMath 1–3",
+    "frontiermath_tier_4": "FrontierMath 4",
+    "swe_bench_verified": "SWE-bench Verified",
+    "mirrorcode": "MirrorCode",
+    "frontiermath_tiers_1_3_v2": "FrontierMath 1–3 v2",
+    "frontiermath_tier_4_v2": "FrontierMath 4 v2",
+    "chess_puzzles": "Chess Puzzles",
+    "mystery_game_puzzles": "Mystery Game",
+    "frontiermath_erdos": "FrontierMath Erdős",
+    "ebr_bench": "EBR-bench",
+    "furniture_assembly": "Furniture Assembly",
+    "spireclimb": "SpireClimb"
+  }
+}

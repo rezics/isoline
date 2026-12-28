@@ -1,0 +1,25 @@
+version: "3"
+
+tasks:
+  install:
+    desc: Install pinned web dependencies
+    cmds:
+      - corepack yarn install --immutable
+  dev:
+    desc: Open the local map on loopback
+    cmds:
+      - corepack yarn dev {{.CLI_ARGS}}
+  check:
+    desc: Check the archive, offline pipelines, date logic and types
+    cmds:
+      - corepack yarn check
+      - ./isoline build
+  build:
+    desc: Build the web app with the current local release
+    cmds:
+      - corepack yarn build
+  qa:
+    desc: Exercise the built map on desktop and phone in Chromium
+    deps: [build]
+    cmds:
+      - node tests/browser.mjs

@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+# Preserve the exact input bytes covered by the original SHA-256 manifest.
+research/atlas-2026-12-29/** -text

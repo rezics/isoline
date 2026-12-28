@@ -1,0 +1,169 @@
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { calendar, monthEnd, type Release } from "./data";
+
+type Props = {
+	data: Release;
+	date: string;
+	monthly: boolean;
+	measured: boolean;
+	playing: boolean;
+	onPlay: (play: boolean) => void;
+	onSeek: (date: string) => void;
+	onStep: (monthly: boolean) => void;
+};
+export function Timeline({
+	data,
+	date,
+	monthly,
+	measured,
+	playing,
+	onPlay,
+	onSeek,
+	onStep,
+}: Props) {
+	const [speed, setSpeed] = useState(1);
+	const steps = useMemo(() => calendar(data.from, data.to, monthly), [data, monthly]);
+	const max = steps.length - 1;
+	const index = steps.indexOf(date);
+	const seek = (i: number) => {
+		onPlay(false);
+		onSeek(steps[i]!);
+	};
+	const position = (index / Math.max(1, max)) * 100;
+	const marks = useMemo(
+		() =>
+			new Set(data.series.flatMap((s) => s.peaks.map((p) => p.started.slice(0, monthly ? 7 : 10)))),
+		[data, monthly],
+	);
+	useEffect(() => {
+		if (!playing) return;
+		if (index === max) {
+			onPlay(false);
+			return;
+		}
+		const id = window.setTimeout(() => onSeek(steps[index + 1]!), (monthly ? 740 : 105) / speed);
+		return () => clearTimeout(id);
+	}, [playing, speed, index, max, monthly, steps, onSeek, onPlay]);
+	function changeInterval(next: boolean) {
+		if (next === monthly) return;
+		onPlay(false);
+		onStep(next);
+		if (next) onSeek(monthEnd(date) > data.to ? data.to : monthEnd(date));
+	}
+	return (
+		<footer className="timeline">
+			<div className="transport">
+				<button
+					title={monthly ? "上个月" : "前一天"}
+					disabled={index <= 0}
+					onClick={() => seek(index - 1)}
+				>
+					<ChevronLeft />
+				</button>
+				<button
+					className="play"
+					title={playing ? "暂停" : "播放"}
+					onClick={() => {
+						if (index === max) onSeek(steps[0]!);
+						onPlay(!playing);
+					}}
+				>
+					{playing ? (
+						<Pause size={18} fill="currentColor" />
+					) : (
+						<Play size={18} fill="currentColor" />
+					)}
+				</button>
+				<button
+					title={monthly ? "下个月" : "后一天"}
+					disabled={index >= max}
+					onClick={() => seek(index + 1)}
+				>
+					<ChevronRight />
+				</button>
+			</div>
+			<label className="date">
+				<CalendarDays size={17} />
+				<span>{date.slice(0, monthly ? 7 : 10).replaceAll("-", ".")}</span>
+				<ChevronDown size={14} />
+				<input
+					type={monthly ? "month" : "date"}
+					aria-label="选择日期"
+					min={data.from.slice(0, monthly ? 7 : 10)}
+					max={data.to.slice(0, monthly ? 7 : 10)}
+					value={date.slice(0, monthly ? 7 : 10)}
+					onClick={(e) => {
+						try {
+							e.currentTarget.showPicker?.();
+						} catch {
+							/* Native picker remains available. */
+						}
+					}}
+					onChange={(e) => {
+						const value = e.target.value;
+						if (!value) return;
+						const chosen = steps.find((d) => (monthly ? d.startsWith(value) : d === value));
+						if (chosen) {
+							onPlay(false);
+							onSeek(chosen);
+						}
+					}}
+				/>
+			</label>
+			<div className="track">
+				<div className="rail">
+					<span className="filled" style={{ width: position + "%" }} />
+					{steps.map((day, i) => {
+						const event = marks.has(day.slice(0, monthly ? 7 : 10));
+						if (!monthly && !day.endsWith("-01") && !(measured && event)) return null;
+						return (
+							<span
+								key={day}
+								className={"tick" + (measured && event ? " event" : "")}
+								style={{ left: (i / max) * 100 + "%" }}
+							/>
+						);
+					})}
+					{Array.from({ length: 7 }, (_, i) => {
+						const n = Math.round((max * i) / 6);
+						return (
+							<span key={n} className="tickLabel" style={{ left: (n / max) * 100 + "%" }}>
+								{steps[n]!.slice(0, 7).replace("-", ".")}
+							</span>
+						);
+					})}
+					<input
+						type="range"
+						min={0}
+						max={max}
+						value={index}
+						onChange={(e) => seek(+e.target.value)}
+						aria-label="时间轴"
+						aria-valuetext={date}
+					/>
+				</div>
+			</div>
+			<div className="timeOptions">
+				<div className="switch compact" aria-label="时间粒度">
+					<button aria-pressed={monthly} onClick={() => changeInterval(true)}>
+						月
+					</button>
+					<button aria-pressed={!monthly} onClick={() => changeInterval(false)}>
+						日
+					</button>
+				</div>
+				<label className="speed">
+					{speed}× <ChevronDown size={14} />
+					<select aria-label="播放速度" value={speed} onChange={(e) => setSpeed(+e.target.value)}>
+						{[0.5, 1, 2, 4].map((n) => (
+							<option key={n} value={n}>
+								{n}×
+							</option>
+						))}
+					</select>
+				</label>
+			</div>
+		</footer>
+	);
+}

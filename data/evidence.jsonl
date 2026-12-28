@@ -1,0 +1,1 @@
+{"id":"phybench-v2-human-p75","series":"PHYBench v2","subject":"北京大学物理学院学生样本","metric":"正确率第 75 百分位","value":71.4,"unit":"%","date":"2025-05","dateBasis":"document","url":"https://arxiv.org/pdf/2504.16074v2","locator":"§4.2 Human Baseline, p. 6","scope":"81 名学生抽样作答。论文仅报告部分统计量，无法还原完整的人类分布。"}

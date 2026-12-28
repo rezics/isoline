@@ -1,0 +1,607 @@
+{
+  "snapshot": "2026-12-29",
+  "schema_version": 1,
+  "notes": [
+    "用于研究和核验的真实样本。document_month 是所引文献月份或公告月份，并不保证是最早公开月份。来源链接对应成绩或评分方法。",
+    "不同测试、独立评测与厂商报告、不同工具和计算预算不合并。禁止将单项成绩给整个学科或职业赋值。缺失数据保留为空。"
+  ],
+  "imo": {
+    "scope": "数学竞赛证明",
+    "map_context": "research / Mathematics，仅用于定位",
+    "unit": "points",
+    "max_total": 42,
+    "max_item": 7,
+    "reference": "当届全体参赛选手。每条 frequency_by_score 数组以得分为下标，值为人数。分位数使用逆经验分布函数。",
+    "midrank_formula": "100 * (below + 0.5 * tied) / n",
+    "limitations": "同年同卷，不保证相同推理时间、采样次数及裁判。两届各六题，样本量有限。模型未加入选手人数。",
+    "human": [
+      {
+        "edition": 2025,
+        "source": "https://www.imo-official.org/results/individual/year/2025/",
+        "distributions": [
+          {
+            "item": "total",
+            "n": 630,
+            "mean": 18.38254,
+            "p10": 2,
+            "p50": 19,
+            "p90": 35,
+            "frequency_by_score": [
+              33,
+              15,
+              22,
+              12,
+              23,
+              16,
+              11,
+              8,
+              13,
+              17,
+              13,
+              12,
+              13,
+              13,
+              22,
+              22,
+              20,
+              12,
+              12,
+              19,
+              12,
+              19,
+              29,
+              14,
+              15,
+              11,
+              16,
+              10,
+              29,
+              29,
+              19,
+              9,
+              3,
+              7,
+              8,
+              46,
+              15,
+              3,
+              1,
+              1,
+              1,
+              0,
+              5
+            ]
+          },
+          {
+            "item": "P1",
+            "n": 630,
+            "mean": 5.215873,
+            "p10": 1,
+            "p50": 7,
+            "p90": 7,
+            "frequency_by_score": [
+              60,
+              26,
+              58,
+              31,
+              14,
+              19,
+              54,
+              368
+            ]
+          },
+          {
+            "item": "P2",
+            "n": 630,
+            "mean": 3.306349,
+            "p10": 0,
+            "p50": 1,
+            "p90": 7,
+            "frequency_by_score": [
+              198,
+              126,
+              19,
+              13,
+              5,
+              7,
+              9,
+              253
+            ]
+          },
+          {
+            "item": "P3",
+            "n": 630,
+            "mean": 1.6,
+            "p10": 0,
+            "p50": 0,
+            "p90": 7,
+            "frequency_by_score": [
+              418,
+              36,
+              25,
+              16,
+              12,
+              14,
+              7,
+              102
+            ]
+          },
+          {
+            "item": "P4",
+            "n": 630,
+            "mean": 5.074603,
+            "p10": 0,
+            "p50": 7,
+            "p90": 7,
+            "frequency_by_score": [
+              70,
+              28,
+              52,
+              28,
+              25,
+              23,
+              62,
+              342
+            ]
+          },
+          {
+            "item": "P5",
+            "n": 630,
+            "mean": 3.001587,
+            "p10": 0,
+            "p50": 1,
+            "p90": 7,
+            "frequency_by_score": [
+              266,
+              52,
+              19,
+              38,
+              23,
+              12,
+              5,
+              215
+            ]
+          },
+          {
+            "item": "P6",
+            "n": 630,
+            "mean": 0.184127,
+            "p10": 0,
+            "p50": 0,
+            "p90": 0,
+            "frequency_by_score": [
+              569,
+              45,
+              6,
+              1,
+              1,
+              2,
+              0,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "edition": 2026,
+        "source": "https://www.imo-official.org/results/individual/year/2026/",
+        "distributions": [
+          {
+            "item": "total",
+            "n": 666,
+            "mean": 16.225225,
+            "p10": 3,
+            "p50": 16,
+            "p90": 28,
+            "frequency_by_score": [
+              20,
+              25,
+              12,
+              19,
+              11,
+              8,
+              17,
+              8,
+              17,
+              22,
+              22,
+              15,
+              31,
+              25,
+              27,
+              38,
+              36,
+              31,
+              20,
+              16,
+              20,
+              22,
+              44,
+              26,
+              18,
+              12,
+              15,
+              14,
+              20,
+              16,
+              6,
+              4,
+              2,
+              5,
+              3,
+              3,
+              3,
+              1,
+              1,
+              3,
+              0,
+              1,
+              7
+            ]
+          },
+          {
+            "item": "P1",
+            "n": 666,
+            "mean": 5.477477,
+            "p10": 1,
+            "p50": 7,
+            "p90": 7,
+            "frequency_by_score": [
+              65,
+              26,
+              7,
+              46,
+              47,
+              11,
+              21,
+              443
+            ]
+          },
+          {
+            "item": "P2",
+            "n": 666,
+            "mean": 1.701201,
+            "p10": 0,
+            "p50": 1,
+            "p90": 7,
+            "frequency_by_score": [
+              288,
+              183,
+              54,
+              26,
+              13,
+              0,
+              2,
+              100
+            ]
+          },
+          {
+            "item": "P3",
+            "n": 666,
+            "mean": 0.603604,
+            "p10": 0,
+            "p50": 0,
+            "p90": 2,
+            "frequency_by_score": [
+              507,
+              86,
+              7,
+              9,
+              39,
+              2,
+              3,
+              13
+            ]
+          },
+          {
+            "item": "P4",
+            "n": 666,
+            "mean": 5.067568,
+            "p10": 1,
+            "p50": 7,
+            "p90": 7,
+            "frequency_by_score": [
+              39,
+              81,
+              45,
+              10,
+              18,
+              75,
+              59,
+              339
+            ]
+          },
+          {
+            "item": "P5",
+            "n": 666,
+            "mean": 2.972973,
+            "p10": 0,
+            "p50": 2,
+            "p90": 7,
+            "frequency_by_score": [
+              151,
+              132,
+              105,
+              26,
+              14,
+              75,
+              12,
+              151
+            ]
+          },
+          {
+            "item": "P6",
+            "n": 666,
+            "mean": 0.402402,
+            "p10": 0,
+            "p50": 0,
+            "p90": 1,
+            "frequency_by_score": [
+              557,
+              73,
+              8,
+              4,
+              0,
+              0,
+              1,
+              23
+            ]
+          }
+        ]
+      }
+    ],
+    "ai": [
+      {
+        "edition": 2025,
+        "system": "Gemini 2.5 Pro",
+        "score": 13,
+        "document_month": "2025-07",
+        "grading": "MathArena, independent judges, multi-attempt selection",
+        "source": "https://matharena.ai/imo/",
+        "below": 208,
+        "tied": 13,
+        "above": 409,
+        "midrank_pct": 34.048
+      },
+      {
+        "edition": 2025,
+        "system": "Gemini Deep Think (advanced IMO system)",
+        "score": 35,
+        "document_month": "2025-07",
+        "grading": "IMO coordinators, reported by DeepMind",
+        "source": "https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/",
+        "below": 558,
+        "tied": 46,
+        "above": 26,
+        "midrank_pct": 92.222
+      },
+      {
+        "edition": 2026,
+        "system": "Nemotron 3 Ultra (3-checkpoint pipeline)",
+        "score": 30,
+        "document_month": "2026-09",
+        "grading": "research team report",
+        "source": "https://arxiv.org/abs/2609.10712",
+        "below": 627,
+        "tied": 6,
+        "above": 33,
+        "midrank_pct": 94.595
+      },
+      {
+        "edition": 2026,
+        "system": "FM-Pochi-32B system",
+        "score": 21,
+        "document_month": "2026-12",
+        "grading": "research team report",
+        "source": "https://arxiv.org/abs/2612.17241",
+        "below": 440,
+        "tied": 22,
+        "above": 204,
+        "midrank_pct": 67.718
+      }
+    ]
+  },
+  "phybench": {
+    "scope": "物理建模与推理",
+    "map_context": "research / Physics，仅用于定位",
+    "source": "https://arxiv.org/pdf/2504.16074v2",
+    "source_location": "Figure 1, Section 4.2",
+    "document_month": "2025-05",
+    "test_size": 500,
+    "human": {
+      "population": "北京大学物理学院学生",
+      "people": 81,
+      "olympiad_gold_medalists": 50,
+      "valid_answers": 559,
+      "mean_accuracy_pct": 61.9,
+      "mean_eed": 70.4
+    },
+    "limitations": "同题库抽样，学生每人分配八题，模型按整套评估。accuracy_gap_pp 为正确率差（百分点）。EED 是独立评分。未取得各物理分支人类分布。",
+    "ai": [
+      {
+        "system": "Gemini 2.5 pro",
+        "accuracy_pct": 36.9,
+        "eed": 49.5,
+        "accuracy_gap_pp": -25
+      },
+      {
+        "system": "o3 (high)",
+        "accuracy_pct": 34.8,
+        "eed": 46.4,
+        "accuracy_gap_pp": -27.1
+      },
+      {
+        "system": "o4-mini (high)",
+        "accuracy_pct": 29.4,
+        "eed": 41.9,
+        "accuracy_gap_pp": -32.5
+      },
+      {
+        "system": "DeepSeek-R1",
+        "accuracy_pct": 25,
+        "eed": 37.9,
+        "accuracy_gap_pp": -36.9
+      },
+      {
+        "system": "o3-mini (high)",
+        "accuracy_pct": 25,
+        "eed": 37.3,
+        "accuracy_gap_pp": -36.9
+      },
+      {
+        "system": "o4-mini",
+        "accuracy_pct": 24.9,
+        "eed": 36.4,
+        "accuracy_gap_pp": -37
+      },
+      {
+        "system": "o3-mini",
+        "accuracy_pct": 21.3,
+        "eed": 33.3,
+        "accuracy_gap_pp": -40.6
+      },
+      {
+        "system": "Grok 3 - Beta",
+        "accuracy_pct": 21.2,
+        "eed": 32,
+        "accuracy_gap_pp": -40.7
+      },
+      {
+        "system": "Gemini 2.0 Flash Thinking",
+        "accuracy_pct": 18.2,
+        "eed": 30.3,
+        "accuracy_gap_pp": -43.7
+      },
+      {
+        "system": "o1",
+        "accuracy_pct": 18,
+        "eed": 27.4,
+        "accuracy_gap_pp": -43.9
+      },
+      {
+        "system": "Claude 3.7 Sonnet Thinking",
+        "accuracy_pct": 15.3,
+        "eed": 27.1,
+        "accuracy_gap_pp": -46.6
+      },
+      {
+        "system": "o3-mini (low)",
+        "accuracy_pct": 13.7,
+        "eed": 25.3,
+        "accuracy_gap_pp": -48.2
+      },
+      {
+        "system": "DeepSeek-V3",
+        "accuracy_pct": 13.6,
+        "eed": 24.2,
+        "accuracy_gap_pp": -48.3
+      },
+      {
+        "system": "Claude 3.7 Sonnet",
+        "accuracy_pct": 12.9,
+        "eed": 23.8,
+        "accuracy_gap_pp": -49
+      },
+      {
+        "system": "GPT-4.1",
+        "accuracy_pct": 13.2,
+        "eed": 23.7,
+        "accuracy_gap_pp": -48.7
+      },
+      {
+        "system": "GPT-4o",
+        "accuracy_pct": 7,
+        "eed": 15.4,
+        "accuracy_gap_pp": -54.9
+      },
+      {
+        "system": "Qwen2.5-max",
+        "accuracy_pct": 6.1,
+        "eed": 13.9,
+        "accuracy_gap_pp": -55.8
+      },
+      {
+        "system": "QwQ-32B",
+        "accuracy_pct": 2.6,
+        "eed": 4.5,
+        "accuracy_gap_pp": -59.3
+      },
+      {
+        "system": "DeepSeek-R1-Distill-Qwen-32B",
+        "accuracy_pct": 1.2,
+        "eed": 3.2,
+        "accuracy_gap_pp": -60.7
+      }
+    ]
+  },
+  "gdpval": {
+    "scope": "GDPval gold 220 tasks, 44 occupations, 9 sectors",
+    "map_context": "gdpval / all",
+    "source": "https://openai.com/index/gdpval/",
+    "score_source": "https://arxiv.org/html/2510.04374v1/assets/gdpval_winrates.png",
+    "occupation_figure": "https://arxiv.org/html/2510.04374v1/assets/gdpval_pairwise_expert_preferences_by_occupation_grid.png",
+    "document_month": "2025-09",
+    "reference": "行业专家交付物，人工配对比较",
+    "limitations": "论文图 5 的胜或平占比。无法由胜或平推导净胜率或人类百分位。全体任务汇总，职业细分仅提供原图链接。",
+    "ai": [
+      {
+        "system": "GPT-4o",
+        "win_or_tie_pct": 12.4
+      },
+      {
+        "system": "Grok 4",
+        "win_or_tie_pct": 24.3
+      },
+      {
+        "system": "Gemini 2.5 Pro",
+        "win_or_tie_pct": 25.5
+      },
+      {
+        "system": "o4-mini high",
+        "win_or_tie_pct": 27.9
+      },
+      {
+        "system": "o3 high",
+        "win_or_tie_pct": 34.1
+      },
+      {
+        "system": "GPT-5 high",
+        "win_or_tie_pct": 38.8
+      },
+      {
+        "system": "Claude Opus 4.1",
+        "win_or_tie_pct": 47.6
+      }
+    ]
+  },
+  "upstream": [
+    [
+      "通用模型评测，注意外部来源单独授权",
+      "https://epoch.ai/benchmarks/use-this-data"
+    ],
+    [
+      "跨榜单检索，注意发布日期回填",
+      "https://www.benchmarkalmanac.com/sql/"
+    ],
+    [
+      "数学分批评测，题目批次和评测时间单独记录",
+      "https://matharena.ai/competitions"
+    ],
+    [
+      "O*NET 模拟作业与 AI 评分，缺真人参照",
+      "https://github.com/emollick/onet-tasks"
+    ],
+    [
+      "物理题库与评分代码",
+      "https://github.com/phybench-official/phybench"
+    ],
+    [
+      "物理竞赛理论题和奖牌线",
+      "https://phyarena.github.io/"
+    ],
+    [
+      "交互学习的人类实验",
+      "https://arcprize.org/blog/arc-agi-3-human-dataset"
+    ]
+  ]
+}
