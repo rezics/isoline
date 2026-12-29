@@ -166,5 +166,8 @@
  "copyFailed":"Níorbh fhéidir cóipeáil chuig an ngearrthaisce.",
  "imageFailed":"Níorbh fhéidir an íomhá a chruthú.",
  "retry":"Bain triail eile as",
- "cellMean":"Meán na gceall a bhfuil scór acu"
+ "cellMean":"Meán na gceall a bhfuil scór acu",
+ "snapshot":"Léargas reatha",
+ "timeSeries":"Amshraith",
+ "snapshotNote":"Tá staidéir aonuaire san áireamh sa léargas reatha. Ní úsáidtear ar an amlíne ach foinsí a rianaíonn torthaí le himeacht ama."
 }

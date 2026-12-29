@@ -166,5 +166,8 @@
   "copyFailed": "Nem sikerült a vágólapra másolni.",
   "imageFailed": "Nem sikerült létrehozni a képet.",
   "retry": "Újrapróbálkozás",
-  "cellMean": "A pontozott cellák átlaga"
+  "cellMean": "A pontozott cellák átlaga",
+  "snapshot": "Pillanatkép",
+  "timeSeries": "Idősor",
+  "snapshotNote": "A pillanatkép az egyszeri vizsgálatokat is tartalmazza. Az idővonal csak az eredmények alakulását folyamatosan követő forrásokra épül."
 }

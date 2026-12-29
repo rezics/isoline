@@ -166,5 +166,8 @@
  "copyFailed":"Doedd dim modd copïo i’r clipfwrdd.",
  "imageFailed":"Doedd dim modd creu’r ddelwedd.",
  "retry":"Rhowch gynnig arall arni",
- "cellMean":"Cymedr y celloedd â sgôr"
+ "cellMean":"Cymedr y celloedd â sgôr",
+ "snapshot":"Ciplun",
+ "timeSeries":"Cyfres amser",
+ "snapshotNote":"Mae’r ciplun yn cynnwys astudiaethau untro. Dim ond ffynonellau sy’n olrhain canlyniadau dros amser y mae’r llinell amser yn eu defnyddio."
 }

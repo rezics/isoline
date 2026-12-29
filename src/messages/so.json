@@ -166,5 +166,8 @@
  "copyFailed":"Looma koobiyeyn karin kaydka ku meelgaarka ah.",
  "imageFailed":"Sawirka lama samayn karin.",
  "retry":"Mar kale isku day",
- "cellMean":"Celceliska unugyada dhibcaha leh"
+ "cellMean":"Celceliska unugyada dhibcaha leh",
+ "snapshot":"Sawir guud",
+ "timeSeries":"Taxane waqtiyeed",
+ "snapshotNote":"Sawirka guud waxa kale oo ku jira daraasado hal mar la sameeyay. Khadka waqtigu wuxuu adeegsadaa oo keliya ilaha sida joogtada ah ula socda natiijooyinka."
 }

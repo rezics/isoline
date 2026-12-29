@@ -166,5 +166,8 @@
   "copyFailed": "Tsy voadika tao amin’ny fitahirizana vonjimaika ilay izy.",
   "imageFailed": "Tsy afaka namorona ny sary.",
   "retry": "Andramo indray",
-  "cellMean": "Salanisan’ny sela misy isa"
+  "cellMean": "Salanisan’ny sela misy isa",
+  "snapshot": "Topimaso",
+  "timeSeries": "Andiam-potoana",
+  "snapshotNote": "Tafiditra amin’ny topimaso koa ny fikarohana natao indray mandeha. Ireo loharano manara-maso tsy tapaka ny vokatra ihany no ampiasaina eo amin’ny zotram-potoana."
 }

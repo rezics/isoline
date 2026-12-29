@@ -20,6 +20,12 @@ observation. Neighboring rectangles do not supply statistical evidence.
 
 ## Replaying the frontier
 
+The overview opens on the all-source **Snapshot**. The time controls switch
+to a separate series that excludes studies and tables with only a revision
+date. The overview's history plots use this same series. A time-series gap
+can have a score in the snapshot. [Source eligibility and an example](frontier.md#snapshot-and-time-series)
+explain the difference.
+
 Within a cell, filter observations by the selected system and date. Keep the
 highest eligible score, including zero. Ties retain the first observation in
 the source ordering. The default uses the best result **per task**. The peaks
@@ -56,10 +62,10 @@ a change and never generate intermediate data.
 
 An estimate can fall when additional coverage arrives. In the first release
 **Debugging** had one related benchmark at 83.47% on April 20, 2026.
-A demanding programming simulation entered on December 22. The two-source
-estimate became 52.85%. The existing benchmark record was unchanged.
-Inspect the [timeline](https://isoline.telic.cc/?map=frontier&task=debugging&step=day&date=2026-12-22)
-or run `./isoline history frontier/debugging`.
+A demanding programming simulation entered the snapshot on December 22.
+The two-source estimate became 52.85%. The time series retained the original
+83.47%. Compare the [snapshot](https://isoline.telic.cc/?map=frontier&task=debugging&basis=snapshot&step=day&date=2026-12-22)
+and the [time series](https://isoline.telic.cc/?map=frontier&task=debugging&basis=timeline&step=day&date=2026-12-22).
 
 The [occupational backtest](backtest.md) held out scores for 619 occupations
 per difficulty. Predicting scores from the ten nearest skill profiles gave
@@ -118,10 +124,14 @@ The inspector retains the literal value. Missing references stay blank.
 
 Changes are current minus baseline. Both sides must exist for the same
 stable cell ID. An estimate on either side marks the difference as estimated.
-New contributors, corrections and changed protocols can move a difference.
+When comparing two frontier dates, recompute both estimates using only the
+primary cells present on both dates. Without a shared input the difference
+stays empty. For system or release comparisons, new contributors,
+corrections and changed protocols can move a difference.
 Inspect both versions before attributing a change to model progress.
 
-Version links pin a SHA-256 manifest and the selection. Immutable data
+Version links pin a SHA-256 manifest, the selection and the frontier basis.
+Earlier pinned links without a basis retain their all-source view. Immutable data
 objects remain available across deployments. The app and translations can
 evolve independently. JSON includes the release link, per-cell metric, source
 records, baseline observations and unsmoothed differences. CSV preserves

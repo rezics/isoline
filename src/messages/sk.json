@@ -166,5 +166,8 @@
   "copyFailed": "Nepodarilo sa skopírovať do schránky.",
   "imageFailed": "Obrázok sa nepodarilo vytvoriť.",
   "retry": "Skúsiť znova",
-  "cellMean": "Priemer buniek so skóre"
+  "cellMean": "Priemer buniek so skóre",
+  "snapshot": "Aktuálny stav",
+  "timeSeries": "Časový rad",
+  "snapshotNote": "Prehľad zahŕňa aj jednorazové štúdie. Časová os využíva iba zdroje, ktoré sledujú výsledky v čase."
 }

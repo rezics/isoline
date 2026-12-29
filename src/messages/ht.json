@@ -166,5 +166,8 @@
   "copyFailed": "Nou pa t ka kopye l nan près-papye a.",
   "imageFailed": "Nou pa t ka kreye imaj la.",
   "retry": "Eseye ankò",
-  "cellMean": "Mwayèn selil ki gen nòt yo"
+  "cellMean": "Mwayèn selil ki gen nòt yo",
+  "snapshot": "Apèsi",
+  "timeSeries": "Seri nan tan",
+  "snapshotNote": "Apèsi a gen ladan l etid ki fèt yon sèl fwa tou. Liy tan an sèvi sèlman ak sous ki suiv rezilta yo pandan tan ap pase."
 }

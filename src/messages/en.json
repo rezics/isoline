@@ -166,5 +166,8 @@
  "copyFailed":"Couldn’t copy to the clipboard.",
  "imageFailed":"Couldn’t create the image.",
  "retry":"Try again",
- "cellMean":"Mean of scored cells"
+ "cellMean":"Mean of scored cells",
+ "snapshot":"Snapshot",
+ "timeSeries":"Time series",
+ "snapshotNote":"The snapshot includes one-time studies. The timeline uses only sources that track results over time."
 }

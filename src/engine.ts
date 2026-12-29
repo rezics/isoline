@@ -40,7 +40,13 @@ export type AtlasMap = {
 };
 export type Row = { path: string; map: AtlasMap; cell: MapCell };
 export type Family = "raw" | "mean" | "p50" | "p90" | "ratio";
-export type Query = { date: string; system: string; strict: boolean; family: Family };
+export type Query = {
+	date: string;
+	system: string;
+	strict: boolean;
+	family: Family;
+	timeline?: boolean;
+};
 export type Sample = { key: string; event: Observation };
 export type EvidenceState = "measured" | "estimated" | "unknown";
 export type Result = {
@@ -124,6 +130,16 @@ export function trace(db: Database, root: MapCell) {
 	for (const link of root.links ?? []) visit(link);
 	return rows;
 }
+// Only reviewed sources with a time basis suitable for replay enter the
+// composite series. An archive or study revision date cannot date a model run.
+// New proxy sources start in the snapshot until their time basis is reviewed.
+const frontierSeries = new Set(["benchmarks", "subjects", "engineering", "embodied"]);
+function eligibleSource(row: Row, source: Row, timeline = false) {
+	return !timeline || row.map.id !== "frontier" || frontierSeries.has(source.map.id);
+}
+export function contributors(db: Database, row: Row, timeline = false) {
+	return trace(db, row.cell).filter((source) => eligibleSource(row, source, timeline));
+}
 function best(row: Row, query: Query): Sample | undefined {
 	let found: Observation | undefined;
 	for (const e of row.cell.events ?? []) {
@@ -165,7 +181,7 @@ export function estimate(samples: Sample[]): Result {
 }
 export function resolve(db: Database, row: Row, query: Query): Result {
 	const direct = row.cell.direct ? db.get(row.cell.direct) : row;
-	const observation = direct && best(direct, query);
+	const observation = direct && eligibleSource(row, direct, query.timeline) && best(direct, query);
 	if (observation && direct) {
 		const e = observation.event;
 		const result: Result = {
@@ -185,7 +201,7 @@ export function resolve(db: Database, row: Row, query: Query): Result {
 	}
 	if (query.strict || query.family !== "raw" || !row.cell.links?.length) return missing;
 	const samples: Sample[] = [];
-	for (const linked of trace(db, row.cell)) {
+	for (const linked of contributors(db, row, query.timeline)) {
 		const s = best(linked, { ...query, strict: true });
 		if (s) samples.push(s);
 	}
@@ -195,7 +211,7 @@ export function resolve(db: Database, row: Row, query: Query): Result {
 // Coalesce multiple runs on the same UTC date, which is the viewer's finest step.
 export function history(db: Database, row: Row, query: Query) {
 	const dates = new Set<string>();
-	for (const source of [row, ...trace(db, row.cell)]) {
+	for (const source of [row, ...contributors(db, row, query.timeline)]) {
 		for (const e of source.cell.events ?? []) {
 			if (e.date <= query.date && matches(query.system, e.model) && !(e.estimated && query.strict))
 				dates.add(e.date);

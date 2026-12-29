@@ -166,5 +166,8 @@
   "copyFailed": "Kopiëren naar het klembord is mislukt.",
   "imageFailed": "De afbeelding kon niet worden gemaakt.",
   "retry": "Opnieuw proberen",
-  "cellMean": "Gemiddelde van cellen met een score"
+  "cellMean": "Gemiddelde van cellen met een score",
+  "snapshot": "Momentopname",
+  "timeSeries": "Tijdreeks",
+  "snapshotNote": "De momentopname bevat ook eenmalige onderzoeken. De tijdlijn gebruikt alleen bronnen die resultaten door de tijd heen volgen."
 }

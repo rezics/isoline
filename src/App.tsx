@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	BookOpen,
 	ChartNoAxesColumnIncreasing,
@@ -77,6 +77,9 @@ function ModelChoice({
 	return (
 		<select aria-label={text.t.model} value={choice} onChange={(e) => change(e.target.value)}>
 			<option value="">{text.t.best}</option>
+			{choice && !choices.some((name) => matches(choice, name)) && (
+				<option value={choice}>{choice}</option>
+			)}
 			{vendors.length > 0 && (
 				<optgroup label={text.t.provider}>
 					{vendors.map((o) => (
@@ -133,6 +136,17 @@ export function App({ data, text }: { data: Release; text: Text }) {
 	const [gap, setGap] = useState(() => Math.min(3, Math.max(0.2, Number(params.get("gap")) || 1)));
 	const [monthly, setMonthly] = useState(params.get("step") !== "day");
 	const [date, setDate] = useState(() => normalizeDay(params.get("date"), data, monthly));
+	// The landing view is the full atlas. Explicit dates are replay frames.
+	// Existing pinned links without a basis retain their original evidence.
+	const [snapshot, setSnapshot] = useState(() =>
+		params.has("basis")
+			? params.get("basis") === "snapshot"
+			: !params.has("date") || params.has("release"),
+	);
+	const seek = useCallback((day: string) => {
+		setSnapshot(false);
+		setDate(day);
+	}, []);
 	const [selected, select] = useState(params.get("task") ?? "");
 	const [playing, play] = useState(false);
 	const [strict, measured] = useState(params.get("evidence") === "measured");
@@ -157,6 +171,8 @@ export function App({ data, text }: { data: Release; text: Text }) {
 			};
 		return undefined;
 	});
+	const frontier = map.id === "frontier";
+	const replay = frontier && (!snapshot || comparison?.mode === "date");
 	const engine = useRef<MapControls | null>(null);
 	const tableRows = useRef<Item[] | null>(null);
 	function open(next: Panel) {
@@ -171,7 +187,7 @@ export function App({ data, text }: { data: Release; text: Text }) {
 	function jump(day: string) {
 		play(false);
 		setMonthly(false);
-		setDate(day);
+		seek(day);
 	}
 	function change(next: AtlasMap, task = "") {
 		if (map.id !== next.id) {
@@ -200,20 +216,26 @@ export function App({ data, text }: { data: Release; text: Text }) {
 		if (table && !failed) view("terrain");
 	}
 	const sources = useMemo(() => evidenceRows(data.db, map), [data, map]);
+	const timedSources = useMemo(
+		() => (frontier ? evidenceRows(data.db, map, true) : sources),
+		[data, map, sources, frontier],
+	);
+	const activeSources = replay ? timedSources : sources;
 	const models = useMemo(
-		() => [...new Set(sources.flatMap((r) => (r.cell.events ?? []).map((e) => e.model)))].sort(),
-		[sources],
+		() =>
+			[...new Set(activeSources.flatMap((r) => (r.cell.events ?? []).map((e) => e.model)))].sort(),
+		[activeSources],
 	);
 	const dates = useMemo(
 		() =>
 			[
 				...new Set(
-					sources.flatMap((r) =>
+					timedSources.flatMap((r) =>
 						(r.cell.events ?? []).filter((e) => matches(model, e.model)).map((e) => e.date),
 					),
 				),
 			].sort(),
-		[sources, model],
+		[timedSources, model],
 	);
 	const query = useMemo(
 		() => ({
@@ -221,8 +243,9 @@ export function App({ data, text }: { data: Release; text: Text }) {
 			system: model,
 			family: map.id === "human" ? family : ("raw" as Family),
 			strict,
+			timeline: replay,
 		}),
-		[date, model, family, strict, map.id],
+		[date, model, family, strict, map.id, replay],
 	);
 	const items = useMemo(
 		() =>
@@ -254,6 +277,7 @@ export function App({ data, text }: { data: Release; text: Text }) {
 		() =>
 			({
 				cells: items,
+				basis: frontier ? (replay ? "timeline" : "snapshot") : undefined,
 				plane,
 				separation: gap,
 				baseOnly: base && mode === "terrain",
@@ -267,6 +291,8 @@ export function App({ data, text }: { data: Release; text: Text }) {
 			}) satisfies Frame,
 		[
 			items,
+			frontier,
+			replay,
 			plane,
 			gap,
 			base,
@@ -297,6 +323,7 @@ export function App({ data, text }: { data: Release; text: Text }) {
 		date,
 		step: monthly ? "month" : "day",
 		mode,
+		...(frame.basis ? { basis: frame.basis } : {}),
 		...(model ? { system: model } : {}),
 		...(current ? { task: current.key } : {}),
 		...(strict ? { evidence: "measured" } : {}),
@@ -320,6 +347,7 @@ export function App({ data, text }: { data: Release; text: Text }) {
 		release: data.id,
 		metric: familyName,
 		system: model || t.best,
+		basis: frame.basis ?? "",
 		comparison: compareLabel ?? "",
 		url: url.href,
 	};
@@ -457,6 +485,12 @@ export function App({ data, text }: { data: Release; text: Text }) {
 									{t[k]} <b>{counts[k]}</b>
 								</span>
 							))}
+							{frontier && (
+								<span className="basisTag" title={t.snapshotNote}>
+									{replay ? t.timeSeries : t.snapshot}
+									<Info />
+								</span>
+							)}
 						</button>
 					</div>
 					<div className="viewOptions">
@@ -583,8 +617,18 @@ export function App({ data, text }: { data: Release; text: Text }) {
 				monthly={monthly}
 				playing={playing}
 				onPlay={play}
-				onSeek={setDate}
+				onSeek={seek}
 				onStep={setMonthly}
+				snapshot={frame.basis === "snapshot"}
+				onSnapshot={
+					frontier && comparison?.mode !== "date"
+						? () => {
+								play(false);
+								if (!snapshot) setDate(data.to);
+								setSnapshot(!snapshot);
+							}
+						: undefined
+				}
 			/>
 			{panel && (
 				<Modal
@@ -770,6 +814,12 @@ export function App({ data, text }: { data: Release; text: Text }) {
 								</tbody>
 							</table>
 							<p className="small">{t.estimateNote}</p>
+							{frontier && (
+								<p className="small">
+									<b>{replay ? t.timeSeries : t.snapshot} · </b>
+									{t.snapshotNote}
+								</p>
+							)}
 							<div className="actions">
 								<button onClick={() => open("custom")}>
 									<SquareStack />
@@ -784,11 +834,13 @@ export function App({ data, text }: { data: Release; text: Text }) {
 					{panel === "compare" && (
 						<>
 							<h3>{t.compareDate}</h3>
+							{frontier && <p className="small">{t.snapshotNote}</p>}
 							<form
 								className="compareForm"
 								onSubmit={(e) => {
 									e.preventDefault();
 									const dd = new FormData(e.currentTarget).get("date2") as string;
+									setSnapshot(false);
 									setComparison({ mode: "date", date: dd, release: "", system: "" });
 									open(null);
 								}}

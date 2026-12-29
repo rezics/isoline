@@ -11,7 +11,7 @@ import {
 	type MapCell,
 	type Query,
 } from "../src/engine";
-import { inventory, present, referencePlane } from "../src/presentation";
+import { evidenceRows, inventory, present, referencePlane } from "../src/presentation";
 import type { Text } from "../src/i18n";
 import english from "../src/messages/en.json";
 
@@ -75,6 +75,61 @@ const proxies = map("proxy", [
 const db = database([exams, measure, proxies], []);
 const get = (path: string, overrides: Partial<Query> = {}) =>
 	resolve(db, db.get(path)!, { ...q, ...overrides });
+it("keeps one-off studies in the full snapshot without turning their arrival into a trend", () => {
+	const board = map("frontier", [
+		{ links: ["subjects/0", "onet/0", "livebench/0"] },
+		{ links: ["demanding/0", "gdpval/0"] },
+		{ direct: "subjects/0" },
+		{ links: ["new-study/0"] },
+	]);
+	const sources = ["onet", "demanding", "gdpval", "livebench", "new-study"].map((id) =>
+		map(id, [{ events: [event(0, "2025-01-03")] }]),
+	);
+	const index = database([board, map("subjects", [{ events: [event(0.9)] }]), ...sources], []);
+	const replay = { ...q, timeline: true };
+	const before = present(board, index, { ...replay, date: "2025-01-02" }, text);
+	const after = present(board, index, replay, text);
+	expect(after.map((c) => c.result)).toEqual(before.map((c) => c.result));
+	expect(after.map((c) => c.value)).toEqual([0.9, null, 0.9, null]);
+	expect(evidenceRows(index, board, true).map((r) => r.path)).toEqual(["subjects/0"]);
+	expect(history(index, index.get("frontier/0")!, replay).map((p) => p.date)).toEqual([
+		"2025-01-01",
+	]);
+	const full = present(board, index, q, text);
+	expect(full[0]!.value).toBeCloseTo(0.3);
+	expect(full[1]!.value).toBe(0);
+	expect(full[3]!.value).toBe(0);
+	expect(resolve(index, index.get("onet/0")!, replay).score).toBe(0);
+	expect(report(board, index, { ...replay, strict: true }).counts).toEqual({
+		measured: 1,
+		estimated: 0,
+		unknown: 3,
+	});
+});
+it("pairs the same source cells when comparing estimated scores across dates", () => {
+	const board = map("frontier", [{ links: ["subjects/0", "subjects/1", "engineering/0"] }]);
+	const index = database(
+		[
+			board,
+			map("subjects", [
+				{ events: [event(0.5), event(0.7, "2025-01-02")] },
+				{ events: [event(0, "2025-01-03")] },
+			]),
+			map("engineering", [{ events: [event(0, "2025-01-04")] }]),
+		],
+		[],
+	);
+	const replay = { ...q, timeline: true };
+	const then = { ...replay, date: "2025-01-01" };
+	const [change] = present(board, index, replay, text, { db: index, query: then });
+	expect(change!.change).toBeCloseTo(0.2);
+	expect(change!.result.samples.map((s) => s.key)).toEqual(["subjects/0"]);
+	expect(change!.previous!.samples.map((s) => s.key)).toEqual(["subjects/0"]);
+	expect(present(board, index, then, text, { db: index, query: replay })[0]!.change).toBeCloseTo(
+		-0.2,
+	);
+	expect(present(board, index, replay, text)[0]!.value).toBeCloseTo(0.175);
+});
 it("uses each scored cell once for the raw reference and keeps parity in comparisons", () => {
 	const cells = [
 		{ status: "measured", w: 0.6, h: 1, value: 0 },

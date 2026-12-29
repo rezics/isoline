@@ -166,5 +166,8 @@
   "copyFailed": "Hindi makopya sa clipboard.",
   "imageFailed": "Hindi magawa ang larawan.",
   "retry": "Subukang muli",
-  "cellMean": "Average ng mga cell na may marka"
+  "cellMean": "Average ng mga cell na may marka",
+  "snapshot": "Pangkalahatang tanaw",
+  "timeSeries": "Serye ng datos sa oras",
+  "snapshotNote": "Kasama sa tanaw na ito ang mga pag-aaral na minsan lang isinagawa. Sa guhit ng panahon, mga sangguniang patuloy na sumusubaybay sa mga resulta lang ang ginagamit."
 }

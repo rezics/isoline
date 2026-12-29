@@ -166,5 +166,8 @@
   "copyFailed": "Tidak dapat menyalin ke papan klip.",
   "imageFailed": "Tidak dapat membuat gambar.",
   "retry": "Coba lagi",
-  "cellMean": "Rata-rata sel yang memiliki skor"
+  "cellMean": "Rata-rata sel yang memiliki skor",
+  "snapshot": "Potret sesaat",
+  "timeSeries": "Deret waktu",
+  "snapshotNote": "Potret ini juga mencakup studi yang dilakukan satu kali. Garis waktu hanya menggunakan sumber yang melacak hasil dari waktu ke waktu."
 }

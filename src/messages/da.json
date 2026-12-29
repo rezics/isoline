@@ -166,5 +166,8 @@
   "copyFailed": "Kunne ikke kopiere til udklipsholderen.",
   "imageFailed": "Kunne ikke oprette billedet.",
   "retry": "Prøv igen",
-  "cellMean": "Gennemsnit af felter med en score"
+  "cellMean": "Gennemsnit af felter med en score",
+  "snapshot": "Øjebliksbillede",
+  "timeSeries": "Tidsserie",
+  "snapshotNote": "Øjebliksbilledet omfatter også engangsundersøgelser. Tidslinjen bruger kun kilder, der følger resultaterne over tid."
 }

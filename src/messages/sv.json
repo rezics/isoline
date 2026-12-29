@@ -166,5 +166,8 @@
   "copyFailed": "Det gick inte att kopiera till urklipp.",
   "imageFailed": "Det gick inte att skapa bilden.",
   "retry": "Försök igen",
-  "cellMean": "Medelvärde för celler med poäng"
+  "cellMean": "Medelvärde för celler med poäng",
+  "snapshot": "Ögonblicksbild",
+  "timeSeries": "Tidsserie",
+  "snapshotNote": "Ögonblicksbilden omfattar även engångsstudier. Tidslinjen använder bara källor som följer resultaten över tid."
 }

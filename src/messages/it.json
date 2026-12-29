@@ -166,5 +166,8 @@
   "copyFailed": "Impossibile copiare negli appunti.",
   "imageFailed": "Impossibile creare l’immagine.",
   "retry": "Riprova",
-  "cellMean": "Media delle celle con punteggio"
+  "cellMean": "Media delle celle con punteggio",
+  "snapshot": "Istantanea",
+  "timeSeries": "Serie temporale",
+  "snapshotNote": "L’istantanea include anche gli studi condotti una sola volta. La cronologia usa solo fonti che seguono i risultati nel tempo."
 }

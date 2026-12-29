@@ -166,5 +166,8 @@
   "copyFailed": "Waray makopya ha clipboard.",
   "imageFailed": "Waray mahimo an hulagway.",
   "retry": "Sulayi utro",
-  "cellMean": "Aberids han mga kahon nga may puntos"
+  "cellMean": "Aberids han mga kahon nga may puntos",
+  "snapshot": "Kabug-osan nga hulagway",
+  "timeSeries": "Serye ha panahon",
+  "snapshotNote": "Kaupod ha hulagway an mga pag-aram nga makausa la ginbuhat. An linya han panahon nagamit la hin mga gintikangan nga padayon nga nagsusubay han mga resulta."
 }

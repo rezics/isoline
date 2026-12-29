@@ -166,5 +166,8 @@
   "copyFailed": "Không thể sao chép vào bộ nhớ tạm.",
   "imageFailed": "Không thể tạo ảnh.",
   "retry": "Thử lại",
-  "cellMean": "Điểm trung bình của các ô có điểm"
+  "cellMean": "Điểm trung bình của các ô có điểm",
+  "snapshot": "Toàn cảnh",
+  "timeSeries": "Chuỗi thời gian",
+  "snapshotNote": "Toàn cảnh bao gồm cả các nghiên cứu chỉ thực hiện một lần. Dòng thời gian chỉ dùng những nguồn theo dõi kết quả theo thời gian."
 }

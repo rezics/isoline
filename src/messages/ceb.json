@@ -166,5 +166,8 @@
   "copyFailed": "Wala makopya sa clipboard.",
   "imageFailed": "Wala mahimo ang hulagway.",
   "retry": "Sulayi pag-usab",
-  "cellMean": "Aberids sa mga selula nga adunay puntos"
+  "cellMean": "Aberids sa mga selula nga adunay puntos",
+  "snapshot": "Kinatibuk-ang hulagway",
+  "timeSeries": "Serye sa panahon",
+  "snapshotNote": "Ang hulagway naglakip sa mga pagtuon nga gihimo kausa ra. Ang han-ay sa panahon naggamit lang sa mga tinubdan nga padayong nagsubay sa mga resulta."
 }

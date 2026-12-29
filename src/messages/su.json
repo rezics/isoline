@@ -166,5 +166,8 @@
  "copyFailed":"Teu bisa nyalin kana papan klip.",
  "imageFailed":"Teu bisa nyieun gambar.",
  "retry":"Cobian deui",
- "cellMean":"Rata-rata sél nu boga peunteun"
+ "cellMean":"Rata-rata sél nu boga peunteun",
+ "snapshot":"Gambaran umum",
+ "timeSeries":"Runtuyan waktu",
+ "snapshotNote":"Gambaran ieu ngawengku ogé panalungtikan anu ngan sakali dilakukeun. Gurat waktu ngan ngagunakeun sumber anu terus nyatet hasil ti waktu ka waktu."
 }

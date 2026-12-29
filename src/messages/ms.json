@@ -166,5 +166,8 @@
   "copyFailed": "Tidak dapat menyalin ke papan klip.",
   "imageFailed": "Imej tidak dapat dihasilkan.",
   "retry": "Cuba lagi",
-  "cellMean": "Min sel yang mempunyai skor"
+  "cellMean": "Min sel yang mempunyai skor",
+  "snapshot": "Gambaran semasa",
+  "timeSeries": "Siri masa",
+  "snapshotNote": "Gambaran semasa turut merangkumi kajian sekali sahaja. Garis masa hanya menggunakan sumber yang menjejaki keputusan dari semasa ke semasa."
 }

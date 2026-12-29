@@ -166,5 +166,8 @@
   "copyFailed": "Ekki tókst að afrita á klippispjaldið.",
   "imageFailed": "Ekki tókst að búa til myndina.",
   "retry": "Reyna aftur",
-  "cellMean": "Meðaltal reita með stig"
+  "cellMean": "Meðaltal reita með stig",
+  "snapshot": "Stöðumynd",
+  "timeSeries": "Tímaröð",
+  "snapshotNote": "Stöðumyndin nær einnig til rannsókna sem aðeins voru gerðar einu sinni. Tímalínan notar aðeins heimildir sem fylgja niðurstöðum eftir yfir tíma."
 }

@@ -166,5 +166,8 @@
   "copyFailed": "Konnt net an den Tëschespäicher kopéiert ginn.",
   "imageFailed": "D’Bild konnt net erstallt ginn.",
   "retry": "Nach eng Kéier probéieren",
-  "cellMean": "Duerchschnëtt vun de bewäerten Zellen"
+  "cellMean": "Duerchschnëtt vun de bewäerten Zellen",
+  "snapshot": "Momentopnam",
+  "timeSeries": "Zäitrei",
+  "snapshotNote": "D’Momentopnam ëmfaasst och eemoleg Etüden. D’Zäitlinn benotzt nëmme Quellen, déi d’Resultater am Laf vun der Zäit suivéieren."
 }

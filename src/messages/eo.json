@@ -166,5 +166,8 @@
   "copyFailed": "Ne eblis kopii al la tondujo.",
   "imageFailed": "Ne eblis krei la bildon.",
   "retry": "Provu denove",
-  "cellMean": "Meznombro de ĉeloj kun poentaro"
+  "cellMean": "Meznombro de ĉeloj kun poentaro",
+  "snapshot": "Momentbildo",
+  "timeSeries": "Temposerio",
+  "snapshotNote": "La momentbildo inkluzivas ankaŭ unufojajn studojn. La tempolinio uzas nur fontojn, kiuj sekvas la rezultojn laŭlonge de la tempo."
 }

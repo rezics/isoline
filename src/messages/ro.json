@@ -166,5 +166,8 @@
   "copyFailed": "Nu s-a putut copia în clipboard.",
   "imageFailed": "Nu s-a putut crea imaginea.",
   "retry": "Încearcă din nou",
-  "cellMean": "Media celulelor cu scor"
+  "cellMean": "Media celulelor cu scor",
+  "snapshot": "Instantaneu",
+  "timeSeries": "Serie temporală",
+  "snapshotNote": "Instantaneul include și studii efectuate o singură dată. Cronologia folosește doar surse care urmăresc rezultatele în timp."
 }

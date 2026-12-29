@@ -166,5 +166,8 @@
   "copyFailed": "Impossible de copier dans le presse-papiers.",
   "imageFailed": "Impossible de créer l’image.",
   "retry": "Réessayer",
-  "cellMean": "Moyenne des cases avec un score"
+  "cellMean": "Moyenne des cases avec un score",
+  "snapshot": "Instantané",
+  "timeSeries": "Série temporelle",
+  "snapshotNote": "L’instantané inclut les études ponctuelles. La chronologie utilise uniquement les sources qui suivent les résultats dans le temps."
 }

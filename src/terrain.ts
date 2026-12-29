@@ -12,6 +12,7 @@ export type Cell = {
 };
 export type Frame = {
 	cells: Cell[];
+	basis?: "snapshot" | "timeline";
 	plane: boolean;
 	separation: number;
 	baseOnly: boolean;

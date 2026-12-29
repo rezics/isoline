@@ -166,5 +166,8 @@
   "copyFailed": "Lõikelauale kopeerimine ebaõnnestus.",
   "imageFailed": "Pilti ei õnnestunud luua.",
   "retry": "Proovi uuesti",
-  "cellMean": "Hinnatud ruutude keskmine"
+  "cellMean": "Hinnatud ruutude keskmine",
+  "snapshot": "Hetkeseis",
+  "timeSeries": "Aegrida",
+  "snapshotNote": "Hetkeseis hõlmab ka ühekordseid uuringuid. Ajajoon kasutab ainult allikaid, mis jälgivad tulemusi aja jooksul."
 }

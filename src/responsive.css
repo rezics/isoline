@@ -282,3 +282,128 @@ dialog header button,
 		height: 44px;
 	}
 }
+
+/* The all-source snapshot sits outside the sequence of dated frames. */
+.rail {
+	container: time-rail / inline-size;
+}
+@container time-rail (max-width: 390px) {
+	.tickLabel:nth-last-of-type(even):not(.endpoint) {
+		display: none;
+	}
+}
+@container time-rail (max-width: 200px) {
+	.tickLabel:not(.endpoint) {
+		display: none;
+	}
+}
+.legend .basisTag {
+	color: #435c57;
+	font-weight: 630;
+	border-inline-start: 1px solid #c9cec7;
+	padding-inline-start: 14px;
+	gap: 6px;
+}
+@media (min-width: 761px) {
+	.legend {
+		max-width: 100%;
+	}
+	.legend .evidence {
+		min-width: 0;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+}
+.basisTag svg {
+	width: 13px;
+	height: 13px;
+}
+@media (max-width: 1250px) {
+	.legend .basisTag {
+		display: none;
+	}
+}
+.timeline .snapshotSwitch {
+	flex: none;
+	position: relative;
+	margin: 18px -24px 0 58px;
+	padding: 8px 13px;
+	max-width: 158px;
+	min-height: 36px;
+	border: 1px solid #cdd3cb;
+	border-radius: 5px;
+	font-size: 13px;
+	font-weight: 620;
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+	color: var(--muted);
+}
+.timeline .snapshotSwitch::before {
+	content: "";
+	position: absolute;
+	left: -17px;
+	width: 1px;
+	height: 80%;
+	background: var(--rule);
+}
+.timeline .snapshotSwitch span {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+}
+.timeline .snapshotSwitch[aria-pressed="true"],
+.timeline .snapshotSwitch:hover {
+	background: #f8eee5;
+	color: #954119;
+	border-color: #dabab0;
+}
+.timeline.inSnapshot .filled {
+	background: #a3b2aa;
+}
+.timeline.inSnapshot input::-webkit-slider-thumb {
+	box-shadow: none;
+	border-color: #fdfdf9;
+	background: #85978f;
+}
+.timeline.inSnapshot input::-moz-range-thumb {
+	box-shadow: none;
+	background: #85978f;
+}
+@media (max-width: 1250px) {
+	.timeline .snapshotSwitch {
+		max-width: 130px;
+		margin-left: 49px;
+		padding-inline: 10px;
+	}
+}
+@media (min-width: 761px) and (max-width: 1020px) {
+	.timeline .snapshotSwitch span {
+		display: none;
+	}
+	.timeline .snapshotSwitch {
+		padding-inline: 8px;
+	}
+}
+@media (max-width: 760px) {
+	.timeline .snapshotSwitch {
+		font-size: 11px;
+		margin: 14px -21px 0 39px;
+		max-width: max(94px, 31%);
+		min-height: 32px;
+		padding: 5px 7px;
+		gap: 5px;
+	}
+	.timeline .snapshotSwitch::before {
+		left: -10px;
+	}
+}
+@media (max-width: 365px) {
+	.timeline .snapshotSwitch {
+		max-width: 82px;
+		padding-inline: 5px;
+	}
+	.timeline .snapshotSwitch svg {
+		display: none;
+	}
+}

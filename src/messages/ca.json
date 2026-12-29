@@ -166,5 +166,8 @@
   "copyFailed": "No s’ha pogut copiar al porta-retalls.",
   "imageFailed": "No s’ha pogut crear la imatge.",
   "retry": "Torna-ho a provar",
-  "cellMean": "Mitjana de les cel·les amb puntuació"
+  "cellMean": "Mitjana de les cel·les amb puntuació",
+  "snapshot": "Instantània",
+  "timeSeries": "Sèrie temporal",
+  "snapshotNote": "La instantània inclou estudis puntuals. La línia de temps només utilitza fonts que fan un seguiment dels resultats al llarg del temps."
 }

@@ -166,5 +166,8 @@
  "copyFailed":"無法複製到剪貼簿。",
  "imageFailed":"無法產生圖片。",
  "retry":"再試一次",
- "cellMean":"已評分網格的平均分數"
+ "cellMean":"已評分網格的平均分數",
+ "snapshot":"全景快照",
+ "timeSeries":"時間序列",
+ "snapshotNote":"全景快照包含一次性研究。時間軸只採用持續記錄成績的來源。"
 }

@@ -90,6 +90,21 @@ async function exercise(mobile) {
 	assert.equal(await page.locator("html").getAttribute("lang"), "en");
 	assert.equal(await count("measured"), 16);
 	assert.equal(await count("estimated"), 240);
+	const snapshot = page.getByRole("button", { name: "Snapshot", exact: true });
+	assert.equal(await snapshot.getAttribute("aria-pressed"), "true");
+	await click("Month");
+	assert.equal(await count("estimated"), 62);
+	assert.equal(await count("unknown"), 178);
+	assert.equal(await title("Reference plane").getAttribute("aria-description"), "Mean · 84.5%");
+	await title("Previous month").click();
+	assert.equal(await page.getByLabel("Choose date").inputValue(), "2026-11");
+	assert.equal(await count("estimated"), 62);
+	assert.equal(await title("Reference plane").getAttribute("aria-description"), "Mean · 82.4%");
+	await title("Next month").click();
+	assert.equal(await count("estimated"), 62);
+	assert.equal(await snapshot.getAttribute("aria-pressed"), "false");
+	await snapshot.click();
+	assert.equal(await count("estimated"), 240);
 	const gap = page.getByRole("slider", { name: "Layer gap" });
 	const geometry = async () => {
 		await page.mouse.move(4, 4);
@@ -222,6 +237,7 @@ async function exercise(mobile) {
 		assert.equal(await count("estimated"), 0);
 		assert.equal(await count("unknown"), 240);
 		await title("Clear").click();
+		await snapshot.click();
 		await title("Explore").click();
 		await page.getByRole("searchbox").fill("Learning objectives");
 		await title("Learning objectives").click();
@@ -260,9 +276,63 @@ async function exercise(mobile) {
 	await page.close();
 	console.log(mobile ? "Phone passed" : "Desktop, exports, comparisons and 18 map tables passed");
 }
+async function replayCheck() {
+	const page = await open({ width: 1440, height: 900 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto(new URL("?date=2026-12-21&step=day", url).href);
+	await visible(page);
+	const button = (name) => page.getByRole("button", { name, exact: true });
+	const coverage = () => page.locator(".legend .estimated b").innerText();
+	const terrain = () => page.locator("canvas.scene").screenshot();
+	const share = async (basis) => {
+		await button("Share view").click();
+		await previewPNG(page);
+		const link = await page.locator("#permalink").inputValue();
+		assert.equal(new URL(link).searchParams.get("basis"), basis);
+		await page.keyboard.press("Escape");
+		return link;
+	};
+	const before = await terrain();
+	await button("Next day").click();
+	assert.equal(await page.getByLabel("Choose date").inputValue(), "2026-12-22");
+	assert.equal(await coverage(), "62");
+	assert(
+		before.equals(await terrain()),
+		"December 22 study revisions should leave replay untouched",
+	);
+	await page.goto(await share("timeline"));
+	await visible(page);
+	assert.equal(await coverage(), "62");
+	await button("Snapshot").click();
+	assert.equal(await coverage(), "240");
+	await page.goto(await share("snapshot"));
+	await visible(page);
+	assert.equal(await coverage(), "240");
+	await button("Compare").click();
+	await page.getByLabel("Baseline").fill("2026-11-30");
+	await page.locator(".compareForm").first().locator("button").click();
+	assert.equal(await coverage(), "62");
+	await button("Share view").click();
+	const download = page.waitForEvent("download");
+	await button("JSON").click();
+	const { rows, meta } = JSON.parse(await readFile(await (await download).path()));
+	assert.equal(meta.basis, "timeline");
+	const common = rows.filter((r) => r.difference !== null);
+	assert.equal(common.length, 78);
+	assert.equal(common.filter((r) => r.difference > 0).length, 15);
+	assert.equal(common.filter((r) => r.difference === 0).length, 63);
+	for (const r of common)
+		assert.deepEqual(
+			r.evidence.map((s) => s.key),
+			r.baselineEvidence.map((s) => s.key),
+		);
+	await page.close();
+	console.log("Snapshot separation, date pairing and pinned replays passed");
+}
 try {
 	await exercise(false);
 	await exercise(true);
+	await replayCheck();
 	const may = await open({ width: 1440, height: 900 });
 	await may.goto(new URL("?date=2026-05-31", url).href);
 	await visible(may);

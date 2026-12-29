@@ -146,7 +146,12 @@ export async function renderCard(
 	while (titleSize > 23 && ctx.measureText(title).width > 530) font(--titleSize, 760);
 	const used = write(title, pad, 81, 530);
 	const free = width - 2 * pad - used - 36;
-	const metric = [info.metric, info.system, frame.strict ? t.only : ""]
+	const metric = [
+		frame.basis === "snapshot" ? t.snapshot : frame.basis ? t.timeSeries : "",
+		info.metric,
+		info.system,
+		frame.strict ? t.only : "",
+	]
 		.filter(Boolean)
 		.join("  ·  ");
 	font(16, 570);

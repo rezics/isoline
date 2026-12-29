@@ -166,5 +166,8 @@
   "copyFailed": "Kunne ikke kopiere til utklippstavlen.",
   "imageFailed": "Kunne ikke opprette bildet.",
   "retry": "Prøv igjen",
-  "cellMean": "Gjennomsnitt for ruter med poengsum"
+  "cellMean": "Gjennomsnitt for ruter med poengsum",
+  "snapshot": "Øyeblikksbilde",
+  "timeSeries": "Tidsserie",
+  "snapshotNote": "Øyeblikksbildet omfatter også engangsstudier. Tidslinjen bruker bare kilder som følger resultatene over tid."
 }

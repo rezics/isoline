@@ -166,5 +166,8 @@
   "copyFailed": "Kopiointi leikepöydälle epäonnistui.",
   "imageFailed": "Kuvan luominen epäonnistui.",
   "retry": "Yritä uudelleen",
-  "cellMean": "Pisteytettyjen ruutujen keskiarvo"
+  "cellMean": "Pisteytettyjen ruutujen keskiarvo",
+  "snapshot": "Tilannekuva",
+  "timeSeries": "Aikasarja",
+  "snapshotNote": "Tilannekuvassa on mukana myös kertatutkimuksia. Aikajanalla käytetään vain lähteitä, jotka seuraavat tuloksia ajan mittaan."
 }

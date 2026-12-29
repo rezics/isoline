@@ -166,5 +166,8 @@
   "copyFailed": "Kopiranje u međuspremnik nije uspjelo.",
   "imageFailed": "Nije moguće izraditi sliku.",
   "retry": "Pokušaj ponovno",
-  "cellMean": "Prosjek ocijenjenih polja"
+  "cellMean": "Prosjek ocijenjenih polja",
+  "snapshot": "Trenutačno stanje",
+  "timeSeries": "Vremenski niz",
+  "snapshotNote": "Prikaz stanja uključuje i jednokratna istraživanja. Vremenska crta koristi samo izvore koji prate rezultate tijekom vremena."
 }

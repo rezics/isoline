@@ -166,5 +166,8 @@
   "copyFailed": "Ora bisa nyalin menyang papan klip.",
   "imageFailed": "Ora bisa nggawe gambar.",
   "retry": "Coba manèh",
-  "cellMean": "Rata-rata sèl sing ana bijiné"
+  "cellMean": "Rata-rata sèl sing ana bijiné",
+  "snapshot": "Gambaran saiki",
+  "timeSeries": "Runtun wektu",
+  "snapshotNote": "Gambaran iki uga nyakup panaliten sing mung ditindakake sepisan. Garis wektu mung nganggo sumber sing terus nyathet asil saka wektu menyang wektu."
 }

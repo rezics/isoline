@@ -30,13 +30,40 @@ The inputs have different metrics, sample sizes, budgets and model populations.
 Some estimates reuse the same evidence. Counting tiles as independent tests or
 averaging the whole map would misrepresent the evidence.
 
-**A coverage change can move a tile in either direction.** With all systems
-eligible in the initial snapshot, December 21, 2026 has 16 direct results, 62
-estimates and 178 gaps. On December 22, occupation results and additional
-benchmark tables become available. The same map has 16 direct results and 240
-estimates. The change in coverage does not imply that models improved overnight.
-The occupation evidence has a single date, the study revision day. No assignment
-is projected into earlier months.
+## Snapshot and time series
+
+The **Snapshot** button opens the latest full map. It includes the occupational
+study (`onet`, `demanding`, `gdpval`) and the archived `livebench` tables. The
+study commit and the table modification dates establish the version available
+to the atlas. Neither provides a history of the underlying runs.
+
+Stepping, scrubbing, playing or comparing dates uses the **Time series**.
+Only sources reviewed for replay contribute to its estimates. This list
+currently includes Epoch runs, dated MMLU-Pro and MLE-bench results and
+robotics paper versions. Review the date basis before adding a source to
+`frontierSeries` in [the engine](../src/engine.ts). Source maps remain
+individually available. No score is projected into an earlier month.
+
+| First release, best by task | Measured | Estimated | Unknown | Mean of scored cells |
+| --- | ---: | ---: | ---: | ---: |
+| November 30, 2026 · time series | 16 | 62 | 178 | 82.44% |
+| December 29, 2026 · time series | 16 | 62 | 178 | 84.55% |
+| December 29, 2026 · snapshot | 16 | 240 | 0 | 48.48% |
+
+On December 22 the archived sources supplied 178 first estimates and added
+inputs to 32 existing estimates. No direct score changed that day. For the
+78 time-series cells, 15 scores rose between the two month ends and 63 held
+constant. Tasks may share the same test. The count of changed cells therefore
+differs from the number of independent improvements.
+
+The CLI defaults to all eligible evidence as of the requested date. Add
+`--timeline` to reproduce the overview's historical estimates.
+
+```sh
+./isoline coverage frontier --at 2026-12-22
+./isoline coverage frontier --at 2026-12-22 --timeline
+./isoline history frontier/debugging --timeline
+```
 
 ## How links were chosen
 

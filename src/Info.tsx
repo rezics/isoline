@@ -2,7 +2,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Crosshair, Plus, Minus, X } fr
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import {
 	history as series,
-	trace,
+	contributors,
 	type AtlasMap,
 	type Query,
 	type Row,
@@ -87,6 +87,7 @@ export function Sources({ text, data, map }: { text: Text; data: Release; map: A
 	return (
 		<>
 			<p>{t.sourceNote}</p>
+			{map.id === "frontier" && <p>{t.snapshotNote}</p>}
 			<p className="small">
 				{t.version} · <code>{data.id.slice(0, 16)}</code> · {data.to} UTC
 			</p>
@@ -152,6 +153,7 @@ export function Method({ text }: { text: Text }) {
 				{t.estimated} · {text.label("Occupational skills")} · MAE
 			</Link>
 			<h3>{t.time}</h3>
+			<p>{t.snapshotNote}</p>
 			<p>{t.timeBody}</p>
 			<p>{t.datesNote}</p>
 			<Link href={repo + "/blob/main/docs/methodology.md"}>{t.method}</Link>
@@ -232,6 +234,7 @@ export function Inspector({
 }) {
 	const { t, label, pct, number } = text;
 	const { row, result, previous } = item;
+	const frontier = row.map.id === "frontier";
 	const actual = row.cell.direct ? (data.db.get(row.cell.direct) ?? row) : row;
 	const history = useMemo(
 		() =>
@@ -240,10 +243,13 @@ export function Inspector({
 				strict: query.strict,
 				family: query.family,
 				date: data.to,
+				timeline: frontier,
 			}),
-		[data, row, query.system, query.strict, query.family],
+		[data, row, query.system, query.strict, query.family, frontier],
 	);
-	const graphLabel = row.cell.links?.length ? t.estimated + " · " + t.timeline : t.records;
+	const graphLabel = row.cell.links?.length
+		? t.estimated + " · " + (frontier ? t.timeSeries : t.timeline)
+		: t.records;
 	const graphY = (score: number) =>
 		44 -
 		40 *
@@ -283,6 +289,7 @@ export function Inspector({
 				</p>
 			)}
 			<p>{scoreLabel}</p>
+			{frontier && !!row.cell.links?.length && <p className="small">{t.snapshotNote}</p>}
 			{row.cell.detail && <p>{label(row.cell.detail)}</p>}
 			{row.cell.weight != null && (
 				<p>
@@ -325,7 +332,8 @@ export function Inspector({
 						</p>
 					)}
 					<h4>
-						{t.estSources} · {result.samples.length} / {trace(data.db, row.cell).length}
+						{t.estSources} · {result.samples.length} /{" "}
+						{contributors(data.db, row, query.timeline).length}
 					</h4>
 				</>
 			)}

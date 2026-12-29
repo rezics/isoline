@@ -1,5 +1,5 @@
 import type { AtlasMap, Database, Family, MapCell, Query, Result, Row } from "./engine";
-import { resolve, trace } from "./engine";
+import { contributors, estimate, resolve } from "./engine";
 import type { Cell } from "./terrain";
 import type { Text } from "./i18n";
 export type Item = Cell & {
@@ -27,12 +27,12 @@ export function format(text: Text, family: Family, n: number | null, delta = fal
 export function rawRow(db: Database, map: AtlasMap, cell: MapCell): Row {
 	return map.id === "custom" ? db.get(cell.id)! : db.get(map.id + "/" + cell.id)!;
 }
-export function evidenceRows(db: Database, map: AtlasMap) {
+export function evidenceRows(db: Database, map: AtlasMap, timeline = false) {
 	const seen = new Map<string, Row>();
 	for (const cell of map.cells) {
 		const row = rawRow(db, map, cell);
 		if (row.cell.events?.length) seen.set(row.path, row);
-		for (const link of trace(db, row.cell)) seen.set(link.path, link);
+		for (const link of contributors(db, row, timeline)) seen.set(link.path, link);
 	}
 	return [...seen.values()];
 }
@@ -45,13 +45,29 @@ export function present(
 ): Item[] {
 	return map.cells.map((c) => {
 		const row = rawRow(db, map, c);
-		const result = resolve(db, row, query);
+		let result = resolve(db, row, query);
 		const other = compare?.db.get(row.path);
-		const previous = compare
+		let previous = compare
 			? other
 				? resolve(compare.db, other, compare.query)
 				: { score: null, status: "unknown" as const, samples: [] }
 			: undefined;
+		// Date comparisons must hold the contributors constant, too. Adding
+		// a second test to a proxy is a coverage change, even within a series.
+		if (
+			query.timeline &&
+			compare &&
+			compare.query.date !== query.date &&
+			row.cell.links?.length &&
+			result.status === "estimated" &&
+			previous?.status === "estimated"
+		) {
+			const prior = new Set(previous.samples.map((s) => s.key));
+			const paired = result.samples.filter((s) => prior.has(s.key));
+			const shared = new Set(paired.map((s) => s.key));
+			result = estimate(paired);
+			previous = estimate(previous.samples.filter((s) => shared.has(s.key)));
+		}
 		const r = result.score;
 		const n = previous ? (r === null || previous.score === null ? null : r - previous.score) : r;
 		const older =

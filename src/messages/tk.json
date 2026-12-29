@@ -166,5 +166,8 @@
   "copyFailed": "Alyş-çalyş buferine göçürip bolmady.",
   "imageFailed": "Suraty döredip bolmady.",
   "retry": "Gaýtadan synanyş",
-  "cellMean": "Bally öýjükleriň ortaça bahasy"
+  "cellMean": "Bally öýjükleriň ortaça bahasy",
+  "snapshot": "Bir pursatdaky ýagdaý",
+  "timeSeries": "Wagt hatary",
+  "snapshotNote": "Bu görnüşe bir gezek geçirilen barlaglar hem girýär. Wagt çyzygynda diňe netijeleri yzygiderli hasaba alýan çeşmeler ulanylýar."
 }

@@ -166,5 +166,8 @@
   "copyFailed": "Imeshindikana kunakili kwenye ubao wa kunakili.",
   "imageFailed": "Imeshindikana kuunda picha.",
   "retry": "Jaribu tena",
-  "cellMean": "Wastani wa visanduku vyenye alama"
+  "cellMean": "Wastani wa visanduku vyenye alama",
+  "snapshot": "Picha ya jumla",
+  "timeSeries": "Mfululizo wa muda",
+  "snapshotNote": "Picha ya jumla inajumuisha pia tafiti zilizofanywa mara moja tu. Mstari wa muda hutumia tu vyanzo vinavyofuatilia matokeo kadiri muda unavyopita."
 }

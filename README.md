@@ -22,6 +22,11 @@ search, sorting and the exact values behind the relief.
 - The overview holds 256 positions across 16 domains. The first public data
   release has 16 direct benchmark cells and 240 linked estimates at its last
   date. Estimates appear on a hatched base. Gray cells have no score.
+- **Snapshot** opens the full frontier, including one-time studies. **Month**,
+  **Day**, playback and the date slider use the time series. The timeline
+  ends on its last dated observation, with no automatic jump to Snapshot.
+  The first release has 78 scored cells in both November and December 2026
+  on this basis. [See the evidence rules](docs/frontier.md).
 - Use **Filters** to restrict the view to measured results, a system or a
   provider. The reference plane follows the mean of scored cells. Choose
   **Scale midpoint** for a fixed 50% guide. Human comparisons use the
@@ -64,6 +69,7 @@ The CLI emits JSON. Read the exit status and the `ok` field. Run
 ./isoline sources
 ./isoline maps list
 ./isoline coverage frontier --at 2025-08-07
+./isoline coverage frontier --at 2026-12-29 --timeline
 ./isoline match --search "contract"
 ./isoline explain frontier/debugging --at 2026-12-22
 ./isoline history benchmarks/gpqa_diamond --system @OpenAI

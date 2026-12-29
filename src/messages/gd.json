@@ -166,5 +166,8 @@
  "copyFailed":"Cha b’ urrainn dhuinn lethbhreac a chur air a’ bhòrd-chliopaichean.",
  "imageFailed":"Cha b’ urrainn dhuinn an dealbh a chruthachadh.",
  "retry":"Feuch ris a-rithist",
- "cellMean":"Cuibheas nan ceallan aig a bheil sgòr"
+ "cellMean":"Cuibheas nan ceallan aig a bheil sgòr",
+ "snapshot":"Dealbh an-dràsta",
+ "timeSeries":"Sreath-ama",
+ "snapshotNote":"Tha sgrùdaidhean aon-ùine san dealbh seo cuideachd. Chan eil an loidhne-tìm a’ cleachdadh ach tùsan a chumas sùil air toraidhean thar ùine."
 }

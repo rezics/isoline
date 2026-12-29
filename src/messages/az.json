@@ -166,5 +166,8 @@
   "copyFailed": "Mübadilə buferinə köçürmək mümkün olmadı.",
   "imageFailed": "Şəkli yaratmaq mümkün olmadı.",
   "retry": "Yenidən cəhd et",
-  "cellMean": "Balı olan xanaların orta balı"
+  "cellMean": "Balı olan xanaların orta balı",
+  "snapshot": "Ani görünüş",
+  "timeSeries": "Zaman sırası",
+  "snapshotNote": "Ani görünüşə birdəfəlik tədqiqatlar da daxildir. Vaxt xəttində yalnız nəticələri zamanla izləyən mənbələrdən istifadə olunur."
 }

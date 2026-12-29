@@ -166,5 +166,8 @@
   "copyFailed": "Ma setax jiġi kkupjat fil-clipboard.",
   "imageFailed": "Ma setgħetx tinħoloq l-immaġni.",
   "retry": "Erġa’ pprova",
-  "cellMean": "Medja taċ-ċelloli b’punteġġ"
+  "cellMean": "Medja taċ-ċelloli b’punteġġ",
+  "snapshot": "Ħarsa ġenerali",
+  "timeSeries": "Serje ta’ żmien",
+  "snapshotNote": "Il-ħarsa ġenerali tinkludi wkoll studji li saru darba biss. Il-kronoloġija tuża biss sorsi li jsegwu r-riżultati matul iż-żmien."
 }

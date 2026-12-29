@@ -166,5 +166,8 @@
   "copyFailed": "Neizdevās kopēt starpliktuvē.",
   "imageFailed": "Neizdevās izveidot attēlu.",
   "retry": "Mēģināt vēlreiz",
-  "cellMean": "Novērtēto šūnu vidējā vērtība"
+  "cellMean": "Novērtēto šūnu vidējā vērtība",
+  "snapshot": "Momentuzņēmums",
+  "timeSeries": "Laikrinda",
+  "snapshotNote": "Momentuzņēmumā iekļauti arī vienreizēji pētījumi. Laika skalā izmanto tikai avotus, kas seko līdzi rezultātiem laika gaitā."
 }

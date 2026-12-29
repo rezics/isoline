@@ -166,5 +166,8 @@
  "copyFailed":"无法复制到剪贴板。",
  "imageFailed":"无法生成图片。",
  "retry":"重试",
- "cellMean":"已评分网格的平均分"
+ "cellMean":"已评分网格的平均分",
+ "snapshot":"全景快照",
+ "timeSeries":"时间序列",
+ "snapshotNote":"全景快照包含一次性研究。时间轴只采用持续记录成绩的来源。"
 }

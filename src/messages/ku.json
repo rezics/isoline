@@ -166,5 +166,8 @@
   "copyFailed": "Nehat kopîkirin ser panoya kopîkirinê.",
   "imageFailed": "Wêne nehat çêkirin.",
   "retry": "Dîsa biceribîne",
-  "cellMean": "Navîniya xaneyên xwedî xal"
+  "cellMean": "Navîniya xaneyên xwedî xal",
+  "snapshot": "Dîmena heyî",
+  "timeSeries": "Rêza demê",
+  "snapshotNote": "Dîmena heyî lêkolînên ku tenê carekê hatine kirin jî dihewîne. Xeta demê tenê ji çavkaniyên ku bi demê re encaman dişopînin sûd werdigire."
 }

@@ -166,5 +166,8 @@
   "copyFailed": "Nie udało się skopiować do schowka.",
   "imageFailed": "Nie udało się utworzyć obrazu.",
   "retry": "Spróbuj ponownie",
-  "cellMean": "Średnia dla komórek z wynikiem"
+  "cellMean": "Średnia dla komórek z wynikiem",
+  "snapshot": "Migawka",
+  "timeSeries": "Szereg czasowy",
+  "snapshotNote": "Migawka obejmuje też badania jednorazowe. Oś czasu korzysta tylko ze źródeł, które śledzą wyniki w czasie."
 }

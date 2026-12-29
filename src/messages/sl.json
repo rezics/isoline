@@ -166,5 +166,8 @@
   "copyFailed": "Kopiranje v odložišče ni uspelo.",
   "imageFailed": "Slike ni bilo mogoče ustvariti.",
   "retry": "Poskusi znova",
-  "cellMean": "Povprečje ocenjenih celic"
+  "cellMean": "Povprečje ocenjenih celic",
+  "snapshot": "Posnetek stanja",
+  "timeSeries": "Časovna vrsta",
+  "snapshotNote": "Posnetek stanja vključuje tudi enkratne študije. Časovnica uporablja le vire, ki spremljajo rezultate skozi čas."
 }

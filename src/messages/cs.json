@@ -166,5 +166,8 @@
   "copyFailed": "Kopírování do schránky se nezdařilo.",
   "imageFailed": "Obrázek se nepodařilo vytvořit.",
   "retry": "Zkusit znovu",
-  "cellMean": "Průměr buněk se skóre"
+  "cellMean": "Průměr buněk se skóre",
+  "snapshot": "Stav dat",
+  "timeSeries": "Časová řada",
+  "snapshotNote": "Přehled zahrnuje i jednorázové studie. Časová osa využívá jen zdroje, které sledují výsledky v čase."
 }

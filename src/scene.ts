@@ -836,6 +836,7 @@ export function createMap(
 			!mode &&
 			!before.baseOnly &&
 			!prevBase &&
+			before.basis === next.basis &&
 			before.strict === next.strict &&
 			before.delta === next.delta &&
 			!reduceMotion.matches;

@@ -166,5 +166,8 @@
   "copyFailed": "Almashuv buferiga nusxalab bo‘lmadi.",
   "imageFailed": "Rasmni yaratib bo‘lmadi.",
   "retry": "Qayta urinish",
-  "cellMean": "Baholangan kataklarning o‘rtacha bali"
+  "cellMean": "Baholangan kataklarning o‘rtacha bali",
+  "snapshot": "Bir lahzalik ko‘rinish",
+  "timeSeries": "Vaqt qatori",
+  "snapshotNote": "Bu ko‘rinishga bir martalik tadqiqotlar ham kiradi. Vaqt chizig‘ida faqat natijalarni muntazam qayd etib boradigan manbalardan foydalaniladi."
 }

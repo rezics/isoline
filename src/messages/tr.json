@@ -166,5 +166,8 @@
   "copyFailed": "Panoya kopyalanamadı.",
   "imageFailed": "Görsel oluşturulamadı.",
   "retry": "Yeniden dene",
-  "cellMean": "Puanlanan hücrelerin ortalaması"
+  "cellMean": "Puanlanan hücrelerin ortalaması",
+  "snapshot": "Anlık görünüm",
+  "timeSeries": "Zaman serisi",
+  "snapshotNote": "Anlık görünüm tek seferlik çalışmaları da içerir. Zaman çizelgesinde yalnızca sonuçları zaman içinde izleyen kaynaklar kullanılır."
 }

@@ -18,7 +18,7 @@ function read(dir,kind,key){
 function query(){
  const {values:opt,positionals:[command,value]}=parseArgs({allowPositionals:true,options:{
   release:{type:"string"},at:{type:"string"},system:{type:"string"},map:{type:"string"},
-  measured:{type:"boolean"},reference:{type:"string"},target:{type:"string"},missing:{type:"boolean"},search:{type:"string"},
+  measured:{type:"boolean"},timeline:{type:"boolean"},reference:{type:"string"},target:{type:"string"},missing:{type:"boolean"},search:{type:"string"},
  }});
  const release=opt.release??JSON.parse(readFileSync(path(published,"latest.json"),"utf8")).release;
  const dir=existsSync(path(published,"releases",release+".json"))?published:pending;
@@ -30,7 +30,7 @@ function query(){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||new Date(date).toISOString().slice(0,10)!==date)throw Error("Expected a valid YYYY-MM-DD");
  const family=opt.reference||"raw";
  if(!["raw","mean","p50","p90","ratio"].includes(family))throw Error("Invalid reference");
- const filters={date,system:opt.system||"",strict:!!opt.measured,family};
+ const filters={date,system:opt.system||"",strict:!!opt.measured,family,...(opt.timeline?{timeline:true}:{})};
  const target=opt.map??(['explain','diff','history'].includes(command)?undefined:value);
  const selected=target?maps.filter(item=>item.id===target):maps;
  if(!selected.length)throw Error("Unknown map");

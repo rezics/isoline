@@ -166,5 +166,8 @@
   "copyFailed": "複製唔到去剪貼簿。",
   "imageFailed": "整唔到張圖。",
   "retry": "再試一次",
-  "cellMean": "有評分嘅單元格平均分"
+  "cellMean": "有評分嘅單元格平均分",
+  "snapshot": "全景快照",
+  "timeSeries": "時間序列",
+  "snapshotNote": "全景快照包括一次性研究。時間線只採用持續記錄成績嘅資料來源。"
 }

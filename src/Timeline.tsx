@@ -1,4 +1,12 @@
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import {
+	CalendarDays,
+	ChevronDown,
+	ChevronLeft,
+	ChevronRight,
+	Pause,
+	Play,
+	Layers,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { calendar, monthEnd, type Release } from "./data";
 
@@ -9,7 +17,8 @@ type Props = {
 	data: Release;
 	date: string;
 	monthly: boolean;
-
+	snapshot: boolean;
+	onSnapshot?: () => void;
 	playing: boolean;
 	onPlay: (play: boolean) => void;
 	onSeek: (date: string) => void;
@@ -21,7 +30,8 @@ export function Timeline({
 	data,
 	date,
 	monthly,
-
+	snapshot,
+	onSnapshot,
 	playing,
 	onPlay,
 	onSeek,
@@ -31,6 +41,7 @@ export function Timeline({
 	const steps = useMemo(() => calendar(data.from, data.to, monthly), [data, monthly]);
 	const max = steps.length - 1;
 	const index = steps.indexOf(date);
+	const showMonth = monthly && !snapshot;
 	const seek = (i: number) => {
 		onPlay(false);
 		onSeek(steps[i]!);
@@ -50,18 +61,19 @@ export function Timeline({
 		return () => clearTimeout(id);
 	}, [playing, speed, index, max, monthly, steps, onSeek, onPlay]);
 	function changeInterval(next: boolean) {
-		if (next === monthly) return;
+		if (next === monthly && !snapshot) return;
 		onPlay(false);
 		onStep(next);
 		if (next) onSeek(monthEnd(date) > data.to ? data.to : monthEnd(date));
+		else onSeek(date);
 	}
 	return (
-		<footer className="timeline">
+		<footer className={"timeline" + (snapshot ? " inSnapshot" : "")}>
 			<div dir="ltr" className="transport">
 				<button
-					title={monthly ? t.prevMonth : t.prevDay}
-					disabled={index <= 0}
-					onClick={() => seek(index - 1)}
+					title={snapshot ? t.timeSeries : monthly ? t.prevMonth : t.prevDay}
+					disabled={!snapshot && index <= 0}
+					onClick={() => seek(snapshot ? index : index - 1)}
 				>
 					<ChevronLeft />
 				</button>
@@ -69,7 +81,7 @@ export function Timeline({
 					className="play"
 					title={playing ? t.pause : t.play}
 					onClick={() => {
-						if (index === max) onSeek(steps[0]!);
+						if (index === max || snapshot) onSeek(steps[0]!);
 						onPlay(!playing);
 					}}
 				>
@@ -89,14 +101,14 @@ export function Timeline({
 			</div>
 			<label className="date" dir="ltr">
 				<CalendarDays size={17} />
-				<span>{date.slice(0, monthly ? 7 : 10).replaceAll("-", ".")}</span>
+				<span>{date.slice(0, showMonth ? 7 : 10).replaceAll("-", ".")}</span>
 				<ChevronDown size={14} />
 				<input
-					type={monthly ? "month" : "date"}
+					type={showMonth ? "month" : "date"}
 					aria-label={t.chooseDate}
-					min={data.from.slice(0, monthly ? 7 : 10)}
-					max={data.to.slice(0, monthly ? 7 : 10)}
-					value={date.slice(0, monthly ? 7 : 10)}
+					min={data.from.slice(0, showMonth ? 7 : 10)}
+					max={data.to.slice(0, showMonth ? 7 : 10)}
+					value={date.slice(0, showMonth ? 7 : 10)}
 					onClick={(e) => {
 						try {
 							e.currentTarget.showPicker?.();
@@ -107,6 +119,12 @@ export function Timeline({
 					onChange={(e) => {
 						const value = e.target.value;
 						if (!value) return;
+						if (snapshot && e.target.validity.valid) {
+							onPlay(false);
+							onStep(false);
+							onSeek(value);
+							return;
+						}
 						const chosen = steps.find((d) => (monthly ? d.startsWith(value) : d === value));
 						if (chosen) {
 							onPlay(false);
@@ -134,7 +152,7 @@ export function Timeline({
 						return (
 							<span
 								key={n}
-								className="tickLabel"
+								className={"tickLabel" + (n === 0 || n === max ? " endpoint" : "")}
 								style={{ left: (n / Math.max(1, max)) * 100 + "%" }}
 							>
 								{steps[n]!.slice(0, 7).replace("-", ".")}
@@ -147,17 +165,32 @@ export function Timeline({
 						max={max}
 						value={index}
 						onChange={(e) => seek(+e.target.value)}
+						onClick={snapshot ? (e) => seek(+e.currentTarget.value) : undefined}
 						aria-label={t.timeline}
-						aria-valuetext={date}
+						aria-valuetext={snapshot ? t.snapshot : date}
 					/>
 				</div>
+				{onSnapshot && (
+					<button
+						type="button"
+						className="snapshotSwitch"
+						dir="auto"
+						title={t.snapshotNote}
+						aria-label={t.snapshot}
+						aria-pressed={snapshot}
+						onClick={onSnapshot}
+					>
+						<Layers />
+						<span>{t.snapshot}</span>
+					</button>
+				)}
 			</div>
 			<div className="timeOptions">
 				<div className="switch compact" aria-label={t.step}>
-					<button aria-pressed={monthly} onClick={() => changeInterval(true)}>
+					<button aria-pressed={showMonth} onClick={() => changeInterval(true)}>
 						{t.month}
 					</button>
-					<button aria-pressed={!monthly} onClick={() => changeInterval(false)}>
+					<button aria-pressed={!monthly && !snapshot} onClick={() => changeInterval(false)}>
 						{t.day}
 					</button>
 				</div>

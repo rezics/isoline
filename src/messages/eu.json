@@ -166,5 +166,8 @@
  "copyFailed":"Ezin izan da arbelean kopiatu.",
  "imageFailed":"Ezin izan da irudia sortu.",
  "retry":"Saiatu berriro",
- "cellMean":"Puntuazioa duten gelaxken batezbestekoa"
+ "cellMean":"Puntuazioa duten gelaxken batezbestekoa",
+ "snapshot":"Uneko ikuspegia",
+ "timeSeries":"Denbora-seriea",
+ "snapshotNote":"Uneko ikuspegiak behin bakarrik egindako azterlanak ere biltzen ditu. Denbora-lerroak emaitzen bilakaera erregistratzen duten iturriak baino ez ditu erabiltzen."
 }

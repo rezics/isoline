@@ -166,5 +166,8 @@
  "copyFailed":"Nuk u kopjua dot në kujtesën e përkohshme.",
  "imageFailed":"Nuk u krijua dot imazhi.",
  "retry":"Provo sërish",
- "cellMean":"Mesatarja e qelizave me pikë"
+ "cellMean":"Mesatarja e qelizave me pikë",
+ "snapshot":"Pamje e çastit",
+ "timeSeries":"Seri kohore",
+ "snapshotNote":"Pamja e çastit përfshin edhe studimet e kryera vetëm një herë. Boshti kohor përdor vetëm burime që ndjekin rezultatet me kalimin e kohës."
 }

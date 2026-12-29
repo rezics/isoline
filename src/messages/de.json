@@ -166,5 +166,8 @@
   "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen.",
   "imageFailed": "Das Bild konnte nicht erstellt werden.",
   "retry": "Erneut versuchen",
-  "cellMean": "Mittelwert der bewerteten Zellen"
+  "cellMean": "Mittelwert der bewerteten Zellen",
+  "snapshot": "Momentaufnahme",
+  "timeSeries": "Zeitreihe",
+  "snapshotNote": "Die Momentaufnahme umfasst auch einmalige Studien. Die Zeitleiste nutzt nur Quellen, die Ergebnisse im Zeitverlauf erfassen."
 }

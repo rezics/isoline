@@ -166,5 +166,8 @@
   "copyFailed": "No se pudo copiar al portapapeles.",
   "imageFailed": "No se pudo crear la imagen.",
   "retry": "Volver a intentar",
-  "cellMean": "Media de las celdas con puntuación"
+  "cellMean": "Media de las celdas con puntuación",
+  "snapshot": "Instantánea",
+  "timeSeries": "Serie temporal",
+  "snapshotNote": "La instantánea incluye estudios puntuales. La línea de tiempo solo usa fuentes que siguen los resultados a lo largo del tiempo."
 }

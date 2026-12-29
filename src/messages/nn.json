@@ -166,5 +166,8 @@
   "copyFailed": "Klarte ikkje å kopiere til utklippstavla.",
   "imageFailed": "Klarte ikkje å lage biletet.",
   "retry": "Prøv på nytt",
-  "cellMean": "Gjennomsnitt for ruter med poengsum"
+  "cellMean": "Gjennomsnitt for ruter med poengsum",
+  "snapshot": "Augneblinksbilete",
+  "timeSeries": "Tidsserie",
+  "snapshotNote": "Augneblinksbiletet omfattar òg eingongsstudiar. Tidslinja brukar berre kjelder som følgjer resultata over tid."
 }

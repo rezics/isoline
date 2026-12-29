@@ -166,5 +166,8 @@
   "copyFailed": "Nepavyko nukopijuoti į iškarpinę.",
   "imageFailed": "Nepavyko sukurti vaizdo.",
   "retry": "Bandyti dar kartą",
-  "cellMean": "Įvertintų langelių vidurkis"
+  "cellMean": "Įvertintų langelių vidurkis",
+  "snapshot": "Momentinė apžvalga",
+  "timeSeries": "Laiko eilutė",
+  "snapshotNote": "Momentinė apžvalga apima ir vienkartinius tyrimus. Laiko juostoje naudojami tik šaltiniai, kurie stebi rezultatų pokyčius laikui bėgant."
 }

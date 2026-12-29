@@ -166,5 +166,8 @@
  "copyFailed":"Kon nie na die knipbord kopieer nie.",
  "imageFailed":"Kon nie die prent skep nie.",
  "retry":"Probeer weer",
- "cellMean":"Gemiddelde van selle met tellings"
+ "cellMean":"Gemiddelde van selle met tellings",
+ "snapshot":"Momentopname",
+ "timeSeries":"Tydreeks",
+ "snapshotNote":"Die momentopname sluit eenmalige studies in. Die tydlyn gebruik net bronne wat resultate oor tyd volg."
 }
