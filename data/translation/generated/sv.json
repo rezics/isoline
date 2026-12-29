@@ -457,8 +457,8 @@
       "24f489dc834a48043a20b66780289ab3"
     ],
     "columns": [
-      "2004abe223742960cdc5b31fb9142b19",
-      "9f531bb10a4f3f6d257eeb046aa733bf"
+      "3f8482d1fe2f6e554f3cd97492a48eab",
+      "51a9d6148e7131b4440c3c1c86180104"
     ],
     "view": [
       "a160b1d5254e54032b9825e51777417b",
@@ -647,6 +647,22 @@
     "limit": [
       "9d74b22c38da0ad357dc006f09822835",
       "b96be36848854a22b647b7e4362bb61e"
+    ],
+    "overhead": [
+      "847fe07aa6de96e3e6b137e2afe470ee",
+      "0cab2127f832d6abab5d24006876c00a"
+    ],
+    "smooth": [
+      "10795532a401c6f7ebfe616f61303fcb",
+      "1ebc3556bbebe1cd711474a1ede14a8c"
+    ],
+    "keyframes": [
+      "82fa869ed4faacf4e4a4be73f2a94151",
+      "7eb9761870a5020afd083ba8a404bc11"
+    ],
+    "motionNote": [
+      "e0802fa3680fbfaac25d24755708f572",
+      "550f7c138644806c7e70fdd2ecb36120"
     ]
   },
   "locale": "sv",

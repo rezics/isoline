@@ -1,4 +1,6 @@
+import { batches, changes, progress } from "../src/trends";
 import { expect, it } from "vitest";
+import { recordDates } from "../src/replay";
 import {
 	customMap,
 	database,
@@ -87,6 +89,7 @@ it("keeps one-off studies in the full snapshot without turning their arrival int
 	);
 	const index = database([board, map("subjects", [{ events: [event(0.9)] }]), ...sources], []);
 	const replay = { ...q, timeline: true };
+	expect(recordDates(board, index, replay)).toEqual(["2025-01-01"]);
 	const before = present(board, index, { ...replay, date: "2025-01-02" }, text);
 	const after = present(board, index, replay, text);
 	expect(after.map((c) => c.result)).toEqual(before.map((c) => c.result));
@@ -233,4 +236,117 @@ it("replays estimates only on eligible days, including decreases from changing c
 	]);
 	expect(history(local, local.get("a/2")!, { ...q, strict: true })).toHaveLength(0);
 	expect(history(local, local.get("a/2")!, { ...q, date: "2025-01-01" })).toHaveLength(1);
+});
+
+it("plays the first eligible zero and only subsequent changes for the active selection", () => {
+	const paired = { ...q, family: "mean" as const };
+	expect(recordDates(exams, db, paired)).toEqual(["2025-01-01", "2025-01-02", "2025-01-04"]);
+	expect(recordDates(exams, db, { ...paired, system: "Gemini" })).toEqual(["2025-01-04"]);
+	expect(recordDates(exams, db, { ...paired, family: "p90" })).toEqual([]);
+	expect(recordDates(exams, db, { ...q, system: "no matches" })).toEqual([]);
+	expect(recordDates(proxies, db, { ...q, strict: true })).toEqual([
+		"2025-01-01",
+		"2025-01-02",
+		"2025-01-04",
+	]);
+	expect(recordDates(exams, db, { ...q, strict: true })).toContain("2025-01-03");
+	expect(recordDates(exams, db, { ...q, date: "2024-12-31" })).toEqual([]);
+});
+
+it("requires a common cell and includes changes on either moving side of a comparison", () => {
+	const primary = { ...q, system: "GPT-A" };
+	const comparison = { mode: "model" as const, system: "Gemini", date: q.date, release: "" };
+	expect(recordDates(exams, db, primary, comparison)).toEqual(["2025-01-04"]);
+	expect(
+		recordDates(exams, db, primary, { ...comparison, mode: "date", date: "2024-12-31" }),
+	).toEqual([]);
+	const old = database(
+		[map("exams", [{ events: [event(0.2, "2025-01-02"), event(0.4, "2025-01-03")] }])],
+		[],
+	);
+	expect(recordDates(exams, db, primary, { ...comparison, mode: "release" }, old)).toEqual([
+		"2025-01-02",
+		"2025-01-03",
+	]);
+});
+
+it("compares only repeated tasks, keeping lower reports, real zeroes and same-day systems distinct", () => {
+	const test = map("human", [
+		{
+			events: [event(0.2), event(0.4), event(0.35, "2025-01-02"), event(0.8, "2025-01-04", "B")],
+			human: { mean: 0.5 },
+		},
+		{ events: [event(0), event(0, "2025-01-03"), event(0.9, "2025-01-05")], human: { mean: 0 } },
+		{ events: [event(0.6, "2025-01-04"), event(0.8, "2025-01-04")], human: { mean: 0.7 } },
+		{ events: [event(0.8), event(0.95, "2025-01-04")] },
+		{
+			events: [event(0.2), { ...event(0.99, "2025-01-04"), estimated: true }],
+			human: { mean: 0.7 },
+		},
+	]);
+	const index = database([test], []);
+	const query = { ...q, family: "mean" as const };
+	const items = present(test, index, query, text);
+	expect(batches(test.cells[0]!, query).map((b) => [b.event.score, b.best, b.count])).toEqual([
+		[0.4, 0.4, 2],
+		[0.35, 0.4, 1],
+		[0.8, 0.8, 1],
+	]);
+	expect(changes(items, query)).toEqual({ added: 1, improved: 1, highlight: items[0] });
+	const stats = progress(items, query);
+	expect(stats).toMatchObject({ total: 2, improved: 1 });
+	expect(stats.groups[0]).toMatchObject({ before: 0.2, after: 0.4, gain: 0.2 });
+	const filtered = { ...query, system: "GPT-A" };
+	expect(progress(present(test, index, filtered, text), filtered)).toMatchObject({
+		total: 2,
+		improved: 0,
+	});
+	const ratio = { ...query, family: "ratio" as const };
+	expect(progress(present(test, index, ratio, text), ratio)).toMatchObject({
+		total: 1,
+		improved: 1,
+	});
+});
+
+it("can set archive revisions aside without moving the remaining tasks or changing their weights", () => {
+	const mixed = map("human", [
+		{ id: "big-archive", events: [event(0), event(1, "2025-01-02")] },
+		{ id: "other", events: [event(0.4), event(0.3, "2025-01-03")] },
+	]);
+	const index = database([mixed], []);
+	const stats = progress(present(mixed, index, q, text), q);
+	expect(stats).toMatchObject({ total: 2, improved: 1 });
+	expect(stats.withoutArchive).toMatchObject({
+		total: 1,
+		improved: 0,
+		groups: [{ before: 0.4, after: 0.4, tasks: [{ index: 1 }] }],
+	});
+});
+
+it("pools the same measured series in this release, preserving its source, date and filters", () => {
+	const bench = map("benchmarks", [{}]);
+	const grid = map("human", [
+		{ series: "benchmarks/0", human: { mean: 0.5 }, events: [event(0.6)] },
+	]);
+	const source = [
+		{ series: "0", model: "B", score: 0.9, started: "2025-01-03T12:00:00Z", id: "runB" },
+	];
+	const pool = database([grid, bench], source);
+	const row = pool.get("human/0")!;
+	const query = { ...q, family: "mean" as const };
+	expect(recordDates(grid, pool, query)).toEqual(["2025-01-01", "2025-01-03"]);
+	expect(resolve(pool, row, query)).toMatchObject({
+		status: "measured",
+		raw: 0.9,
+		score: 0.4,
+		samples: [{ key: "benchmarks/0", event: { ref: "runB" } }],
+	});
+	expect(resolve(pool, row, { ...query, date: "2025-01-02" }).raw).toBe(0.6);
+	expect(resolve(pool, row, { ...query, system: "GPT-A" }).raw).toBe(0.6);
+	expect(resolve(pool, row, { ...query, system: "B", date: "2025-01-02" }).score).toBeNull();
+	expect(batches(row.cell, query)).toHaveLength(2);
+	expect(grid.cells[0]?.events).toHaveLength(1);
+	expect(history(pool, pool.get("benchmarks/0")!, q)).toHaveLength(1);
+	const old = database([grid, bench], []);
+	expect(resolve(old, old.get("human/0")!, query).raw).toBe(0.6);
 });

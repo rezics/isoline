@@ -113,7 +113,7 @@
   "table": "Tablo",
   "terrain": "3B arazi",
   "contours": "Konturlar",
-  "columns": "Sütunlar",
+  "columns": "3B bloklar",
   "view": "Görünüm",
   "base": "Yalnızca temel",
   "surface": "Yüzeyi göster",
@@ -169,5 +169,9 @@
   "cellMean": "Puanlanan hücrelerin ortalaması",
   "snapshot": "Anlık görünüm",
   "timeSeries": "Zaman serisi",
-  "snapshotNote": "Anlık görünüm tek seferlik çalışmaları da içerir. Zaman çizelgesinde yalnızca sonuçları zaman içinde izleyen kaynaklar kullanılır."
+  "snapshotNote": "Anlık görünüm tek seferlik çalışmaları da içerir. Zaman çizelgesinde yalnızca sonuçları zaman içinde izleyen kaynaklar kullanılır.",
+  "overhead": "Üstten görünüm",
+  "smooth": "Pürüzsüz",
+  "keyframes": "Kayıt tarihleri",
+  "motionNote": "Yalnızca animasyon kayıtlar arasında interpolasyon yapar. Puanlar son gözlemdeki değerde kalır."
 }

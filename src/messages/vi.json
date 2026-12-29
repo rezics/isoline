@@ -113,7 +113,7 @@
   "table": "Bảng",
   "terrain": "Địa hình 3D",
   "contours": "Đường địa hình",
-  "columns": "Cột",
+  "columns": "Khối 3D",
   "view": "Xem",
   "base": "Chỉ nền tảng",
   "surface": "Hiển thị bề mặt",
@@ -169,5 +169,9 @@
   "cellMean": "Điểm trung bình của các ô có điểm",
   "snapshot": "Toàn cảnh",
   "timeSeries": "Chuỗi thời gian",
-  "snapshotNote": "Toàn cảnh bao gồm cả các nghiên cứu chỉ thực hiện một lần. Dòng thời gian chỉ dùng những nguồn theo dõi kết quả theo thời gian."
+  "snapshotNote": "Toàn cảnh bao gồm cả các nghiên cứu chỉ thực hiện một lần. Dòng thời gian chỉ dùng những nguồn theo dõi kết quả theo thời gian.",
+  "overhead": "Nhìn từ trên",
+  "smooth": "Liên tục",
+  "keyframes": "Ngày có dữ liệu",
+  "motionNote": "Chỉ đoạn hoạt hình được nội suy giữa các mốc ghi. Điểm vẫn giữ nguyên ở quan sát cuối cùng."
 }

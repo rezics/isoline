@@ -52,7 +52,7 @@ export function useNavigation(
 	if (!current.has("release")) query.delete("release");
 	query.delete("lang");
 	if (query.get("map") === firstMap) query.delete("map");
-	if (query.get("mode") === "terrain") query.delete("mode");
+	if (query.get("mode") === "terrain" && query.get("map") !== "human") query.delete("mode");
 	if (query.get("step") === "month") query.delete("step");
 	if (query.get("date") === lastDay) query.delete("date");
 	if (!query.has("date") && query.get("basis") === "snapshot") query.delete("basis");

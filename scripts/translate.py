@@ -72,11 +72,10 @@ def labels(root):
     # Prioritize navigation across every map before the long tail of individual cells.
     headers, groups, cells = {}, {}, {}
     maps = [read(p) for p in sorted((root / "data/maps").glob("*.json"))]
-    # Two maps come from the compiler. Keep them in the translation inventory too.
+    # The Epoch map comes from the compiler. Keep it in the translation inventory too.
     if root == ROOT:
-        from data import ATLAS
         from maps import compile_maps
-        maps.extend(m for m in compile_maps(read(ATLAS)) if m["id"] in {"benchmarks", "human"})
+        maps.extend(m for m in compile_maps() if m["id"] == "benchmarks")
     for data in maps:
         for key in ("name", "metric", "about"):
             headers[data[key]] = data[key]

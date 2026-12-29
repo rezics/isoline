@@ -113,7 +113,7 @@
   "table": "Tafla",
   "terrain": "3D-landslag",
   "contours": "Hæðarlínur",
-  "columns": "Súlur",
+  "columns": "3D Súlur",
   "view": "Sýn",
   "base": "Aðeins grunnflötur",
   "surface": "Sýna yfirborð",
@@ -169,5 +169,9 @@
   "cellMean": "Meðaltal reita með stig",
   "snapshot": "Stöðumynd",
   "timeSeries": "Tímaröð",
-  "snapshotNote": "Stöðumyndin nær einnig til rannsókna sem aðeins voru gerðar einu sinni. Tímalínan notar aðeins heimildir sem fylgja niðurstöðum eftir yfir tíma."
+  "snapshotNote": "Stöðumyndin nær einnig til rannsókna sem aðeins voru gerðar einu sinni. Tímalínan notar aðeins heimildir sem fylgja niðurstöðum eftir yfir tíma.",
+  "overhead": "Ofanútsýn",
+  "smooth": "Slétt",
+  "keyframes": "Skrá dagsetningar",
+  "motionNote": "Aðeins hreyfimyndin millifærir á milli skráa. Einkunnir halda sér við síðustu athugun."
 }

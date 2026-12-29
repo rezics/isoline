@@ -13,6 +13,19 @@ export function download(items: Item[], meta: Record<string, string>, type: "jso
 		label: c.name,
 		status: c.status,
 		score: c.result.score,
+		...(meta.map === "human"
+			? {
+					aiScore: c.result.raw ?? null,
+					reference: c.result.baseline ?? null,
+					humanMean: c.row.cell.human?.mean ?? null,
+					humanP50: c.row.cell.human?.p50 ?? null,
+					humanP90: c.row.cell.human?.p90 ?? null,
+					population: c.row.cell.population ?? null,
+					humanN: c.row.cell.humanN ?? null,
+					humanSource: c.row.cell.humanUrl ?? null,
+					humanLocator: c.row.cell.humanRef ?? null,
+				}
+			: {}),
 		comparedWith: c.previous?.score ?? null,
 		difference: c.change,
 		display: c.display,

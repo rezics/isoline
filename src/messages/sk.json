@@ -113,7 +113,7 @@
   "table": "Tabuľka",
   "terrain": "3D terén",
   "contours": "Vrstevnice",
-  "columns": "Stĺpce",
+  "columns": "3D Stĺpce",
   "view": "Zobrazenie",
   "base": "Len podklad",
   "surface": "Zobraziť povrch",
@@ -169,5 +169,9 @@
   "cellMean": "Priemer buniek so skóre",
   "snapshot": "Aktuálny stav",
   "timeSeries": "Časový rad",
-  "snapshotNote": "Prehľad zahŕňa aj jednorazové štúdie. Časová os využíva iba zdroje, ktoré sledujú výsledky v čase."
+  "snapshotNote": "Prehľad zahŕňa aj jednorazové štúdie. Časová os využíva iba zdroje, ktoré sledujú výsledky v čase.",
+  "overhead": "Pohľad zhora",
+  "smooth": "Hladký",
+  "keyframes": "Zaznamenávať dátumy",
+  "motionNote": "Len animácia interpoluje medzi záznamami. Skóre zostávajú pri poslednom pozorovaní."
 }

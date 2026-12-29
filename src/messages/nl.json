@@ -113,7 +113,7 @@
   "table": "Tabel",
   "terrain": "3D-terrein",
   "contours": "Contouren",
-  "columns": "Colommen",
+  "columns": "3D-blokken",
   "view": "Weergave",
   "base": "Alleen basis",
   "surface": "Ondergrond tonen",
@@ -169,5 +169,9 @@
   "cellMean": "Gemiddelde van cellen met een score",
   "snapshot": "Momentopname",
   "timeSeries": "Tijdreeks",
-  "snapshotNote": "De momentopname bevat ook eenmalige onderzoeken. De tijdlijn gebruikt alleen bronnen die resultaten door de tijd heen volgen."
+  "snapshotNote": "De momentopname bevat ook eenmalige onderzoeken. De tijdlijn gebruikt alleen bronnen die resultaten door de tijd heen volgen.",
+  "overhead": "Bovenaanzicht",
+  "smooth": "Vloeiend",
+  "keyframes": "Meetdagen",
+  "motionNote": "Alleen de animatie interpoleert tussen records. Scores blijven bij de laatste observatie."
 }

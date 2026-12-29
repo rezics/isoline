@@ -1,0 +1,371 @@
+.lead .titleRow {
+	max-width: 100%;
+}
+.titleRow h1 {
+	min-width: 0;
+}
+.referenceSelect,
+.titleRow .vsLink {
+	pointer-events: auto;
+	min-width: 0;
+	max-width: 51%;
+	height: 30px;
+	padding: 0 9px;
+	border: 1px solid #c7d1c8;
+	border-radius: 5px;
+	color: #28564f;
+	background: #eff4ee;
+	font-size: 12px;
+	font-weight: 650;
+}
+.titleRow .vsLink {
+	gap: 5px;
+	white-space: nowrap;
+}
+.legend .ahead::before,
+.legend .behind::before {
+	content: "";
+	width: 10px;
+	height: 10px;
+	border-radius: 2px;
+	background: #cc733e;
+}
+.legend .behind::before {
+	background: #52887e;
+}
+.scorePair {
+	display: grid;
+	grid-template-columns: fit-content(40%) 1fr auto;
+	gap: 6px;
+	margin-block: 12px;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+.scorePair > div {
+	display: grid;
+	grid-template-columns: subgrid;
+	grid-column: 1 / 4;
+	align-items: center;
+	gap: 9px;
+}
+
+.scorePair .scoreBar {
+	height: 7px;
+	background: #ebece5;
+	border-radius: 2px;
+	overflow: hidden;
+}
+.scorePair i {
+	display: block;
+	height: 100%;
+	background: #cc733e;
+}
+.scorePair > div + div i {
+	background: #52887e;
+}
+.scorePair bdi {
+	text-align: end;
+}
+.paired td {
+	font-variant-numeric: tabular-nums;
+}
+.paired td small {
+	display: block;
+	margin-top: 3px;
+	color: var(--muted);
+	overflow-wrap: anywhere;
+}
+.paired .mobileYear {
+	display: none;
+}
+.paired .positive {
+	color: #a54d1f;
+}
+.paired .negative {
+	color: #27665b;
+}
+@media (max-width: 760px) {
+	.paired .mobileYear {
+		display: inline;
+	}
+	.finder .paired th.name {
+		width: 36%;
+	}
+	.finder .paired th.score {
+		width: 24%;
+	}
+	.finder .paired .statusCell,
+	.finder .paired .evidence {
+		display: none;
+	}
+	.finder .paired td,
+	.finder .paired th {
+		padding-inline: 3px;
+		font-size: 11px;
+	}
+	.legend:has(.ahead) {
+		flex-wrap: wrap;
+		font-size: 11px;
+		gap: 5px 10px;
+	}
+	.titleRow .vsLink,
+	.referenceSelect {
+		font-size: 11px;
+		height: 27px;
+		padding-inline: 6px;
+	}
+}
+
+.trendButton {
+	gap: 6px;
+	white-space: nowrap;
+	color: #245e55;
+	font-size: 12px;
+	font-weight: 680;
+	height: 30px;
+}
+.trendButton bdi {
+	font-variant-numeric: tabular-nums;
+	color: #ae4917;
+}
+.trendButton:hover {
+	text-decoration: underline;
+}
+.trendPanel,
+.reportSeries {
+	font-variant-numeric: tabular-nums;
+	font-size: 13px;
+}
+.trendHead {
+	display: flex;
+	gap: 10%;
+	color: var(--muted);
+}
+.trendPanel .archiveFilter {
+	display: flex;
+	align-items: center;
+	padding: 8px 12px;
+	background: #f3f5f0;
+	border-radius: 5px;
+	line-height: 1.5;
+}
+.archiveFilter input {
+	flex-shrink: 0;
+}
+.archiveFilter small {
+	display: inline-block;
+	color: var(--muted);
+	margin-inline-start: 10px;
+}
+.trendHead bdi {
+	display: block;
+	font-size: 30px;
+	line-height: 1.25;
+	color: #1b3937;
+	font-weight: 750;
+}
+.trendHead div:nth-child(2) bdi,
+button.trendColumns > bdi:last-child,
+.reportSeries .section bdi {
+	color: #a34312;
+}
+.trendColumns {
+	display: grid;
+	width: 100%;
+	grid-template-columns: minmax(0, 1fr) 16% 18% 19%;
+	align-items: center;
+	text-align: end;
+	gap: 4px;
+	padding: 10px 7px;
+	line-height: 1.4;
+}
+.trendPanel > .trendColumns,
+.reportSeries > .reportNumbers {
+	font-size: 12px;
+	color: var(--muted);
+}
+.trendGroup {
+	border-top: 1px solid var(--rule);
+}
+.trendColumns > span:first-child {
+	text-align: start;
+	display: flex;
+	gap: 7px;
+	align-items: center;
+	overflow-wrap: anywhere;
+}
+.trendColumns svg {
+	flex-shrink: 0;
+}
+.trendColumns small {
+	display: block;
+	color: var(--muted);
+	font-weight: 450;
+}
+.trendGroup button[aria-expanded] {
+	font-weight: 710;
+}
+.trendGroup button[aria-expanded="false"] svg {
+	transform: rotate(-90deg);
+}
+.trendGroup button[aria-expanded="true"] {
+	background: #edf4ef;
+}
+.trendTask {
+	color: #415954;
+	padding-inline-start: 18px;
+	font-size: 12px;
+}
+.trendTask svg {
+	color: var(--muted);
+}
+.trendGroup button:hover {
+	background: #f5f5ed;
+}
+.reportSeries {
+	margin: 16px 0;
+	line-height: 1.5;
+}
+.reportSeries .section {
+	margin-bottom: 8px;
+}
+.reportPoint {
+	padding: 6px 0;
+	border-top: 1px solid var(--rule);
+}
+.reportNumbers {
+	display: grid;
+	width: 100%;
+	grid-template-columns: 1.3fr 1fr 1fr;
+	text-align: end;
+	gap: 4px;
+	font-size: 12px;
+}
+.reportNumbers > :first-child {
+	text-align: start;
+}
+.reportNumbers bdi:last-of-type {
+	font-weight: 720;
+}
+.reportPoint a {
+	color: #426862;
+	overflow-wrap: anywhere;
+}
+.reportPoint small {
+	color: var(--muted);
+}
+.reportPoint button:hover,
+.reportPoint a:hover {
+	text-decoration: underline;
+}
+.reportBar {
+	position: relative;
+	grid-column: 1 / -1;
+	background: #e9ebe6;
+	margin: 3px 0;
+	border-radius: 2px;
+	height: 5px;
+}
+.reportBar i {
+	display: block;
+	height: 100%;
+	background: #d47e43;
+	border-radius: 2px;
+}
+.reportBar i + i {
+	position: absolute;
+	top: -2px;
+	height: 9px;
+	width: 2px;
+	background: #263f3c;
+}
+@media (max-width: 1249px) {
+	.titleRow:has(.trendButton) {
+		gap: 8px;
+	}
+	.trendButton span {
+		display: none;
+	}
+	.trendButton {
+		gap: 4px;
+	}
+}
+@media (max-width: 520px) {
+	.trendPanel {
+		font-size: 12px;
+	}
+	.trendHead {
+		justify-content: space-between;
+		gap: 6px;
+	}
+	.trendColumns {
+		padding: 9px 0;
+		grid-template-columns: minmax(0, 1fr) 16% 19% 21%;
+		font-size: 11px;
+		gap: 3px;
+	}
+	.trendColumns > span:first-child {
+		gap: 3px;
+	}
+	.trendColumns small {
+		font-size: 9px;
+	}
+	.trendPanel > .trendColumns {
+		font-size: 10px;
+	}
+	.trendColumns bdi {
+		overflow-wrap: anywhere;
+	}
+	.trendHead bdi {
+		font-size: 24px;
+	}
+}
+
+.reportPlot {
+	width: 100%;
+	height: auto;
+	display: block;
+	margin: 0 0 8px;
+	font-size: 10px;
+	fill: var(--muted);
+}
+.batchKey::before,
+.recordKey::before {
+	display: inline-block;
+	content: "";
+	vertical-align: middle;
+	margin-inline-end: 4px;
+}
+.batchKey::before {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #ce6b2b;
+}
+.recordKey::before {
+	width: 11px;
+	height: 2px;
+	background: #1b514b;
+}
+.reportPoint button.expandBatches {
+	margin: 0 auto 6px;
+	font-size: 12px;
+}
+.trendPanel .trendColumns .humanCol {
+	color: #1c6c60;
+}
+@media (min-width: 600px) {
+	.trendPanel.withRef .trendColumns {
+		grid-template-columns: minmax(0, 1fr) 15% 15% 15% 15%;
+	}
+}
+@media (max-width: 599px) {
+	.trendColumns .humanCol {
+		display: none;
+	}
+	.trendColumns small {
+		max-width: 100%;
+		font-size: 8.2px;
+		letter-spacing: -0.25px;
+	}
+}

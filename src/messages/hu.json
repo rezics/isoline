@@ -113,7 +113,7 @@
   "table": "Táblázat",
   "terrain": "3D domborzat",
   "contours": "Szintvonalak",
-  "columns": "Oszlopok",
+  "columns": "3D blokkok",
   "view": "Nézet",
   "base": "Csak az alap",
   "surface": "Felszín megjelenítése",
@@ -169,5 +169,9 @@
   "cellMean": "A pontozott cellák átlaga",
   "snapshot": "Pillanatkép",
   "timeSeries": "Idősor",
-  "snapshotNote": "A pillanatkép az egyszeri vizsgálatokat is tartalmazza. Az idővonal csak az eredmények alakulását folyamatosan követő forrásokra épül."
+  "snapshotNote": "A pillanatkép az egyszeri vizsgálatokat is tartalmazza. Az idővonal csak az eredmények alakulását folyamatosan követő forrásokra épül.",
+  "overhead": "Felülnézet",
+  "smooth": "Folyamatos",
+  "keyframes": "Mérési napok",
+  "motionNote": "Csak az animáció interpolál a rögzítések között. A pontszámok a legutóbbi megfigyelésnél maradnak."
 }

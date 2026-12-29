@@ -113,7 +113,7 @@
   "table": "Tabla",
   "terrain": "Relieve 3D",
   "contours": "Curvas de nivel",
-  "columns": "Columnas",
+  "columns": "Bloques 3D",
   "view": "Vista",
   "base": "Solo la base",
   "surface": "Mostrar superficie",
@@ -169,5 +169,9 @@
   "cellMean": "Media de las celdas con puntuación",
   "snapshot": "Instantánea",
   "timeSeries": "Serie temporal",
-  "snapshotNote": "La instantánea incluye estudios puntuales. La línea de tiempo solo usa fuentes que siguen los resultados a lo largo del tiempo."
+  "snapshotNote": "La instantánea incluye estudios puntuales. La línea de tiempo solo usa fuentes que siguen los resultados a lo largo del tiempo.",
+  "overhead": "Vista superior",
+  "smooth": "Continuo",
+  "keyframes": "Fechas con datos",
+  "motionNote": "La animación interpola entre registros. Las cifras muestran la última observación."
 }

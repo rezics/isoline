@@ -113,7 +113,7 @@
   "table": "Tabela",
   "terrain": "Teren 3D",
   "contours": "Kontury",
-  "columns": "Kolumny",
+  "columns": "Bloki 3D",
   "view": "Wyświetl",
   "base": "Tylko podstawa",
   "surface": "Pokaż powierzchnię",
@@ -169,5 +169,9 @@
   "cellMean": "Średnia dla komórek z wynikiem",
   "snapshot": "Migawka",
   "timeSeries": "Szereg czasowy",
-  "snapshotNote": "Migawka obejmuje też badania jednorazowe. Oś czasu korzysta tylko ze źródeł, które śledzą wyniki w czasie."
+  "snapshotNote": "Migawka obejmuje też badania jednorazowe. Oś czasu korzysta tylko ze źródeł, które śledzą wyniki w czasie.",
+  "overhead": "Widok z góry",
+  "smooth": "Płynnie",
+  "keyframes": "Dni pomiarów",
+  "motionNote": "Tylko animacja interpoluje między rekordami. Wyniki pozostają przy ostatniej obserwacji."
 }

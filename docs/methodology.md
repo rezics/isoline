@@ -41,11 +41,28 @@ archive date. The dates describe the evidence in this version. They cannot
 establish the day the public learned a result. Four undated Epoch runs remain
 outside the initial replay.
 
-The time bar marks evidence days. The inspector's step plot shows changes,
-coalescing multiple runs on a day. A dashed line denotes linked estimates.
-A record older than 365 days has an age marker. Moving the slider between
-observations holds the value constant. Short transitions help the eye follow
-a change and never generate intermediate data.
+The time bar marks dates when at least one eligible cell changes score,
+evidence status or contributor count. Filters and human references determine
+eligibility. Comparisons require both sides to have a value. Only the moving
+side contributes dates when the baseline is fixed. The inspector's step plot
+coalesces multiple runs on a day. A dashed line denotes linked estimates.
+A record older than 365 days has an age marker.
+
+Automatic playback skips empty intervals. A single-date map can replay its
+entrance once. **Record dates** steps between eligible changes. **Smooth**
+compresses long gaps and moves the calendar cursor between those dates.
+A task with no comparable observation stays blank until the first eligible
+date. The new tile appears at its observed height as color spreads across
+its face. The upper surface fills in the corresponding area. A new tile
+marks a change in coverage. It tells us nothing about the task's prior
+score. For example, a task without a human reference cannot enter a paired
+comparison even if the AI has a score.
+
+Where both endpoints have scores, geometry and color follow a cubic
+smoothstep. The mean reference plane follows the displayed surface.
+Labels and counts retain the latest observed values. Pausing or seeking
+resolves the selected day from evidence. Neither animation heights nor
+colors enter the inspector, history, estimates or exports.
 
 ## Estimates and gaps
 
@@ -83,8 +100,8 @@ between centers. Up to 64 scored cells, estimated heights also pass through
 their centers. As coverage increases to 160 scored cells, the smoothing radius
 for estimates increases linearly from zero to half a cell. The surface bridges
 short gaps, then fades out over larger areas without evidence. Measured-only
-mode clips the surface to measured cells. The table, columns, inspector and
-data exports retain the unsmoothed values.
+mode clips the surface to measured cells. At record dates the blocks, table,
+inspector and data exports retain the unsmoothed values.
 
 On the original scale, the reference plane defaults to the arithmetic mean of
 the cells with a score at the selected date and system. Each measured or
@@ -105,6 +122,21 @@ the overview estimates a job displacement rate or total economic output.
 
 ## Human comparisons
 
+The [AI vs humans map](human.md) opens on model score minus the mean for
+the named participants. A negative gap places that model below the group's
+mean. The counts describe tasks in the selected release. Different studies
+use different participants and model generations, so the counts cannot
+measure current AI performance against the general population.
+
+- **BIG-bench**, **OSWorld**, **BLINK** and **MANBench** compare raters,
+  students, coauthors or volunteers with models on the same task metric.
+  Some participants answered samples. Some comparisons use very small groups.
+- **GPQA Diamond** pairs the performance of separately recruited PhD experts
+  with OpenAI’s single-attempt accuracy and Epoch AI’s run means. See
+  [the source and protocol notes](human.md#gpqa-diamond).
+- **Japan Common Test** pairs model scores with the distribution for each of
+  15 subjects. The mean, median and 90th percentile use the subject's own
+  denominator and examinees.
 - **IMO** compares scores on a 42-point scale with the corresponding year's
   contestants. Choose the mean, median or 90th percentile. These contestants
   are a selected population.
@@ -114,6 +146,14 @@ the overview estimates a job displacement rate or total economic output.
 - **GDPval Gold** uses aggregate expert preferences with full credit for
   ties. The occupation-level map uses a separate study with AI judges and
   half credit for ties. No population-wide human score is inferred.
+
+**Progress** includes tasks with at least two eligible observation days by
+the selected date. Each task contributes its first day’s best AI score and
+its highest subsequent or initial score. Take equal-weight averages within
+a group over this identical set of tasks. New coverage alone never counts
+as a gain. The percentage-point change uses AI scores on their original
+scale, including when the map displays a ratio. A report date can mark an
+archive revision. Different systems, tools or protocols can explain a change.
 
 Subtracting a reference gives a difference in percentage points. The
 **Relative score** divides by a documented positive human mean. A ratio

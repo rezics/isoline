@@ -36,6 +36,10 @@ function domain(href: string) {
 	return new URL(href).hostname.replace(/^www\./, "");
 }
 function sourceName(map: AtlasMap) {
+	if (map.id === "human" && map.cells.some((c) => c.series))
+		return "BIG-bench · OSWorld · Agent S · BLINK · MANBench · DNC · LifePrompt · GPQA Diamond · OpenAI · Epoch AI · IMO · PHYBench · GDPval";
+	if (map.id === "human" && map.defaultReference)
+		return "BIG-bench · OSWorld · BLINK · MANBench · DNC · LifePrompt · IMO · PHYBench · GDPval";
 	return sourceNames[map.id] ?? map.credit.split(". ")[0] ?? domain(map.source);
 }
 // A map can combine several papers or leaderboard revisions. Keep distinct
@@ -44,6 +48,15 @@ function Citations({ map }: { map: AtlasMap }) {
 	const links = new Set<string>();
 	for (const cell of map.cells) {
 		if (cell.humanUrl) links.add(cell.humanUrl);
+		if (cell.series === "benchmarks/gpqa_diamond")
+			links.add("https://epoch.ai/benchmarks/gpqa-diamond/review");
+		// Link the pinned task directory here. Each inspector links its exact score files.
+		if (cell.humanUrl?.endsWith("/bigbench/benchmark_tasks/task_human_eval.pkl")) {
+			links.add(new URL(".", cell.humanUrl).href.replace("/blob/", "/tree/"));
+			for (const e of cell.events ?? [])
+				if (e.url) links.add(new URL("../../", e.url).href.replace("/blob/", "/tree/"));
+			continue;
+		}
 		for (const event of cell.events ?? []) if (event.url) links.add(event.url);
 	}
 	links.delete(map.source);

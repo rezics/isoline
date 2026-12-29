@@ -113,7 +113,7 @@
  "table":"表格",
  "terrain":"3D 地形",
  "contours":"等高線",
- "columns":"柱狀圖",
+ "columns":"3D 色塊",
  "view":"檢視方式",
  "base":"只看底圖",
  "surface":"顯示曲面",
@@ -169,5 +169,9 @@
  "cellMean":"已評分網格的平均分數",
  "snapshot":"全景快照",
  "timeSeries":"時間序列",
- "snapshotNote":"全景快照包含一次性研究。時間軸只採用持續記錄成績的來源。"
+ "snapshotNote":"全景快照包含一次性研究。時間軸只採用持續記錄成績的來源。",
+ "overhead":"俯視圖",
+ "smooth":"連續動畫",
+ "keyframes":"真實斷點",
+ "motionNote":"動畫在紀錄之間平滑過渡，數字保留最近一次觀測值。"
 }

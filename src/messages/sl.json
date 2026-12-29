@@ -113,7 +113,7 @@
   "table": "Tabela",
   "terrain": "3D-relief",
   "contours": "Plastnice",
-  "columns": "Stolpci",
+  "columns": "3D Stolpci",
   "view": "Pogled",
   "base": "Samo podlaga",
   "surface": "Prikaži površje",
@@ -169,5 +169,9 @@
   "cellMean": "Povprečje ocenjenih celic",
   "snapshot": "Posnetek stanja",
   "timeSeries": "Časovna vrsta",
-  "snapshotNote": "Posnetek stanja vključuje tudi enkratne študije. Časovnica uporablja le vire, ki spremljajo rezultate skozi čas."
+  "snapshotNote": "Posnetek stanja vključuje tudi enkratne študije. Časovnica uporablja le vire, ki spremljajo rezultate skozi čas.",
+  "overhead": "Pogled od zgoraj",
+  "smooth": "Gladko",
+  "keyframes": "Zapiši datume",
+  "motionNote": "Le animacija interpolira med zapisi. Točke ostanejo pri zadnji opazovalni vrednosti."
 }

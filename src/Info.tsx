@@ -3,6 +3,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { history as series, contributors, type Query, type Row, type Sample } from "./engine";
 import type { Release } from "./data";
 import type { Text } from "./i18n";
+import { batches } from "./trends";
+import { Reports } from "./Progress";
+import { Pair, referenceLabel } from "./Human";
 import { format, type Item } from "./presentation";
 export function Modal({
 	title,
@@ -58,7 +61,7 @@ function EventDetail({ sample, source, text }: { sample: Sample; source: Row; te
 	return (
 		<div className="event">
 			<b>
-				{label(source.cell.label)} · {pct(e.score)}
+				{label(source.cell.label)} · {pct(e.score, source.cell.human ? 2 : 1)}
 			</b>
 			<p>
 				<bdi>{e.model}</bdi>
@@ -129,8 +132,16 @@ export function Inspector({
 				: query.family === "raw"
 					? score
 					: 0.5 + score * 0.5);
-	const earlier = history.findLast((e) => e.date < query.date),
-		later = history.find((e) => e.date > query.date);
+	const days = useMemo(
+		() =>
+			row.map.id === "human" && history.length
+				? batches(row.cell, { ...query, date: data.to })
+				: [],
+		[row, query, data.to, history],
+	);
+	const available = days.length ? days.map((d) => d.event) : history;
+	const earlier = available.findLast((e) => e.date < query.date),
+		later = available.find((e) => e.date > query.date);
 	const [all, setAll] = useState(false);
 	const path = (date: string) =>
 		((Date.parse(date) - Date.parse(data.from)) /
@@ -138,7 +149,8 @@ export function Inspector({
 			236 +
 		2;
 	const past = history.filter((e) => e.date <= query.date);
-	const scoreLabel = label(row.map.metric);
+	const scoreLabel =
+		query.family === "raw" ? label(row.map.metric) : referenceLabel(query.family, text);
 	return (
 		<aside className="inspector" aria-label={t.details}>
 			<div className="section">
@@ -159,7 +171,14 @@ export function Inspector({
 					<bdi>{format(text, query.family, result.score)}</bdi>
 				</p>
 			)}
-			<p>{scoreLabel}</p>
+			<p>
+				{scoreLabel}
+				{query.family !== "raw" && query.family !== "ratio" && " · " + t.unitPoints}
+			</p>
+			<Pair result={result} family={query.family} text={text} />
+			{days.length > 0 && (
+				<Reports days={days.filter((d) => d.event.date <= query.date)} text={text} jump={jump} />
+			)}
 			{frontier && !!row.cell.links?.length && <p className="small">{t.snapshotNote}</p>}
 			{row.cell.detail && <p>{label(row.cell.detail)}</p>}
 			{row.cell.weight != null && (
@@ -171,7 +190,10 @@ export function Inspector({
 				<div className="event">
 					<b>{t.human}</b>
 					<p>
-						{label(actual.cell.population!)} · n={actual.cell.humanN}
+						{label(actual.cell.population!)}
+						{actual.cell.humanN != null && (
+							<bdi> · n={actual.cell.humanN.toLocaleString(text.locale)}</bdi>
+						)}
 					</p>
 					{(["mean", "p50", "p90"] as const).map((k) =>
 						actual.cell.human?.[k] !== undefined ? (
@@ -181,7 +203,7 @@ export function Inspector({
 									? number(actual.cell.human[k]! * actual.cell.unitMax) +
 										" / " +
 										actual.cell.unitMax
-									: pct(actual.cell.human[k]!)}
+									: pct(actual.cell.human[k]!, 2)}
 							</p>
 						) : null,
 					)}
@@ -191,9 +213,21 @@ export function Inspector({
 						</p>
 					)}
 					<Link href={actual.cell.humanUrl!}>{t.source}</Link>
+					{actual.cell.humanRef && (
+						<p className="small">
+							<bdi>{actual.cell.humanRef}</bdi>
+						</p>
+					)}
 				</div>
 			)}
-			{result.status === "unknown" && <p>{t.noData}</p>}
+			{result.status === "unknown" && (
+				<p>
+					{query.family !== "raw" &&
+					actual.cell.human?.[query.family === "ratio" ? "mean" : query.family] === undefined
+						? t.human + " · " + t.unknown
+						: t.noData}
+				</p>
+			)}
 			{result.status === "estimated" && (
 				<>
 					<p>{t.proxy}</p>
@@ -232,14 +266,14 @@ export function Inspector({
 						{graphLabel}
 						<div dir="ltr">
 							<button
-								title={row.cell.links?.length ? t.earlier : t.previousRecord}
+								title={row.cell.links?.length || days.length ? t.earlier : t.previousRecord}
 								disabled={!earlier}
 								onClick={() => earlier && jump(earlier.date)}
 							>
 								<ChevronLeft />
 							</button>
 							<button
-								title={row.cell.links?.length ? t.later : t.nextRecord}
+								title={row.cell.links?.length || days.length ? t.later : t.nextRecord}
 								disabled={!later}
 								onClick={() => later && jump(later.date)}
 							>

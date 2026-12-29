@@ -113,7 +113,7 @@
   "table": "Tableau",
   "terrain": "Relief 3D",
   "contours": "Courbes de niveau",
-  "columns": "Colonnes",
+  "columns": "Blocs 3D",
   "view": "Vue",
   "base": "Fond de carte seul",
   "surface": "Afficher la surface",
@@ -169,5 +169,9 @@
   "cellMean": "Moyenne des cases avec un score",
   "snapshot": "Instantané",
   "timeSeries": "Série temporelle",
-  "snapshotNote": "L’instantané inclut les études ponctuelles. La chronologie utilise uniquement les sources qui suivent les résultats dans le temps."
+  "snapshotNote": "L’instantané inclut les études ponctuelles. La chronologie utilise uniquement les sources qui suivent les résultats dans le temps.",
+  "overhead": "Vue de dessus",
+  "smooth": "Continu",
+  "keyframes": "Dates des relevés",
+  "motionNote": "Seule l’animation interpole les valeurs entre les relevés. Les chiffres affichent la dernière observation."
 }

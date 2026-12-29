@@ -113,7 +113,7 @@
  "table":"Tabela",
  "terrain":"Reliev 3D",
  "contours":"Vija të nivelit",
- "columns":"Shtylla",
+ "columns":"3D Shtylla",
  "view":"Pamja",
  "base":"Vetëm baza",
  "surface":"Shfaq sipërfaqen",
@@ -169,5 +169,9 @@
  "cellMean":"Mesatarja e qelizave me pikë",
  "snapshot":"Pamje e çastit",
  "timeSeries":"Seri kohore",
- "snapshotNote":"Pamja e çastit përfshin edhe studimet e kryera vetëm një herë. Boshti kohor përdor vetëm burime që ndjekin rezultatet me kalimin e kohës."
+ "snapshotNote":"Pamja e çastit përfshin edhe studimet e kryera vetëm një herë. Boshti kohor përdor vetëm burime që ndjekin rezultatet me kalimin e kohës.",
+ "overhead":"Pamje nga lart",
+ "smooth":"I lëmuar",
+ "keyframes":"Data të regjistruara",
+ "motionNote":"Vetëm animacioni interpolon midis regjistrimeve. Rezultatet mbeten në vëzhgimin e fundit."
 }

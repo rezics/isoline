@@ -113,7 +113,7 @@
   "table": "Tabela",
   "terrain": "Terreno 3D",
   "contours": "Contornos",
-  "columns": "Colunas",
+  "columns": "Blocos 3D",
   "view": "Visualizar",
   "base": "Apenas base",
   "surface": "Mostrar superfície",
@@ -169,5 +169,9 @@
   "cellMean": "Média das células com pontuação",
   "snapshot": "Panorama",
   "timeSeries": "Série temporal",
-  "snapshotNote": "O panorama inclui estudos realizados uma única vez. A linha do tempo usa apenas fontes que acompanham os resultados ao longo do tempo."
+  "snapshotNote": "O panorama inclui estudos realizados uma única vez. A linha do tempo usa apenas fontes que acompanham os resultados ao longo do tempo.",
+  "overhead": "Vista superior",
+  "smooth": "Contínuo",
+  "keyframes": "Dias com dados",
+  "motionNote": "Apenas a animação interpola entre os registros. As pontuações permanecem na última observação."
 }

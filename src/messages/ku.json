@@ -113,7 +113,7 @@
   "table": "Tablo",
   "terrain": "Erda 3D",
   "contours": "Kontûr",
-  "columns": "Stûn",
+  "columns": "Blokên 3D",
   "view": "Dîtin",
   "base": "Tenê bingeh",
   "surface": "Rûyê nîşan bide",
@@ -169,5 +169,9 @@
   "cellMean": "Navîniya xaneyên xwedî xal",
   "snapshot": "Dîmena heyî",
   "timeSeries": "Rêza demê",
-  "snapshotNote": "Dîmena heyî lêkolînên ku tenê carekê hatine kirin jî dihewîne. Xeta demê tenê ji çavkaniyên ku bi demê re encaman dişopînin sûd werdigire."
+  "snapshotNote": "Dîmena heyî lêkolînên ku tenê carekê hatine kirin jî dihewîne. Xeta demê tenê ji çavkaniyên ku bi demê re encaman dişopînin sûd werdigire.",
+  "overhead": "Dîmena jorîn",
+  "smooth": "Nerm",
+  "keyframes": "Dîrokan tomar bike",
+  "motionNote": "Tenê anîmasyon di navbera tomaran de interpolasyon dike. Xal li dîtina dawîn dimînin."
 }

@@ -107,7 +107,7 @@ def build(runs=None, notes=None, maps=None):
                                                       key=lambda r:(r["series"],r["started"],r["id"]))))
     published_maps, map_changes = [], []
     calendar = list(dates)
-    for atlas_map in compile_maps(atlas, maps):
+    for atlas_map in compile_maps(maps):
         events = [e for c in atlas_map["cells"] for e in c.get("events", [])]
         calendar.extend(e["date"] for e in events)
         content = encode(atlas_map)
@@ -242,7 +242,7 @@ def execute(args):
     cmd = args.command
     if cmd == "sources":
         return {"maps":[{k:m[k] for k in ("id","name","source","credit","metric")}
-                        for m in compile_maps(json.loads(ATLAS.read_bytes()))], "epoch": SOURCE, "atlas": {"snapshot": "2026-12-29",
+                        for m in compile_maps()], "epoch": SOURCE, "atlas": {"snapshot": "2026-12-29",
                 "catalog": str(ATLAS.parent.parent.relative_to(ROOT) / "docs/01-Sources.md")},
                 "evidence": list(claims(NOTES.read_bytes()).values())}
     if cmd == "schema":

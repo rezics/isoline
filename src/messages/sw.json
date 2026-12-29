@@ -113,7 +113,7 @@
   "table": "Jedwali",
   "terrain": "Mandhari ya 3D",
   "contours": "Mistari ya kimo sawa",
-  "columns": "Nguzo",
+  "columns": "3D Nguzo",
   "view": "Mwonekano",
   "base": "Msingi pekee",
   "surface": "Onyesha uso",
@@ -169,5 +169,9 @@
   "cellMean": "Wastani wa visanduku vyenye alama",
   "snapshot": "Picha ya jumla",
   "timeSeries": "Mfululizo wa muda",
-  "snapshotNote": "Picha ya jumla inajumuisha pia tafiti zilizofanywa mara moja tu. Mstari wa muda hutumia tu vyanzo vinavyofuatilia matokeo kadiri muda unavyopita."
+  "snapshotNote": "Picha ya jumla inajumuisha pia tafiti zilizofanywa mara moja tu. Mstari wa muda hutumia tu vyanzo vinavyofuatilia matokeo kadiri muda unavyopita.",
+  "overhead": "Mwonekano wa juu",
+  "smooth": "Laini",
+  "keyframes": "Kuandika tarehe",
+  "motionNote": "Tu uigizaji wa mienendo unapunguza pengo kati ya rekodi. Alama hubaki katika uchunguzi wa mwisho."
 }

@@ -113,7 +113,7 @@
   "table": "Tabell",
   "terrain": "3D-Gelände",
   "contours": "Konturen",
-  "columns": "Kolonnen",
+  "columns": "3D Bléck",
   "view": "Vue",
   "base": "Nëmmen Basis",
   "surface": "Uewerfläch weisen",
@@ -169,5 +169,9 @@
   "cellMean": "Duerchschnëtt vun de bewäerten Zellen",
   "snapshot": "Momentopnam",
   "timeSeries": "Zäitrei",
-  "snapshotNote": "D’Momentopnam ëmfaasst och eemoleg Etüden. D’Zäitlinn benotzt nëmme Quellen, déi d’Resultater am Laf vun der Zäit suivéieren."
+  "snapshotNote": "D’Momentopnam ëmfaasst och eemoleg Etüden. D’Zäitlinn benotzt nëmme Quellen, déi d’Resultater am Laf vun der Zäit suivéieren.",
+  "overhead": "Topvue",
+  "smooth": "Glatt",
+  "keyframes": "Dateen opzeechnen",
+  "motionNote": "Nëmmen d'Animatioun interpoléiert tëscht den Opzeechnungen. D'Scores bleiwen bei der leschter Observatioun."
 }

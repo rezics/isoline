@@ -12,7 +12,7 @@ export type CardInfo = {
 	comparison: string;
 	url: string;
 };
-type Source = { scene: MapControls } | { rows: Item[] };
+type Source = null | { scene: MapControls } | { rows: Item[] };
 const width = 1000,
 	height = 625,
 	scale = 2;
@@ -159,9 +159,9 @@ export async function renderCard(
 	if (info.comparison)
 		write("Δ " + t.compared + " " + info.comparison, width - pad, 92, free, rust, true);
 
-	const cells = "rows" in source ? source.rows : frame.cells;
+	const cells = source && "rows" in source ? source.rows : frame.cells;
 	const { counts } = inventory(cells);
-	if ("rows" in source) {
+	if (source && "rows" in source) {
 		const choices = source.rows.slice(0, 7);
 		const selected = source.rows.find((c) => c === frame.cells[frame.selected ?? -1]);
 		if (selected && !choices.includes(selected)) choices[6] = selected;
@@ -187,16 +187,15 @@ export async function renderCard(
 			if (i < choices.length - 1) rect(pad, y + 27, width - 2 * pad, 0.75, "#d5dad1");
 		});
 		if (!choices.length) write(t.noResults, pad + 10, 206, width - 2 * pad, muted);
-	} else if (counts.measured + counts.estimated) {
-		const terrain = frame.mode === "terrain" && !frame.baseOnly;
-		const h = terrain ? 482 : 446;
+	} else if (source && counts.measured + counts.estimated) {
+		const h = 446;
 		const scene = source.scene.snapshot(width, h, scale);
 		// Keep a zoomed-in terrain or an oblique view inside the plot.
 		ctx.save();
 		ctx.beginPath();
 		ctx.rect(0, 106, width, 446);
 		ctx.clip();
-		ctx.drawImage(scene, 0, terrain ? 79 : 106, width, h);
+		ctx.drawImage(scene, 0, 106, width, h);
 		ctx.restore();
 	} else {
 		font(21, 600);

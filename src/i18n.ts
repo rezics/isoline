@@ -42,7 +42,7 @@ export type Text = {
 	locale: string;
 	label: (s: string) => string;
 	number: (v: number) => string;
-	pct: (v: number) => string;
+	pct: (v: number, precision?: 1 | 2) => string;
 };
 export async function translate(locale: string): Promise<Text> {
 	const [messages, extra] = await Promise.all([
@@ -55,19 +55,20 @@ export async function translate(locale: string): Promise<Text> {
 	]);
 	const t = messages.t.strings as Messages;
 	const labels: Dictionary = {
+		"Human comparisons": locale === "en" ? "AI vs humans" : t.human,
 		...extra,
 		"Custom map": t.custom,
 		"Evidence index": t.index,
 		"Original score": t.raw,
-		"Human comparisons": t.human,
 	};
 	const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
 	const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
+	const precise = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 });
 	return {
 		t,
 		locale,
 		number: (n) => number.format(n),
-		pct: (n) => percent.format(n),
+		pct: (n, precision = 1) => (precision === 2 ? precise : percent).format(n),
 		label: (s) => (Object.hasOwn(labels, s) ? labels[s]! : s),
 	};
 }

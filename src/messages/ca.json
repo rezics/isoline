@@ -113,7 +113,7 @@
   "table": "Taula",
   "terrain": "Relleu 3D",
   "contours": "Corbes de nivell",
-  "columns": "Columnes",
+  "columns": "Blocs 3D",
   "view": "Vista",
   "base": "Només la base",
   "surface": "Mostra la superfície",
@@ -169,5 +169,9 @@
   "cellMean": "Mitjana de les cel·les amb puntuació",
   "snapshot": "Instantània",
   "timeSeries": "Sèrie temporal",
-  "snapshotNote": "La instantània inclou estudis puntuals. La línia de temps només utilitza fonts que fan un seguiment dels resultats al llarg del temps."
+  "snapshotNote": "La instantània inclou estudis puntuals. La línia de temps només utilitza fonts que fan un seguiment dels resultats al llarg del temps.",
+  "overhead": "Vista superior",
+  "smooth": "Continu",
+  "keyframes": "Dies amb dades",
+  "motionNote": "Només l'animació interpola entre les dades rècord. Les puntuacions es mantenen a la última observació."
 }

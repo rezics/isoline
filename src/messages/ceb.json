@@ -113,7 +113,7 @@
   "table": "Talaan",
   "terrain": "3D nga yuta",
   "contours": "Mga linya sa gitas-on",
-  "columns": "Mga Kolum",
+  "columns": "3D nga mga bloke",
   "view": "Tan-aw",
   "base": "Base lamang",
   "surface": "Ipakita ang nawong",
@@ -169,5 +169,9 @@
   "cellMean": "Aberids sa mga selula nga adunay puntos",
   "snapshot": "Kinatibuk-ang hulagway",
   "timeSeries": "Serye sa panahon",
-  "snapshotNote": "Ang hulagway naglakip sa mga pagtuon nga gihimo kausa ra. Ang han-ay sa panahon naggamit lang sa mga tinubdan nga padayong nagsubay sa mga resulta."
+  "snapshotNote": "Ang hulagway naglakip sa mga pagtuon nga gihimo kausa ra. Ang han-ay sa panahon naggamit lang sa mga tinubdan nga padayong nagsubay sa mga resulta.",
+  "overhead": "Pagtan-aw gikan sa ibabaw",
+  "smooth": "Hapsay",
+  "keyframes": "Itala ang mga petsa",
+  "motionNote": "Ang animasyon lamang ang nag-interpolate tali sa mga rekord. Ang mga iskor magpabilin sa katapusang obserbasyon."
 }

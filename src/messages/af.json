@@ -113,7 +113,7 @@
  "table":"Tabel",
  "terrain":"3D-terrein",
  "contours":"Kontoerlyne",
- "columns":"Kolomme",
+ "columns":"3D-blokke",
  "view":"Aansig",
  "base":"Slegs die basis",
  "surface":"Wys oppervlak",
@@ -169,5 +169,9 @@
  "cellMean":"Gemiddelde van selle met tellings",
  "snapshot":"Momentopname",
  "timeSeries":"Tydreeks",
- "snapshotNote":"Die momentopname sluit eenmalige studies in. Die tydlyn gebruik net bronne wat resultate oor tyd volg."
+ "snapshotNote":"Die momentopname sluit eenmalige studies in. Die tydlyn gebruik net bronne wat resultate oor tyd volg.",
+ "overhead":"Bo-aansig",
+ "smooth":"Vloeiend",
+ "keyframes":"Waarnemingsdatums",
+ "motionNote":"Slegs die animasie interpoleer tussen rekords. Punte bly by die laaste waarneming."
 }

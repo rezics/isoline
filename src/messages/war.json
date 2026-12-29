@@ -113,7 +113,7 @@
   "table": "Talaan",
   "terrain": "Dagway han tuna ha 3D",
   "contours": "Mga linya han parapriho nga kahitaas",
-  "columns": "Mga harigi",
+  "columns": "3D Mga harigi",
   "view": "Pagtan-aw",
   "base": "Ubos nga sapaw la",
   "surface": "Ipakita an bawbaw",
@@ -169,5 +169,9 @@
   "cellMean": "Aberids han mga kahon nga may puntos",
   "snapshot": "Kabug-osan nga hulagway",
   "timeSeries": "Serye ha panahon",
-  "snapshotNote": "Kaupod ha hulagway an mga pag-aram nga makausa la ginbuhat. An linya han panahon nagamit la hin mga gintikangan nga padayon nga nagsusubay han mga resulta."
+  "snapshotNote": "Kaupod ha hulagway an mga pag-aram nga makausa la ginbuhat. An linya han panahon nagamit la hin mga gintikangan nga padayon nga nagsusubay han mga resulta.",
+  "overhead": "Pagtan-aw tikang ha igbaw",
+  "smooth": "Lumilinaw",
+  "keyframes": "Maitatala an mga petsa",
+  "motionNote": "An animasyon la an nag-iinterpolar butnga han mga rekord. An mga iskor naukoy ha kataposan nga obserbasyon."
 }

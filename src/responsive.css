@@ -16,6 +16,46 @@
 	direction: ltr;
 	flex: none;
 }
+.separation .sideOffset {
+	margin-inline-start: 6px;
+}
+.separation .offsetValue {
+	width: 40px;
+}
+.separation input:not(:disabled) {
+	cursor: ew-resize;
+}
+.separation .sideOffset input {
+	background: linear-gradient(#86978f, #86978f) center / 1px 10px no-repeat;
+}
+.separation .readout:not(:disabled):hover {
+	color: var(--accent);
+}
+@media (max-width: 1060px) {
+	.separation label span {
+		display: none;
+	}
+}
+@media (max-width: 600px), (min-width: 761px) and (max-width: 900px) {
+	.separation .baseSwitch span {
+		display: none;
+	}
+	.separation .baseSwitch {
+		min-height: 26px;
+	}
+}
+@media (min-width: 365px) and (max-width: 760px) {
+	.separation:lang(zh) label svg {
+		display: none;
+	}
+	.separation:lang(zh) label span {
+		display: inline;
+		white-space: nowrap;
+	}
+	.separation:lang(zh) input {
+		width: min(calc((100vw - 254px) / 2), 106px);
+	}
+}
 dialog header button,
 .history .section > div {
 	flex: none;
@@ -120,6 +160,9 @@ dialog header button,
 	}
 	.separation input {
 		flex: none;
+		width: clamp(54px, calc((100vw - 218px) / 2), 112px);
+		height: 28px;
+		margin: 0;
 	}
 	.legend {
 		max-width: 100%;
@@ -239,9 +282,6 @@ dialog header button,
 	}
 	.timeline .date svg {
 		width: 12px;
-	}
-	.separation label > svg {
-		display: none;
 	}
 	.hint,
 	[dir="rtl"] .hint {

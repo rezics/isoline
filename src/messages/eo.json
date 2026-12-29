@@ -113,7 +113,7 @@
   "table": "Tabelo",
   "terrain": "3D-tereno",
   "contours": "Konturoj",
-  "columns": "Kolumnoj",
+  "columns": "3D blokoj",
   "view": "Vidu",
   "base": "Nur bazo",
   "surface": "Montri surfacon",
@@ -169,5 +169,9 @@
   "cellMean": "Meznombro de ĉeloj kun poentaro",
   "snapshot": "Momentbildo",
   "timeSeries": "Temposerio",
-  "snapshotNote": "La momentbildo inkluzivas ankaŭ unufojajn studojn. La tempolinio uzas nur fontojn, kiuj sekvas la rezultojn laŭlonge de la tempo."
+  "snapshotNote": "La momentbildo inkluzivas ankaŭ unufojajn studojn. La tempolinio uzas nur fontojn, kiuj sekvas la rezultojn laŭlonge de la tempo.",
+  "overhead": "Supra vido",
+  "smooth": "Glata",
+  "keyframes": "Registri datojn",
+  "motionNote": "Nur la animacio interpolas inter registradoj. Poentaroj restas ĉe la lasta observado."
 }

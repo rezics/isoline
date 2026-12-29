@@ -8,6 +8,7 @@ export type Observation = {
 	n?: number;
 	estimated?: boolean;
 	url?: string;
+	origin?: string;
 };
 export type Baseline = "mean" | "p50" | "p90";
 export type MapCell = {
@@ -21,12 +22,14 @@ export type MapCell = {
 	weight?: number;
 	detail?: string;
 	direct?: string;
+	series?: string;
 	events?: Observation[];
 	links?: string[];
 	unitMax?: number;
 	human?: Partial<Record<Baseline, number>>;
 	humanN?: number;
 	humanUrl?: string;
+	humanRef?: string;
 	population?: string;
 };
 export type AtlasMap = {
@@ -36,6 +39,7 @@ export type AtlasMap = {
 	credit: string;
 	metric: string;
 	about: string;
+	defaultReference?: "mean";
 	cells: MapCell[];
 };
 export type Row = { path: string; map: AtlasMap; cell: MapCell };
@@ -109,7 +113,24 @@ export function database(
 			ref: r.id,
 		});
 	}
-	for (const { cell } of index.values()) cell.events?.sort((a, b) => a.date.localeCompare(b.date));
+	// Same test and metric, different reporters. Only an explicitly reviewed
+	// series shares observations. Never follow a proxy link for this join.
+	for (const { cell } of index.values()) {
+		if (cell.series) {
+			const source = index.get(cell.series);
+			if (!source || source.map.id !== "benchmarks") throw new Error("Invalid measurement series");
+			const extra = (source.cell.events ?? []).map((e) => ({
+				...e,
+				origin: source.path,
+				url:
+					source.path === "benchmarks/gpqa_diamond"
+						? "https://epoch.ai/benchmarks/gpqa-diamond"
+						: source.map.source,
+			}));
+			cell.events = [...(cell.events ?? []), ...extra];
+		}
+		cell.events?.sort((a, b) => a.date.localeCompare(b.date));
+	}
 	return index;
 }
 export type Database = ReturnType<typeof database>;
@@ -152,7 +173,7 @@ function best(row: Row, query: Query): Sample | undefined {
 		)
 			found = e;
 	}
-	return found ? { key: row.path, event: found } : undefined;
+	return found ? { key: found.origin ?? row.path, event: found } : undefined;
 }
 export function estimate(samples: Sample[]): Result {
 	if (!samples.length) return missing;

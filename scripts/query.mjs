@@ -43,8 +43,8 @@ function query(){
    const id=map.id+"/"+c.id;
    const record=[id,c.label,c.detail,c.group].join(" ").toLowerCase();
    if(!terms.every(t=>record.includes(t)))continue;
-   if(opt.target&&!c.links?.includes(opt.target)&&c.direct!==opt.target)continue;
-   cells.push({id,name:c.label,group:c.group,detail:c.detail,links:c.links??[],direct:c.direct});
+   if(opt.target&&!c.links?.includes(opt.target)&&c.direct!==opt.target&&c.series!==opt.target)continue;
+   cells.push({id,name:c.label,group:c.group,detail:c.detail,links:c.links??[],direct:c.direct,series:c.series});
   }
   return {...common,cells};
  }
@@ -68,7 +68,9 @@ function query(){
  if(!row)throw Error("Use a map/cell ID from ./isoline match");
  if(command==="history")return {...common,cell:value,label:row.cell.label,points:history(db,row,filters)};
  const answer=resolve(db,row,filters);
+ const {human,population,humanN,humanUrl,humanRef,unitMax}=row.cell;
  return {...common,cell:value,label:row.cell.label,source:row.map.source,metric:row.map.metric,...answer,
+  ...(human?{human,population,humanN,humanUrl,humanRef,unitMax,detail:row.cell.detail}:{}),
   samples:answer.samples.map(s=>({...s,source:s.event.url??db.get(s.key)?.map.source,credit:db.get(s.key)?.map.credit}))};
 }
 try{console.log(JSON.stringify(query()))}catch(e){console.log(JSON.stringify({ok:false,error:e.message}));process.exitCode=1}

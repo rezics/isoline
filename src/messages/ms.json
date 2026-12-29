@@ -113,7 +113,7 @@
   "table": "Jadual",
   "terrain": "Rupa bumi 3D",
   "contours": "Kontur",
-  "columns": "Lajur",
+  "columns": "3D Lajur",
   "view": "Paparan",
   "base": "Tapak sahaja",
   "surface": "Tunjukkan permukaan",
@@ -169,5 +169,9 @@
   "cellMean": "Min sel yang mempunyai skor",
   "snapshot": "Gambaran semasa",
   "timeSeries": "Siri masa",
-  "snapshotNote": "Gambaran semasa turut merangkumi kajian sekali sahaja. Garis masa hanya menggunakan sumber yang menjejaki keputusan dari semasa ke semasa."
+  "snapshotNote": "Gambaran semasa turut merangkumi kajian sekali sahaja. Garis masa hanya menggunakan sumber yang menjejaki keputusan dari semasa ke semasa.",
+  "overhead": "Pandangan atas",
+  "smooth": "Licin",
+  "keyframes": "Tarikh rekod",
+  "motionNote": "Hanya animasi membuat interpolasi antara rekod. Skor kekal pada pemerhatian terakhir."
 }

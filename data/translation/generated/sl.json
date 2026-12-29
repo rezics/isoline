@@ -1,0 +1,28 @@
+{
+  "ui": {
+    "overhead": [
+      "bdcabab25efa4b33dd98570060ab8d6c",
+      "0ea34a05657214cee896d7588af86aa2"
+    ],
+    "smooth": [
+      "a937c8e1ea35760394521c498a851f20",
+      "d835052208abd2131019fc30d9b56b79"
+    ],
+    "keyframes": [
+      "aac88ca573d3eb8c5dc375239240e4e1",
+      "a1e4b3a0dd42547df2c5445a3dc52e1c"
+    ],
+    "motionNote": [
+      "2e86b25eefdb2584ecc3c728b82ad29a",
+      "5a1a700aec651aa9876b06e8f25cb11a"
+    ]
+  },
+  "locale": "sl",
+  "machineTranslated": true,
+  "model": {
+    "id": "tencent/Hy-MT3-7B-GGUF",
+    "revision": "4447cb3fa166b0a9b7219fe942a7fa979ac46423",
+    "file": "Hy-MT3-7B-Q4_K_M.gguf"
+  },
+  "promptVersion": 1
+}

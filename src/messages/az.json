@@ -113,7 +113,7 @@
   "table": "Cədvəl",
   "terrain": "3D relyef",
   "contours": "Konturlar",
-  "columns": "Sütunlar",
+  "columns": "3D bloklar",
   "view": "Baxış",
   "base": "Təkcə əsas",
   "surface": "Səthi göstər",
@@ -169,5 +169,9 @@
   "cellMean": "Balı olan xanaların orta balı",
   "snapshot": "Ani görünüş",
   "timeSeries": "Zaman sırası",
-  "snapshotNote": "Ani görünüşə birdəfəlik tədqiqatlar da daxildir. Vaxt xəttində yalnız nəticələri zamanla izləyən mənbələrdən istifadə olunur."
+  "snapshotNote": "Ani görünüşə birdəfəlik tədqiqatlar da daxildir. Vaxt xəttində yalnız nəticələri zamanla izləyən mənbələrdən istifadə olunur.",
+  "overhead": "Yuxarıdan görünüş",
+  "smooth": "Hamar",
+  "keyframes": "Qeydlər tarixləri",
+  "motionNote": "Yalnız animasiya qeydlər arasında interpolasiya edir. Reytinqlər son müşahidədə qalır."
 }

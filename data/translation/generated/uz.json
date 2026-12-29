@@ -453,8 +453,8 @@
       "da0454948ffbbe762454c0c14ad8e279"
     ],
     "columns": [
-      "5d5cada0670710c13196150be8701896",
-      "473a880d0c2fe44c907bf64af2127c51"
+      "34a6efb8e18a0cb75c388e3efc85f960",
+      "f81a3113ffcd29bd590d3f93c779be84"
     ],
     "view": [
       "b41b1f9582c2074be2efb3f2e9ab8158",
@@ -643,6 +643,22 @@
     "limit": [
       "d2219682b8dd5c1afce8556246e45e06",
       "346e7474cc0974ca60c654f0497dd4b3"
+    ],
+    "overhead": [
+      "ff6b005811d6db09d614379d4bc9e38e",
+      "92969dea4ee30ae52310aa51adb1981f"
+    ],
+    "smooth": [
+      "fbe66b8f95f6b935796cf6fc36fd504b",
+      "04a4008369be755c199dd4aa73a2b9c4"
+    ],
+    "keyframes": [
+      "5d30d303e2d86944f67319f03470fe40",
+      "40556d3f85c0865f54ab0258dfe0c630"
+    ],
+    "motionNote": [
+      "b4febdf7e56d249d55a891e304043620",
+      "49fc8124f2b2a1ee630d6e5e624e5bb8"
     ]
   },
   "locale": "uz",

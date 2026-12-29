@@ -36,38 +36,43 @@ export function evidenceRows(db: Database, map: AtlasMap, timeline = false) {
 	}
 	return [...seen.values()];
 }
+export type BaselineView = { db: Database; query: Query };
+export function readings(db: Database, row: Row, query: Query, compare?: BaselineView) {
+	let result = resolve(db, row, query);
+	const other = compare?.db.get(row.path);
+	let previous = compare
+		? other
+			? resolve(compare.db, other, compare.query)
+			: { score: null, status: "unknown" as const, samples: [] }
+		: undefined;
+	// Date comparisons must hold the contributors constant, too. Adding
+	// a second test to a proxy is a coverage change, even within a series.
+	if (
+		query.timeline &&
+		compare &&
+		compare.query.date !== query.date &&
+		row.cell.links?.length &&
+		result.status === "estimated" &&
+		previous?.status === "estimated"
+	) {
+		const prior = new Set(previous.samples.map((s) => s.key));
+		const paired = result.samples.filter((s) => prior.has(s.key));
+		const shared = new Set(paired.map((s) => s.key));
+		result = estimate(paired);
+		previous = estimate(previous.samples.filter((s) => shared.has(s.key)));
+	}
+	return { result, previous };
+}
 export function present(
 	map: AtlasMap,
 	db: Database,
 	query: Query,
 	text: Text,
-	compare?: { db: Database; query: Query },
+	compare?: BaselineView,
 ): Item[] {
 	return map.cells.map((c) => {
 		const row = rawRow(db, map, c);
-		let result = resolve(db, row, query);
-		const other = compare?.db.get(row.path);
-		let previous = compare
-			? other
-				? resolve(compare.db, other, compare.query)
-				: { score: null, status: "unknown" as const, samples: [] }
-			: undefined;
-		// Date comparisons must hold the contributors constant, too. Adding
-		// a second test to a proxy is a coverage change, even within a series.
-		if (
-			query.timeline &&
-			compare &&
-			compare.query.date !== query.date &&
-			row.cell.links?.length &&
-			result.status === "estimated" &&
-			previous?.status === "estimated"
-		) {
-			const prior = new Set(previous.samples.map((s) => s.key));
-			const paired = result.samples.filter((s) => prior.has(s.key));
-			const shared = new Set(paired.map((s) => s.key));
-			result = estimate(paired);
-			previous = estimate(previous.samples.filter((s) => shared.has(s.key)));
-		}
+		const { result, previous } = readings(db, row, query, compare);
 		const r = result.score;
 		const n = previous ? (r === null || previous.score === null ? null : r - previous.score) : r;
 		const older =
@@ -106,6 +111,11 @@ export function present(
 						: "measured",
 			value: height,
 			display: format(text, query.family, n, !!previous),
+			year: result.date?.slice(0, 4),
+			pair:
+				!previous && result.raw != null && result.baseline != null
+					? text.pct(result.raw, 2) + " / " + text.pct(result.baseline, 2)
+					: undefined,
 		};
 	});
 }

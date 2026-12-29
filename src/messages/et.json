@@ -113,7 +113,7 @@
   "table": "Tabel",
   "terrain": "3D-maastik",
   "contours": "Kõrgusjooned",
-  "columns": "Tulbad",
+  "columns": "3D Tulbad",
   "view": "Vaade",
   "base": "Ainult aluskiht",
   "surface": "Kuva pind",
@@ -169,5 +169,9 @@
   "cellMean": "Hinnatud ruutude keskmine",
   "snapshot": "Hetkeseis",
   "timeSeries": "Aegrida",
-  "snapshotNote": "Hetkeseis hõlmab ka ühekordseid uuringuid. Ajajoon kasutab ainult allikaid, mis jälgivad tulemusi aja jooksul."
+  "snapshotNote": "Hetkeseis hõlmab ka ühekordseid uuringuid. Ajajoon kasutab ainult allikaid, mis jälgivad tulemusi aja jooksul.",
+  "overhead": "Ülevaade",
+  "smooth": "Sile",
+  "keyframes": "Andmete salvestamise kuupäevad",
+  "motionNote": "Ainult animatsioon interpoleerib andmete salvestamiste vahel. Skoorid püsivad viimasel vaatlusel."
 }

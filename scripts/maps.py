@@ -1,5 +1,4 @@
 """Validate versioned map inputs, group published results and pack stable rectangles."""
-import calendar
 import json
 import math
 import re
@@ -83,6 +82,18 @@ def validate(blob):
                 f"Missing metadata in {name}/{key}")
         require(all(isinstance(i, str) and i.count("/") == 1 for i in cell.get("links", [])),
                 f"Invalid link in {name}/{key}")
+        if "series" in cell:
+            require((name, key, cell["series"]) == ("human", "gpqa-diamond", "benchmarks/gpqa_diamond")
+                    and "human" in cell and not cell.get("direct") and not cell.get("links"),
+                    f"Unreviewed measurement series in {name}/{key}")
+        if "human" in cell:
+            stats = cell["human"]
+            require(isinstance(stats, dict) and "mean" in stats and stats.keys() <= {"mean", "p50", "p90"}
+                    and all(type(v) in (int, float) and 0 <= v <= 1 for v in stats.values())
+                    and stats.get("p50", 0) <= stats.get("p90", 1), f"Invalid human reference for {key}")
+            require(cell.get("population", "").strip() and urlsplit(cell.get("humanUrl", "")).scheme == "https"
+                    and ("humanN" not in cell or type(cell["humanN"]) is int and cell["humanN"] > 0),
+                    f"Missing or invalid reference group for {key}")
         events = set()
         for e in cell.get("events", []):
             score = e["score"]
@@ -100,49 +111,7 @@ def validate(blob):
     return data
 
 
-def month_end(month):
-    year, n = map(int, month.split('-'))
-    return month + '-' + str(calendar.monthrange(year, n)[1])
-
-
-def references(atlas):
-    # Keep the real population and the assessment denominator on the same record.
-    math = atlas["imo"]
-    cells = []
-    for h in math["human"]:
-        dist = next(t for t in h["distributions"] if t["item"] == "total")
-        cells.append({
-            "id": "imo-" + str(h["edition"]), "label": "IMO " + str(h["edition"]),
-            "group": "Mathematical proofs", "unitMax": 42,
-            "human": {k: dist[k]/42 for k in ("mean", "p50", "p90")},
-            "population": "IMO contestants", "humanN": dist["n"], "humanUrl": h["source"],
-            "events": [{"date": min(atlas["snapshot"],month_end(i["document_month"])), "model": i["system"],
-                        "score": i["score"]/42, "ref": i["grading"], "url": i["source"]}
-                       for i in math["ai"] if i["edition"] == h["edition"]]
-        })
-    physics = atlas["phybench"]
-    cells += [{"id": "phybench", "label": "PHYBench", "group": "Physics",
-               "human": {"mean": physics["human"]["mean_accuracy_pct"]/100},
-               "humanN": physics["human"]["people"], "humanUrl": physics["source"],
-               "population": "Peking University physics students",
-               "detail": "Students attempted a sample of problems. Models attempted the full set.",
-               "events": [{"date": month_end(physics["document_month"]), "model": i["system"],
-                           "score": i["accuracy_pct"]/100, "ref": "PHYBench · Figure 1",
-                           "url": physics["source"]} for i in physics["ai"]]}]
-    gold = atlas["gdpval"]
-    cells += [{"id":"gdpval-gold","label":"GDPval Gold","group":"Professional work",
-               "detail":"Expert preference, wins plus full credit for ties. Pooled across occupations.",
-               "events":[{"date":month_end(gold["document_month"]), "score":i["win_or_tie_pct"]/100,
-                          "model":i["system"], "ref":"GDPval Gold · Figure 5","n":220,
-                          "url":"https://arxiv.org/html/2510.04374v1"} for i in gold["ai"]]}]
-    return {"id":"human","name":"Human comparisons","metric":"Original score",
-            "source":"https://github.com/rezics/isoline/blob/main/research/atlas-2026-12-29/docs/02-Measurement.md",
-            "credit":"IMO · PHYBench · OpenAI GDPval. Links to each study appear in the cell details.",
-            "about":"Document months use month end, capped at the archive date. IMO scores are fractions of 42 points. PHYBench uses accuracy. GDPval uses expert preference. Only the IMO cohorts have complete percentiles.",
-            "cells":cells}
-
-
-def compile_maps(atlas, override=None):
+def compile_maps(override=None):
     # Benchmark runs are stored once, separately, so layout can be reused on backfills.
     cells = [{"id": key, "label": label, "group": "Epoch AI"} for key, label in SOURCE["series"].items()]
     benchmarks = {"id":"benchmarks","name":"Benchmarks","cells":cells,
@@ -152,13 +121,12 @@ def compile_maps(atlas, override=None):
     inputs = {p.stem: p.read_bytes() for p in sorted(MAPS.glob("*.json"))}
     if override:
         inputs.update(override)
-    for d in (benchmarks, references(atlas)):
-        inputs[d['id']] = encode(d)
+    inputs["benchmarks"] = encode(benchmarks)
     maps = {key: validate(blob) for key, blob in inputs.items()}
     keys = {key+'/'+c['id'] for key, m in maps.items() for c in m["cells"]}
     for key, m in maps.items():
         require(m["id"] == key, f"Mismatched map ID {key}")
         for c in m["cells"]:
-            for link in c.get("links", []) + ([c["direct"]] if "direct" in c else []):
+            for link in c.get("links", []) + [c[k] for k in ("direct", "series") if k in c]:
                 require(link in keys, f"Unknown link {link} in {key}/{c['id']}")
     return [maps[i] for i in dict.fromkeys(ORDER+list(maps)) if i in maps]

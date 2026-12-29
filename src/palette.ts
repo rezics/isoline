@@ -51,3 +51,17 @@ export function paint(value: number | null, measured: boolean) {
 	if (value === null) return missing;
 	return pigment(measured ? (1 - value) / 2 : value / 2);
 }
+
+const paper = [249, 247, 232];
+const warm = [242, 151, 88];
+const cool = [100, 176, 155];
+export const comparisonStops = [cool, paper, warm];
+
+// In the paired view the displayed heights are centered at 0.5. Match the
+// printed atlas's diverging scale, including its off-white zero.
+export function blockColor(level: number, estimated: boolean) {
+	if (estimated) return [238 - 63 * level, 235 - 66 * level, 242 - 55 * level];
+	const t = Math.sqrt(Math.min(1, Math.abs(level * 2 - 1) / 0.75));
+	const end = level > 0.5 ? warm : cool;
+	return paper.map((v, i) => v + (end[i]! - v) * t);
+}

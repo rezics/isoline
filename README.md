@@ -15,13 +15,24 @@ tools manages the evidence, translations and publication.
 
 Choose a map from the title. Drag to orbit, right-drag to pan and scroll to
 zoom. On touchscreens, orbit with one finger or pan and zoom with two.
-**Layer gap** changes the distance between the terrain and its base.
-**Base only** reveals the full map. **Table** provides keyboard selection,
-search, sorting and the exact values behind the relief.
+The terrain starts centered above the base. **Layer gap** controls vertical
+spacing. **Horizontal offset** moves the terrain left or right as a percentage
+of the map width. Click either value to reset it. Shared links retain both.
+**Base only** isolates the 3D blocks for the same date. Choose **Top view**
+to look straight down, or **Show surface** to return to the relief.
+**Table** provides keyboard selection, search, sorting and the exact values.
 
 - The overview holds 256 positions across 16 domains. The first public data
   release has 16 direct benchmark cells and 240 linked estimates at its last
   date. Estimates appear on a hatched base. Gray cells have no score.
+- Choose **AI vs humans** next to the overview title for a 181-task map.
+  It opens in **3D blocks**. Orange means the best recorded AI score is
+  higher than the participant mean, green means lower and ivory indicates
+  a tie. Choose **Top view** for a flat layout. Zoom in to see the AI score
+  and reference together or use **Table** for exact values. Check the model,
+  year and group in the [comparison guide](docs/human.md). **Progress**
+  compares repeated tasks within each group. Open a task to see the best
+  score in each report alongside the record up to that date.
 - **Snapshot** opens the full frontier, including one-time studies. **Month**,
   **Day**, playback and the date slider use the time series. The timeline
   ends on its last dated observation, with no automatic jump to Snapshot.
@@ -31,9 +42,13 @@ search, sorting and the exact values behind the relief.
   provider. The reference plane follows the mean of scored cells. Choose
   **Scale midpoint** for a fixed 50% guide. Human comparisons use the
   documented reference group.
-- Play the timeline in months or days. **Compare** shows the change from
-  another date, system or published release. If either value is missing,
-  the difference stays empty.
+- **Play** starts at the first available result when replaying from the end.
+  In **Smooth**, each empty slot fills on the date of its first result.
+  Scores already on the map change smoothly between observations.
+  **Record dates** jumps directly between observed states.
+  The date picker and slider still support individual
+  months or days. **Compare** shows the change from another date, system or
+  published release. If either value is missing, the difference stays empty.
 - Select cells across maps, then open **Custom map** to assign area weights.
   **Share view** creates a 2000 × 1250 PNG locally. Open the preview at full
   size, copy the image to the clipboard or download it. The card uses the
@@ -88,7 +103,8 @@ Publishing locally and deploying to the public site are separate actions.
 | Map family | Contents |
 | --- | --- |
 | [Capability frontier](docs/frontier.md) | 256 fixed task definitions with explicit links to eligible observations |
-| [Benchmarks](data/epoch.json) and [human comparisons](docs/methodology.md) | 16 Epoch series, two IMO cohorts, PHYBench and GDPval Gold |
+| [Benchmarks](data/epoch.json) | 16 Epoch series |
+| [AI vs humans](docs/human.md) | BIG-bench, OSWorld including Agent S, BLINK, MANBench, Japan's Common Test, GPQA Diamond, two IMO cohorts, PHYBench and GDPval Gold |
 | [Science](docs/sciencemaps.md) | arXiv, OpenAlex, MMLU-Pro, MLE-bench and two generations of LiveBench |
 | [Professional and occupational work](docs/workmaps.md) | GDPval occupations, everyday and demanding computer simulations, employment and skills |
 | [Additional fields](docs/extensions.md) | Economic activity, fields of study and robot manipulation |

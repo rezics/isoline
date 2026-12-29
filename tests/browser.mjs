@@ -106,6 +106,8 @@ async function exercise(mobile) {
 	await snapshot.click();
 	assert.equal(await count("estimated"), 240);
 	const gap = page.getByRole("slider", { name: "Layer gap" });
+	const offset = page.getByRole("slider", { name: "Horizontal offset" });
+	assert.equal(await offset.inputValue(), "0");
 	const geometry = async () => {
 		await page.mouse.move(4, 4);
 		return canvas.screenshot();
@@ -116,14 +118,37 @@ async function exercise(mobile) {
 	assert(!home.equals(await geometry()), "Changing the layer gap should move the surface");
 	await gap.press("Home");
 	assert.equal(await gap.inputValue(), "0.2");
+	await offset.press("Home");
+	assert.equal(await offset.inputValue(), "-110");
+	assert.equal(await gap.inputValue(), "0.2");
+	if (!mobile) {
+		await page.locator(".share").click();
+		await previewPNG(page);
+		const link = new URL(await page.locator("#permalink").inputValue());
+		assert.equal(link.searchParams.get("offset"), "-110");
+		assert.equal(link.searchParams.get("gap"), "0.2");
+		await esc();
+	}
+	const left = await geometry();
+	await offset.press("End");
+	assert.equal(await offset.inputValue(), "110");
+	assert(
+		!left.equals(await geometry()),
+		"The opposite offset should move the relief across the base",
+	);
 	await title("Reset layer gap").click();
 	assert.equal(await gap.inputValue(), "1");
+	assert.equal(await offset.inputValue(), "110");
 	await click("Base only");
 	assert(await gap.isDisabled());
+	assert(await offset.isDisabled());
 	await canvas.click();
 	await inspect.waitFor();
 	await title("Close").click();
 	await click("Show surface");
+	assert.equal(await offset.inputValue(), "110");
+	await title("Reset horizontal offset").click();
+	assert.equal(await offset.inputValue(), "0");
 	if (!mobile) {
 		const labels = async () => {
 			await page.mouse.move(4, 4);
@@ -143,7 +168,9 @@ async function exercise(mobile) {
 	await title("Zoom in").click();
 	await title("Reset camera").click();
 	await title("Play").click();
-	await page.waitForFunction(() => document.querySelector(".rail input").value === "1");
+	await page.waitForFunction(() =>
+		document.querySelector(".rail.flowing")?.style.getPropertyValue("--played"),
+	);
 	await title("Pause").click();
 	await click("Day");
 	const date = page.getByLabel("Choose date");
@@ -235,8 +262,8 @@ async function exercise(mobile) {
 	if (!mobile) {
 		await title("Contours").click();
 		await page.locator("canvas[aria-label=Contours]").waitFor();
-		await title("Columns").click();
-		await page.locator("canvas[aria-label=Columns]").waitFor();
+		await title("3D blocks").click();
+		await page.locator('canvas[aria-label="3D blocks"]').waitFor();
 		await title("3D terrain").click();
 		await title("Share view").click();
 		await previewPNG(page);
@@ -275,10 +302,34 @@ async function exercise(mobile) {
 		await title("Clear").click();
 		await page.locator(".rail input").press("End");
 		await choose("human");
+		const expanded =
+			(await page.locator(".referenceSelect").count()) > 0 &&
+			(await page.locator(".referenceSelect").inputValue()) === "mean";
+		if (expanded) {
+			assert.equal(await count("measured"), 180);
+			assert.equal(await count("unknown"), 1);
+			await title("Table").click();
+			const geography = page
+				.locator("tr")
+				.filter({ has: page.getByTitle("Geography", { exact: true }) });
+			for (const value of ["91%", "61.87%", "+29.13 pp"])
+				await geography.getByText(value, { exact: true }).waitFor();
+			await geography.getByRole("button").click();
+			await inspect.locator(".scorePair").getByText("61.87%").waitFor();
+			assert(
+				await inspect
+					.locator(".scoreBar i")
+					.first()
+					.evaluate((bar) => bar.clientWidth > 20),
+			);
+			await title("Close").click();
+			await title("3D terrain").click();
+			await visible(page);
+		}
 		await title("Filters").click();
 		await page.getByLabel("Reference", { exact: true }).selectOption("p90");
 		await click("Apply");
-		assert.equal(await count("measured"), 2);
+		assert.equal(await count("measured"), expanded ? 17 : 2);
 		await choose("frontier");
 		await title("Filters").click();
 		await page.getByLabel("Measured only").check();
@@ -378,10 +429,294 @@ async function replayCheck() {
 	await page.close();
 	console.log("Snapshot separation, date pairing and pinned replays passed");
 }
+async function blocksCheck() {
+	const page = await open({ width: 1440, height: 900 });
+	const play = page.locator(".play");
+	const style = page.locator(".playStyle select");
+	const date = page.getByLabel("Choose date");
+	const credit = page.locator(".legend .measured b");
+	const load = async (query) => {
+		await page.goto(new URL(query, url).href);
+		await play.waitFor();
+	};
+	await load("?map=human&step=day");
+	const expanded =
+		(await page.locator(".referenceSelect").count()) &&
+		(await page.locator(".referenceSelect").inputValue()) === "mean";
+	if (expanded) {
+		await visible(page);
+		assert.equal(await page.locator("canvas.scene").getAttribute("aria-label"), "3D blocks");
+		assert.equal(await style.inputValue(), "smooth");
+		assert.equal(await page.locator(".tick.event").count(), 24);
+		await page.locator(".trendButton").click();
+		assert.deepEqual(await page.locator(".trendHead bdi").allTextContents(), ["150", "85", "65"]);
+		const archive = page.getByRole("checkbox", { name: /BIG-bench/ });
+		await archive.uncheck();
+		assert.deepEqual(await page.locator(".trendHead bdi").allTextContents(), ["25", "15", "10"]);
+		assert.equal(await page.locator(".trendGroup").count(), 4);
+		await page.locator(".trendTask").filter({ hasText: "GPQA Diamond" }).click();
+		const reports = page.locator(".reportSeries");
+		assert.equal(await reports.locator(".reportPlot circle").count(), 124);
+		assert.ok((await reports.locator(".reportPlot").boundingBox()).height > 75);
+		assert.equal(await reports.locator(".reportPoint").count(), 4);
+		await reports.getByText(/Show all/).click();
+		assert.equal(await reports.locator(".reportPoint").count(), 124);
+		await page.getByTitle("Close").click();
+		await page.locator(".trendButton").click();
+		const desktop = page.locator(".trendGroup").filter({ hasText: "Desktop applications" });
+		await desktop.locator("[aria-expanded]").click();
+		await desktop.locator(".trendTask").filter({ hasText: "VS Code" }).click();
+		assert.equal(await reports.locator(".reportPoint").count(), 3);
+		assert.match(await reports.innerText(), /21.74 pp/);
+		await reports.getByText("2024-04-11").click();
+		assert.equal(await date.inputValue(), "2024-04-11");
+		assert.equal(await reports.count(), 0);
+		await page.getByTitle("Close").click();
+		await page.locator(".rail input").press("End");
+		await page.getByTitle("Top view").click();
+		assert.equal(await page.getByTitle("Top view").getAttribute("aria-pressed"), "true");
+		await page.getByTitle("Top view").click();
+		await page.getByLabel("Playback speed").selectOption("0.5");
+		await play.click();
+		// Pause on a calendar day inside the first interval. Neither the inspector
+		// nor the exported file should contain an interpolated measurement.
+		await page.waitForFunction(
+			() =>
+				document.querySelector(".date span").innerText > "2022.07.01" &&
+				document.querySelector(".rail.flowing")?.style.getPropertyValue("--played"),
+		);
+		await play.click();
+		const stopped = await date.inputValue();
+		assert(stopped > "2022-06-15" && stopped < "2024-04-11");
+		assert.equal(await page.locator(".date span").innerText(), stopped.replaceAll("-", "."));
+		assert.equal(await credit.innerText(), "129");
+		await page.getByTitle("Share view").click();
+		await previewPNG(page);
+		const link = new URL(await page.locator("#permalink").inputValue());
+		assert.equal(link.searchParams.get("date"), stopped);
+		assert.equal(link.searchParams.get("playback"), "smooth");
+		const download = page.waitForEvent("download");
+		await page.getByRole("button", { name: "JSON", exact: true }).click();
+		const { meta, rows } = JSON.parse(await readFile(await (await download).path()));
+		assert.equal(meta.date, stopped);
+		assert.equal(rows.filter((r) => r.score !== null).length, 129);
+		assert(rows.every((r) => !r.observed || r.observed <= stopped));
+		await page.keyboard.press("Escape");
+		await page.locator(".rail input").press("End");
+		await style.selectOption("records");
+		await page.getByLabel("Playback speed").selectOption("4");
+		const dates = await page.evaluate(
+			() =>
+				new Promise((resolve, reject) => {
+					const play = document.querySelector(".play");
+					const timeout = setTimeout(() => reject(new Error("Playback did not stop")), 15000);
+					const seen = new Set();
+					const observer = new MutationObserver(() => {
+						const text = document.querySelector(".date span").innerText;
+						seen.add(text);
+						if (play.title === "Play") {
+							observer.disconnect();
+							clearTimeout(timeout);
+							resolve([...seen]);
+						}
+					});
+					observer.observe(document.querySelector(".timeline"), {
+						subtree: true,
+						attributes: true,
+						characterData: true,
+						childList: true,
+					});
+					play.click();
+				}),
+		);
+		assert.deepEqual(dates, [
+			"2022.06.06",
+			"2022.06.15",
+			"2024.04.11",
+			"2024.04.18",
+			"2024.05.30",
+			"2024.07.03",
+			"2024.09.12",
+			"2024.10.10",
+			"2025.03.31",
+			"2025.05.31",
+			"2025.06.05",
+			"2025.07.31",
+			"2025.08.07",
+			"2025.10.29",
+			"2025.11.13",
+			"2025.11.19",
+			"2026.02.20",
+			"2026.03.20",
+			"2026.06.30",
+			"2026.08.14",
+			"2026.08.30",
+			"2026.09.30",
+			"2026.10.13",
+			"2026.10.27",
+		]);
+		assert.equal(await credit.innerText(), "180");
+		await load("?map=human&date=2022-06-05&step=day");
+		assert.equal(await page.locator("canvas.scene").count(), 0);
+		assert.equal(await date.inputValue(), "2022-06-05");
+		await load("?map=human&system=missing");
+		assert.equal(await style.inputValue(), "records");
+		assert(await play.isDisabled());
+		assert.equal(await page.locator("canvas.scene").count(), 0);
+		await page.getByTitle("Share view").click();
+		await previewPNG(page);
+	}
+	// An explicit pre-study link has no map to draw. Playback goes to the
+	// only observation immediately and stops without stepping through empty days.
+	await load("?map=onet&mode=columns&playback=smooth&date=2026-12-21&step=day");
+	assert.equal(await page.locator("canvas.scene").count(), 0);
+	assert.equal(await page.locator(".tick.event").count(), 1);
+	assert.equal(await date.getAttribute("min"), "2026-12-22");
+	await play.click();
+	await visible(page);
+	await page.getByTitle("Play", { exact: true }).waitFor();
+	assert.equal(await date.inputValue(), "2026-12-22");
+	await page.close();
+	console.log("3D blocks, interpolated playback, record dates, empty states and exports passed");
+}
+async function terrainMotionCheck() {
+	const page = await open({ width: 1280, height: 810 });
+	const origin = Date.parse("2026-12-29T12:00:00Z");
+	await page.clock.install({ time: new Date(origin) });
+	await page.goto(new URL("?map=human&mode=terrain&playback=smooth&step=day", url).href);
+	await visible(page);
+	if (!(await page.locator(".referenceSelect").count())) {
+		await page.close();
+		return;
+	}
+	await page.clock.pauseAt(new Date(origin + 60000));
+	await page.clock.fastForward(2100);
+	const image = async (from = 0, to = 1, left = 0.06, right = 0.94) => {
+		const { x, y, width, height } = await page.locator("canvas.scene").boundingBox();
+		return page.screenshot({
+			clip: {
+				x: x + width * left,
+				y: y + height * from,
+				width: width * (right - left),
+				height: height * (to - from),
+			},
+		});
+	};
+	const click = (selector) => page.locator(selector).evaluate((b) => b.click());
+	const advance = async (n) => {
+		for (let i = 0; i < n; i++) await page.clock.fastForward(90);
+	};
+	const day = page.locator(".date input");
+	const count = page.locator(".legend .measured b");
+	const final = await image();
+	await click(".baseSwitch");
+	const base = await image();
+	assert(!base.equals(final), "The base should show the 3D blocks on their own");
+	const top = page.locator(".tools button").first();
+	assert.equal(await top.getAttribute("aria-pressed"), "false");
+	await top.evaluate((button) => button.click());
+	assert.equal(await top.getAttribute("aria-pressed"), "true");
+	assert(!(await image()).equals(base), "The base should have an independent top view");
+	await top.evaluate((button) => button.click());
+	assert((await image()).equals(base), "The same block camera must be restored");
+	await click(".baseSwitch");
+	assert((await image()).equals(final), "Switching layers should restore the terrain");
+	// The same base must survive a mode switch, including an orbit and a zoom.
+	const blocks = '.modes button[title="3D blocks"]';
+	const terrain = '.modes button[title="3D terrain"]';
+	await click(blocks);
+	assert((await image()).equals(base), "Standalone and isolated blocks must be identical");
+	await page.mouse.move(540, 400);
+	await page.mouse.down();
+	await page.mouse.move(625, 440, { steps: 5 });
+	await page.mouse.up();
+	await page.mouse.move(2, 2);
+	await click('.tools button[title="Zoom in"]');
+	const changed = await image();
+	assert(!changed.equals(base));
+	await click(terrain);
+	await advance(23);
+	await click(".baseSwitch");
+	assert((await image()).equals(changed), "Switching the surface must retain the camera");
+	await click('.tools button[title="Reset camera"]');
+	await click(blocks);
+	await click(terrain);
+	const roof = () => image(0.06, 0.44, 0.16, 0.84);
+	const floor = () => image(0.6, 0.96, 0.16, 0.84);
+	await advance(2);
+	const emptySky = await roof();
+	const deck = await floor();
+	await advance(1);
+	assert((await roof()).equals(emptySky), "The upper layer should wait for the base");
+	assert((await floor()).equals(deck), "Switching to terrain must not replay the lower layer");
+	await advance(10);
+	const forming = await roof();
+	assert(!forming.equals(emptySky), "The relief must open above the base");
+	await advance(9);
+	assert(!(await roof()).equals(forming), "Peaks and valleys must form");
+	await click(".play");
+	await advance(1);
+	assert.equal(await day.inputValue(), "2022-06-06");
+	const first = await floor();
+	const initial = await roof();
+	await advance(4);
+	assert(
+		!(await floor()).equals(first) && !(await roof()).equals(initial),
+		"Existing scores must interpolate on both layers",
+	);
+	assert.equal(await count.innerText(), "129");
+	const moving = await image();
+	const offset = page.getByRole("slider", { name: "Horizontal offset" });
+	await offset.press("ArrowLeft");
+	assert(!(await image()).equals(moving), "Offset should update during playback");
+	await click(".offsetValue");
+	assert((await image()).equals(moving), "Realigning must preserve the current interpolation");
+	await advance(3);
+	assert.equal(await day.inputValue(), "2022-06-15");
+	const holes = await floor();
+	const sky = await roof();
+	await advance(18);
+	assert.equal(await count.innerText(), "129");
+	assert((await floor()).equals(holes), "No blocks may appear ahead of their first record");
+	assert((await roof()).equals(sky), "No future terrain should be visible");
+	await advance(2);
+	assert.equal(await day.inputValue(), "2024-04-11");
+	assert.equal(await count.innerText(), "139");
+	await advance(2);
+	const infill = await floor();
+	assert(!infill.equals(holes), "Only the new batch fills the empty area");
+	assert(!(await roof()).equals(sky), "New terrain should join at the same record");
+	await advance(1);
+	assert(!(await floor()).equals(infill), "The change must be continuous");
+	await click(".play");
+	const paused = await image();
+	const stopped = await day.inputValue();
+	await advance(3);
+	assert((await image()).equals(paused), "Pausing must remove the partial surface");
+	await page.locator(".playStyle select").selectOption("records");
+	await click(".play");
+	await advance(2);
+	assert.equal(await day.inputValue(), "2024-04-11");
+	assert(stopped >= "2024-04-11" && stopped < "2024-04-18");
+	assert(
+		(await image()).equals(paused),
+		"Record playback should use the same observed geometry as pause",
+	);
+	await advance(5);
+	assert((await image()).equals(paused), "No synthetic terrain between record dates");
+	await advance(4);
+	assert.equal(await day.inputValue(), "2024-04-18");
+	assert.equal(await count.innerText(), "152");
+	assert(!(await image()).equals(paused));
+	await page.close();
+	console.log("Gap filling, relief formation, top view, pause and record playback passed");
+}
 try {
 	await exercise(false);
 	await exercise(true);
 	await replayCheck();
+	await blocksCheck();
+	await terrainMotionCheck();
 	const may = await open({ width: 1440, height: 900 });
 	await may.goto(new URL("?date=2026-05-31", url).href);
 	await visible(may);

@@ -34,12 +34,31 @@ The table repeats the evidence status in words. Lighting affects the 3D faces.
 - Draw the reference as a translucent plane with a line at its intersection
   with the mesh. Label its value and show a low point alongside the peaks
   when scores straddle the plane. Layer separation changes the display offset only.
+- Use the same 3D blocks beneath the relief and in the standalone view.
+  Both share the footprint, height scale, labels, orthographic camera and
+  controls. Fit the layers by translating the upper group in the camera
+  plane. Center the relief above the blocks at every screen width. Lower
+  the viewing angle on wide stages. Layer gap controls vertical spacing
+  independently of the signed horizontal offset in projected map widths.
+  Hide base labels covered by the relief. Picking reverses the group transform.
+  On entry, open the relief around its reference height.
+  Trace contours outward as peaks and valleys take shape.
+- Keep the footprint close to the printed map’s proportions. **Base only**
+  isolates the blocks and offers the same **Top view** and camera controls.
+  Use a free margin for the date and count of a newly observed group.
 - Hold measured anchors fixed while smoothing the estimates on dense maps.
-  Columns and table values preserve the unsmoothed score. An unknown cell
-  never acquires a score from the interpolation above it.
-- The table provides keyboard selection and numeric lookup. Reduced motion
-  disables the transition between adjacent frames. Touch users can switch
-  views, inspect peaks and adjust the date without a mouse.
+  Each 3D block uses the cell's own footprint and score. A thin foot keeps
+  true zeroes visible. Unknown cells stay on the gray base. Hatching marks
+  estimates. In paired views a light stripe on tall side faces marks parity.
+  The orthographic camera preserves relative areas. Show group labels when
+  space is tight, then reveal names, gaps and score pairs as space permits.
+- Smooth playback interpolates only the visual layers. Keep coverage,
+  numeric labels and exports tied to the evidence. Reveal new faces from
+  the center of each slot once their first observation arrives. Keep all
+  other slots fixed. Interpolate heights only between comparable values.
+  Skip the scene entirely if the selection has no scores. Reduced motion
+  defaults to record dates. The table provides keyboard selection and numeric
+  lookup. Touch users can switch views, inspect peaks and adjust the date.
 
 ## Share card
 

@@ -453,8 +453,8 @@
       "dfe50ae1d076b671555389b3fa8fcafe"
     ],
     "columns": [
-      "f1a25d3b9d9e64ff22750143a16bc84a",
-      "b5310bde50c8ae8f665c7e2b7b8fee8c"
+      "93be6f4e1723e264e16633363e7d86b9",
+      "1ee9bd6cdb0e5a99e9d9f4fc9a2d4bf7"
     ],
     "view": [
       "701e4975a8ca75f511283a95cf62b9c5",
@@ -643,6 +643,22 @@
     "limit": [
       "99b7a7ba829f60f65e56aa91731fc58d",
       "e7b15114e413ea3d911479edc61f22c9"
+    ],
+    "overhead": [
+      "a32e72535efdbeb3d4416ac5237c9486",
+      "d29d3e752fe927bb1d67fc56289ff39e"
+    ],
+    "smooth": [
+      "7ade9a830760f1f760a825b87964ddff",
+      "89d7aecec3dce23927ddc10fb78ca092"
+    ],
+    "keyframes": [
+      "32e7a84ba15774e03fbd67b4bd441010",
+      "7bb1c821a9506162e18303339af1cbc0"
+    ],
+    "motionNote": [
+      "2e759e452a7cbf5722831d0d899cb8e9",
+      "457a462401324c51b9fa71eb03987299"
     ]
   },
   "locale": "ka",

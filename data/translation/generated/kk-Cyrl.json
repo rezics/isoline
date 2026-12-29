@@ -457,8 +457,8 @@
       "69cce0e38b1f26e4ff68a5eb2a8bcbaf"
     ],
     "columns": [
-      "25f1f50e2aacb3f4de6921f7c86623e4",
-      "5d91db1c2c1cea22178676ddc9da5b05"
+      "93a269a7bd31161002712db23cc2f024",
+      "ed985198301f7ce825b3b48f3ae4b5f9"
     ],
     "view": [
       "17414e3118a2f1ea390144e720a1235f",
@@ -647,6 +647,22 @@
     "limit": [
       "3a37312b4e8e60549afebb56e553e911",
       "1e6d87b2ef3d470cb28993ff4710327c"
+    ],
+    "overhead": [
+      "cece06d349423740601ebe9b0c136844",
+      "10ebc25025fcdec426dd48550e60bcc7"
+    ],
+    "smooth": [
+      "924fc774385e12458475cad269352c8f",
+      "6296c8b0a9eaf14ab5854bd56cdce1da"
+    ],
+    "keyframes": [
+      "b1fcdaeff382d42bf25a68078deb1bd8",
+      "2d7ba3ba3218a67a2affbc46e2625a20"
+    ],
+    "motionNote": [
+      "2da80c135952bcb81f4873405a617e0e",
+      "be4f03f4272dbfe7d4b738795334b27c"
     ]
   },
   "locale": "kk-Cyrl",

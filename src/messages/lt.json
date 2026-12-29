@@ -113,7 +113,7 @@
   "table": "Lentelė",
   "terrain": "3D reljefas",
   "contours": "Horizontalės",
-  "columns": "Stulpeliai",
+  "columns": "3D Stulpeliai",
   "view": "Rodinys",
   "base": "Tik pagrindas",
   "surface": "Rodyti paviršių",
@@ -169,5 +169,9 @@
   "cellMean": "Įvertintų langelių vidurkis",
   "snapshot": "Momentinė apžvalga",
   "timeSeries": "Laiko eilutė",
-  "snapshotNote": "Momentinė apžvalga apima ir vienkartinius tyrimus. Laiko juostoje naudojami tik šaltiniai, kurie stebi rezultatų pokyčius laikui bėgant."
+  "snapshotNote": "Momentinė apžvalga apima ir vienkartinius tyrimus. Laiko juostoje naudojami tik šaltiniai, kurie stebi rezultatų pokyčius laikui bėgant.",
+  "overhead": "Viršutinis vaizdas",
+  "smooth": "Sklandus",
+  "keyframes": "Įrašų datos",
+  "motionNote": "Tik animacija interpoluoja tarp įrašų. Rezultatai išlieka paskutiniame stebėjime."
 }

@@ -113,7 +113,7 @@
   "table": "Tablica",
   "terrain": "3D reljef",
   "contours": "Izohipse",
-  "columns": "Stupci",
+  "columns": "3D Stupci",
   "view": "Prikaz",
   "base": "Samo podloga",
   "surface": "Prikaži površinu",
@@ -169,5 +169,9 @@
   "cellMean": "Prosjek ocijenjenih polja",
   "snapshot": "Trenutačno stanje",
   "timeSeries": "Vremenski niz",
-  "snapshotNote": "Prikaz stanja uključuje i jednokratna istraživanja. Vremenska crta koristi samo izvore koji prate rezultate tijekom vremena."
+  "snapshotNote": "Prikaz stanja uključuje i jednokratna istraživanja. Vremenska crta koristi samo izvore koji prate rezultate tijekom vremena.",
+  "overhead": "Pogled odozgo",
+  "smooth": "Glatko",
+  "keyframes": "Zapisuje datume",
+  "motionNote": "Samo animacija interpolira između zapisa. Rezultati ostaju na posljednjem promatranju."
 }

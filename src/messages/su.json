@@ -113,7 +113,7 @@
  "table":"Tabél",
  "terrain":"Rélief 3D",
  "contours":"Gurat kontur",
- "columns":"Kolom",
+ "columns":"3D Kolom",
  "view":"Pintonan",
  "base":"Dasarna waé",
  "surface":"Témbongkeun beungeut peta",
@@ -169,5 +169,9 @@
  "cellMean":"Rata-rata sél nu boga peunteun",
  "snapshot":"Gambaran umum",
  "timeSeries":"Runtuyan waktu",
- "snapshotNote":"Gambaran ieu ngawengku ogé panalungtikan anu ngan sakali dilakukeun. Gurat waktu ngan ngagunakeun sumber anu terus nyatet hasil ti waktu ka waktu."
+ "snapshotNote":"Gambaran ieu ngawengku ogé panalungtikan anu ngan sakali dilakukeun. Gurat waktu ngan ngagunakeun sumber anu terus nyatet hasil ti waktu ka waktu.",
+ "overhead":"Pandangan luhur",
+ "smooth":"Lembut",
+ "keyframes":"Catet tanggal",
+ "motionNote":"Ngan animasina anu nginterpolasi antara catetan. Skor tetep dina observasi panungtungan."
 }

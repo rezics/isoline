@@ -113,7 +113,7 @@
   "table": "Tabella",
   "terrain": "Riljiev 3D",
   "contours": "Linji tal-livell",
-  "columns": "Kolonni",
+  "columns": "3D Kolonni",
   "view": "Veduta",
   "base": "Bażi biss",
   "surface": "Uri l-wiċċ",
@@ -169,5 +169,9 @@
   "cellMean": "Medja taċ-ċelloli b’punteġġ",
   "snapshot": "Ħarsa ġenerali",
   "timeSeries": "Serje ta’ żmien",
-  "snapshotNote": "Il-ħarsa ġenerali tinkludi wkoll studji li saru darba biss. Il-kronoloġija tuża biss sorsi li jsegwu r-riżultati matul iż-żmien."
+  "snapshotNote": "Il-ħarsa ġenerali tinkludi wkoll studji li saru darba biss. Il-kronoloġija tuża biss sorsi li jsegwu r-riżultati matul iż-żmien.",
+  "overhead": "Vista minn fuq",
+  "smooth": "Lixx",
+  "keyframes": "Data tar-rekords",
+  "motionNote": "Biss l-animazzjoni tinterpola bejn ir-rekords. Il-punteġġi jibqgħu fl-aħħar osservazzjoni."
 }

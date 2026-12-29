@@ -5,7 +5,6 @@ import unicodedata
 from collections import Counter
 
 import translate as tr
-from data import ATLAS
 from maps import compile_maps
 
 SCRIPTS = {
@@ -32,7 +31,7 @@ def script_check(locale, strings):
 
 
 def audit():
-    maps = compile_maps(tr.read(ATLAS))
+    maps = compile_maps()
     required = {m[key] for m in maps for key in ("name", "metric")}
     required.update(cell["group"] for m in maps if m["id"] == "frontier" for cell in m["cells"])
     glossary = tr.read(tr.CONFIG / "glossary.json")["preserve"]

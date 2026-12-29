@@ -113,7 +113,7 @@
  "table":"Table",
  "terrain":"3D terrain",
  "contours":"Contours",
- "columns":"Columns",
+ "columns":"3D blocks",
  "view":"View",
  "base":"Base only",
  "surface":"Show surface",
@@ -169,5 +169,9 @@
  "cellMean":"Mean of scored cells",
  "snapshot":"Snapshot",
  "timeSeries":"Time series",
- "snapshotNote":"The snapshot includes one-time studies. The timeline uses only sources that track results over time."
+ "snapshotNote":"The snapshot includes one-time studies. The timeline uses only sources that track results over time.",
+ "overhead":"Top view",
+ "smooth":"Smooth",
+ "keyframes":"Record dates",
+ "motionNote":"Only the animation interpolates between records. Scores stay at the last observation."
 }

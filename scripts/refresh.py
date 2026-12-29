@@ -15,6 +15,7 @@ from maps import validate
 DATA = ROOT / "data"
 # Every adapter owns a finite set of map outputs and at most one writable input.
 ADAPTERS = {
+    "human": (("human",), None),
     "workmaps": (("onet", "demanding", "employment", "skills", "gdpval"), "work/observations.json"),
     "sciencemaps": (("research", "academic", "subjects", "engineering", "math", "livebench"),
                     "science/aggregates.json"),
@@ -156,7 +157,7 @@ def affected(changed, staged):
     active.update(staged)
     for key, blob in active.items():
         for cell in json.loads(blob)["cells"]:
-            for origin in cell.get("links", []) + ([cell["direct"]] if "direct" in cell else []):
+            for origin in cell.get("links", []) + [cell[k] for k in ("direct", "series") if k in cell]:
                 consumers[origin].add(key + "/" + cell["id"])
     queue = list(changed)
     while queue:

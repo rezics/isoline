@@ -457,8 +457,8 @@
       "da0454948ffbbe762454c0c14ad8e279"
     ],
     "columns": [
-      "7a84b6b896eafde17dcc34e2174ea380",
-      "c30600545ce341a08851e6408b0dfab5"
+      "f50b4b5fcff62cbcda23d2a9f8042b98",
+      "b32667f5349c7c8a921b17ad5d37c78c"
     ],
     "view": [
       "4c6ab9d0fed95023de8bc37eb8c9b1ef",
@@ -647,6 +647,22 @@
     "limit": [
       "cfe48670fddf830e0ff5dfd159aba968",
       "ac226cfd2c6476691eae3cd29966fa56"
+    ],
+    "overhead": [
+      "44101c82bd07a8fe78bf46155a89f7ea",
+      "3ced8f5345f69175af6892bf12e63457"
+    ],
+    "smooth": [
+      "7e3bce4b7ca1cfb53614feeca1c1583f",
+      "3ad2af494ece9b0daddc96e563bc7fce"
+    ],
+    "keyframes": [
+      "641b861d5e77b28ed84f4062f6c27130",
+      "fef9411d9d4e46b9ff7d19bd2413b86d"
+    ],
+    "motionNote": [
+      "1039299b5bdae4695a19342880779a35",
+      "946a803e203f8708e5319dcd1ba85828"
     ]
   },
   "locale": "tr",

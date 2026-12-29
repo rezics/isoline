@@ -113,7 +113,7 @@
   "table": "Taulukko",
   "terrain": "3D-maasto",
   "contours": "Korkeuskäyrät",
-  "columns": "Pylväät",
+  "columns": "3D-lohkot",
   "view": "Näkymä",
   "base": "Vain pohja",
   "surface": "Näytä pinta",
@@ -169,5 +169,9 @@
   "cellMean": "Pisteytettyjen ruutujen keskiarvo",
   "snapshot": "Tilannekuva",
   "timeSeries": "Aikasarja",
-  "snapshotNote": "Tilannekuvassa on mukana myös kertatutkimuksia. Aikajanalla käytetään vain lähteitä, jotka seuraavat tuloksia ajan mittaan."
+  "snapshotNote": "Tilannekuvassa on mukana myös kertatutkimuksia. Aikajanalla käytetään vain lähteitä, jotka seuraavat tuloksia ajan mittaan.",
+  "overhead": "Ylhäältä",
+  "smooth": "Jatkuva",
+  "keyframes": "Havaintopäivät",
+  "motionNote": "Vain animaatio interpoloi aika-arvojen välillä. Pisteet pysyvät viimeisellä havainnolla."
 }

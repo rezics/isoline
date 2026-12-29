@@ -113,7 +113,7 @@
   "table": "Tabell",
   "terrain": "3D-terräng",
   "contours": "Konturer",
-  "columns": "Kolumner",
+  "columns": "3D-block",
   "view": "Visning",
   "base": "Endast bas",
   "surface": "Visa yta",
@@ -169,5 +169,9 @@
   "cellMean": "Medelvärde för celler med poäng",
   "snapshot": "Ögonblicksbild",
   "timeSeries": "Tidsserie",
-  "snapshotNote": "Ögonblicksbilden omfattar även engångsstudier. Tidslinjen använder bara källor som följer resultaten över tid."
+  "snapshotNote": "Ögonblicksbilden omfattar även engångsstudier. Tidslinjen använder bara källor som följer resultaten över tid.",
+  "overhead": "Ovanifrån",
+  "smooth": "Mjukt",
+  "keyframes": "Mätdagar",
+  "motionNote": "Endast animationen interpolerar mellan registreringarna. Poängen förblir vid den sista observationen."
 }

@@ -647,6 +647,22 @@
     "limit": [
       "6457d4579b5ce0226b242599db1c5577",
       "4f142be147dd9d9c6df749d1e1fefaa4"
+    ],
+    "overhead": [
+      "d170e504878674dbcd13d42faab2a1cc",
+      "1aeadc4ba00c56da093770dd66cc9eb5"
+    ],
+    "smooth": [
+      "53d8d058fd35d38d5ee3e83d0edaff01",
+      "9e1e398f03cd9ec11960f3f565a819f7"
+    ],
+    "keyframes": [
+      "b80ac75e43927995e8c847177ac8bb1b",
+      "0058f718c0e680c02bd2bc571eecd68f"
+    ],
+    "motionNote": [
+      "aa43f4161041936a6bb03a2aacd1e694",
+      "f807cf60dca0d1cd8103912208d253cf"
     ]
   },
   "locale": "he",

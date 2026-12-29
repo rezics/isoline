@@ -113,7 +113,7 @@
   "table": "Jadval",
   "terrain": "3D relyef",
   "contours": "Konturlar",
-  "columns": "Stolbchalar",
+  "columns": "3D bloklar",
   "view": "Ko'rish",
   "base": "Faqat asos",
   "surface": "Yuzani ko'rsat",
@@ -169,5 +169,9 @@
   "cellMean": "Baholangan kataklarning o‘rtacha bali",
   "snapshot": "Bir lahzalik ko‘rinish",
   "timeSeries": "Vaqt qatori",
-  "snapshotNote": "Bu ko‘rinishga bir martalik tadqiqotlar ham kiradi. Vaqt chizig‘ida faqat natijalarni muntazam qayd etib boradigan manbalardan foydalaniladi."
+  "snapshotNote": "Bu ko‘rinishga bir martalik tadqiqotlar ham kiradi. Vaqt chizig‘ida faqat natijalarni muntazam qayd etib boradigan manbalardan foydalaniladi.",
+  "overhead": "Yuqoridan ko'rinish",
+  "smooth": "Shaffof",
+  "keyframes": "Yozuv sanalarini qayd etish",
+  "motionNote": "Faqat animatsiya yozuvlar orasida interpolatsiya qiladi. Ballar oxirgi kuzatuvdagi qiymatda qoladi."
 }

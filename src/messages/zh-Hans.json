@@ -113,7 +113,7 @@
  "table":"表格",
  "terrain":"3D 地形",
  "contours":"等高线",
- "columns":"柱状图",
+ "columns":"3D 色块",
  "view":"视图",
  "base":"仅看底图",
  "surface":"显示曲面",
@@ -169,5 +169,9 @@
  "cellMean":"已评分网格的平均分",
  "snapshot":"全景快照",
  "timeSeries":"时间序列",
- "snapshotNote":"全景快照包含一次性研究。时间轴只采用持续记录成绩的来源。"
+ "snapshotNote":"全景快照包含一次性研究。时间轴只采用持续记录成绩的来源。",
+ "overhead":"俯视图",
+ "smooth":"连续动画",
+ "keyframes":"真实断点",
+ "motionNote":"动画在记录之间平滑过渡，数字保留最近一次观测值。"
 }

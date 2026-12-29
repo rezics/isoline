@@ -58,8 +58,8 @@ through their receipts.
 
 Both outputs are flat UTF-8 string dictionaries. The allowlist includes
 `name`, `metric`, `about`, each cell's `group`, `label`, optional `detail` and
-`population`, plus supplementary subjects, metrics and scope. The two maps
-assembled at compile time are included.
+`population`, plus supplementary subjects, metrics and scope. The Epoch map
+assembled at compile time is included.
 Scores, IDs, dates in events, credits, source links and model configurations
 stay in their source records. Identical English text shares a translation
 within a locale. When a map label changes, its new wording gets a new key.

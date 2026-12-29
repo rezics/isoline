@@ -113,7 +113,7 @@
  "table":"Taula",
  "terrain":"3D erliebea",
  "contours":"Sestra-kurbak",
- "columns":"Zutabeak",
+ "columns":"3D Zutabeak",
  "view":"Ikuspegia",
  "base":"Oinarria soilik",
  "surface":"Erakutsi gainazala",
@@ -169,5 +169,9 @@
  "cellMean":"Puntuazioa duten gelaxken batezbestekoa",
  "snapshot":"Uneko ikuspegia",
  "timeSeries":"Denbora-seriea",
- "snapshotNote":"Uneko ikuspegiak behin bakarrik egindako azterlanak ere biltzen ditu. Denbora-lerroak emaitzen bilakaera erregistratzen duten iturriak baino ez ditu erabiltzen."
+ "snapshotNote":"Uneko ikuspegiak behin bakarrik egindako azterlanak ere biltzen ditu. Denbora-lerroak emaitzen bilakaera erregistratzen duten iturriak baino ez ditu erabiltzen.",
+ "overhead":"Goitiko ikuspegia",
+ "smooth":"Leuna",
+ "keyframes":"Erregistro-datuak",
+ "motionNote":"Animazioa soilik interpolatzen du erregistroen artean. Puntuazioak azken behaketan geratzen dira."
 }

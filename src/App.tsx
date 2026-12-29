@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	BookOpen,
-	ChartNoAxesColumnIncreasing,
+	Boxes,
 	ChevronDown,
 	Database,
 	Globe2,
@@ -28,18 +28,30 @@ import {
 	type Compare,
 	type Item,
 } from "./presentation";
-import type { Frame } from "./terrain";
+import { maxOffset, type Frame } from "./terrain";
 import type { MapControls } from "./scene";
 import { machine, options, type Text } from "./i18n";
 import { Modal, Inspector } from "./Info";
 import { About, Method, Sources } from "./Pages";
 import { useNavigation, useRoute, type Route } from "./navigation";
+import { HumanLegend, ReferenceSelect, referenceLabel } from "./Human";
 import { Viewer, Finder } from "./Viewer";
 import { Timeline } from "./Timeline";
+import { baseline, recordDates } from "./replay";
 import { Share } from "./Share";
-type Panel = "share" | "allMaps" | "filters" | "compare" | "language" | "custom" | null;
+import { ProgressButton, ProgressPanel, trendLabels } from "./Progress";
+import { progress, changes } from "./trends";
+type Panel =
+	| "timeSeries"
+	| "share"
+	| "allMaps"
+	| "filters"
+	| "compare"
+	| "language"
+	| "custom"
+	| null;
 const modes = ["terrain", "contours", "columns", "table"] as const;
-const icons = [Mountain, Layers, ChartNoAxesColumnIncreasing, Table2];
+const icons = [Mountain, Layers, Boxes, Table2];
 type Mode = (typeof modes)[number];
 function readCollection(raw: string | null): Record<string, number> {
 	try {
@@ -88,7 +100,8 @@ function ModelChoice({
 	);
 }
 function normalizeDay(raw: string | null, data: Release, monthly: boolean) {
-	const d = raw && validDay(raw) && raw >= data.from && raw <= data.to ? raw : data.to;
+	// A link from before the first observation must never show today's scores.
+	const d = raw && validDay(raw) && raw <= data.to ? raw : data.to;
 	return monthly ? (monthEnd(d) > data.to ? data.to : monthEnd(d)) : d;
 }
 type AppProps = { data: Release; text: Text };
@@ -117,10 +130,10 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 	const map =
 		(id === "custom" && entries ? custom : data.maps.find((m) => m.id === id)) ?? data.maps[0]!;
 	const [mode, view] = useState<Mode>(
-		modes.find((m) => m === params.get("mode")) ??
+		(params.get("mode") === "blocks" ? "columns" : modes.find((m) => m === params.get("mode"))) ??
 			(params.get("flat") === "1"
 				? "table"
-				: params.get("view") === "runs"
+				: params.get("view") === "runs" || (map.id === "human" && map.defaultReference)
 					? "columns"
 					: "terrain"),
 	);
@@ -130,8 +143,11 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 	const [fixed, setFixed] = useState(params.get("level") === "midpoint");
 	const [base, setBase] = useState(params.get("base") === "1");
 	const [gap, setGap] = useState(() => Math.min(3, Math.max(0.2, Number(params.get("gap")) || 1)));
+	const [offset, setOffset] = useState(() =>
+		Math.min(maxOffset, Math.max(-maxOffset, Math.round(Number(params.get("offset"))) || 0)),
+	);
 	const [monthly, setMonthly] = useState(params.get("step") !== "day");
-	const [date, setDate] = useState(() => normalizeDay(params.get("date"), data, monthly));
+	const [picked, setDate] = useState(() => normalizeDay(params.get("date"), data, monthly));
 	// The landing view is the full atlas. Explicit dates are replay frames.
 	// Existing pinned links without a basis retain their original evidence.
 	const [snapshot, setSnapshot] = useState(() =>
@@ -145,10 +161,31 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 	}, []);
 	const [selected, select] = useState(params.get("task") ?? "");
 	const [playing, play] = useState(false);
+	const [overhead, setOverhead] = useState(params.get("top") === "1");
+	const [smooth, setSmooth] = useState(() => {
+		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+		const preference = params.get("playback");
+		if (preference) return preference !== "records";
+		try {
+			return localStorage.getItem("isoline.playback") !== "records";
+		} catch {
+			return true;
+		}
+	});
+	function playback(value: boolean) {
+		setSmooth(value);
+		try {
+			localStorage.setItem("isoline.playback", value ? "smooth" : "records");
+		} catch {
+			/* Playback still works without storage. */
+		}
+	}
 	const [strict, measured] = useState(params.get("evidence") === "measured");
 	const [model, system] = useState(params.get("system") ?? "");
 	const [family, scale] = useState<Family>(
-		(["mean", "p50", "p90", "ratio"] as const).find((f) => f === params.get("ref")) ?? "raw",
+		(["raw", "mean", "p50", "p90", "ratio"] as const).find((f) => f === params.get("ref")) ??
+			map.defaultReference ??
+			"raw",
 	);
 	const [panel, setPanel] = useState<Panel>(null);
 	const [draft, setDraft] = useState(params.get("release2") ?? "");
@@ -194,7 +231,11 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 				)
 			)
 				system("");
-			if (next.id !== "human") scale("raw");
+			scale(next.defaultReference ?? "raw");
+			if (next.id === "human" && next.defaultReference && !table) {
+				setBase(false);
+				view("columns");
+			}
 			if (
 				comparison?.mode === "model" ||
 				(comparison?.mode === "release" &&
@@ -222,75 +263,93 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 			[...new Set(activeSources.flatMap((r) => (r.cell.events ?? []).map((e) => e.model)))].sort(),
 		[activeSources],
 	);
-	const dates = useMemo(
-		() =>
-			[
-				...new Set(
-					timedSources.flatMap((r) =>
-						(r.cell.events ?? []).filter((e) => matches(model, e.model)).map((e) => e.date),
-					),
-				),
-			].sort(),
-		[timedSources, model],
-	);
-	const query = useMemo(
+	const selectionQuery = useMemo(
 		() => ({
-			date,
 			system: model,
 			family: map.id === "human" ? family : ("raw" as Family),
 			strict,
 			timeline: replay,
 		}),
-		[date, model, family, strict, map.id, replay],
+		[model, family, strict, map.id, replay],
 	);
-	const items = useMemo(
+	const dates = useMemo(
 		() =>
-			present(
+			recordDates(
 				map,
 				data.db,
-				query,
-				text,
-				comparison
-					? {
-							db: comparison.mode === "release" ? (secondary?.db ?? data.db) : data.db,
-							query: {
-								...query,
-								date: comparison.mode === "date" ? comparison.date : date,
-								system: comparison.mode === "model" ? comparison.system : model,
-							},
-						}
-					: undefined,
+				{ ...selectionQuery, date: data.to, timeline: frontier },
+				comparison,
+				secondary?.db,
 			),
-		[map, data, query, text, comparison, secondary, date, model],
+		[map, data, selectionQuery, frontier, comparison, secondary],
 	);
+	// Keep an explicit historical link intact. When changing maps or filters
+	// inside the atlas, advance a blank leading interval to its first score.
+	const linked =
+		params.has("date") &&
+		normalizeDay(params.get("date"), data, monthly) === picked &&
+		(params.get("map") ?? data.maps[0]?.id) === map.id;
+	const date =
+		!linked && dates[0] && picked < dates[0] && !(frontier && !replay)
+			? normalizeDay(dates[0], data, monthly)
+			: picked;
+	const query = useMemo(() => ({ ...selectionQuery, date }), [selectionQuery, date]);
+	const getCells = useCallback(
+		(day: string) => {
+			const at = { ...selectionQuery, date: day };
+			return present(map, data.db, at, text, baseline(data.db, at, comparison, secondary?.db));
+		},
+		[data, map, selectionQuery, text, comparison, secondary],
+	);
+	const items = useMemo(() => getCells(date), [getCells, date]);
 	const { counts, area, cellMean } = useMemo(() => inventory(items), [items]);
 	const index = items.findIndex((c) => c.key === selected);
 	const current = items[index];
 	const delta = !!comparison;
-	const familyName = query.family === "raw" ? label(map.metric) : t[query.family];
+	const trends = useMemo(
+		() => (map.id === "human" && !delta ? progress(items, query) : null),
+		[map.id, items, query, delta],
+	);
+	const batch = trends && playing ? changes(items, query) : null;
+	const words = trendLabels(text);
+	const record = batch?.highlight;
+	const marked = index < 0 && record ? items.indexOf(record) : index;
+	const humanMap = data.maps.find((m) => m.id === "human");
+	const paired = query.family !== "raw" && !delta ? query.family : undefined;
+	const familyName =
+		query.family === "raw" ? label(map.metric) : referenceLabel(query.family, text);
 	const subtitle = delta ? t.delta : familyName;
 	const frame = useMemo(
 		() =>
 			({
 				cells: items,
+				arrivalLabel: { date, measured: t.measured, estimated: t.estimated },
 				basis: frontier ? (replay ? "timeline" : "snapshot") : undefined,
 				plane,
 				separation: gap,
+				offset,
 				baseOnly: base && mode === "terrain",
 				mode: mode === "table" ? ("terrain" as const) : mode,
 				delta,
 				...referencePlane(cellMean, query.family, delta, fixed, text),
+				meanPlane: query.family === "raw" && !delta && !fixed,
 				id: map.id,
 				locale,
 				strict,
-				selected: index,
+				selected: marked,
+				smooth,
+				playing,
+				overhead: (mode === "columns" || mode === "terrain") && overhead,
 			}) satisfies Frame,
 		[
 			items,
+			date,
+			t,
 			frontier,
 			replay,
 			plane,
 			gap,
+			offset,
 			base,
 			mode,
 			delta,
@@ -301,7 +360,10 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 			map.id,
 			locale,
 			strict,
-			index,
+			smooth,
+			playing,
+			overhead,
+			marked,
 		],
 	);
 	const compareLabel =
@@ -323,11 +385,14 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 		...(model ? { system: model } : {}),
 		...(current ? { task: current.key } : {}),
 		...(strict ? { evidence: "measured" } : {}),
-		...(query.family !== "raw" ? { ref: query.family } : {}),
+		...(map.id === "human" ? { ref: query.family } : {}),
 		...(!plane ? { plane: "off" } : {}),
 		...(fixed ? { level: "midpoint" } : {}),
 		...(frame.baseOnly ? { base: "1" } : {}),
+		...(frame.overhead ? { top: "1" } : {}),
+		playback: smooth ? "smooth" : "records",
 		...(gap !== 1 ? { gap: String(gap) } : {}),
+		...(offset ? { offset: String(offset) } : {}),
 		...(map.id === "custom" ? { collection } : {}),
 		...(comparison?.mode === "date"
 			? { date2: comparison.date }
@@ -407,9 +472,10 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 		setSelection(next);
 		if (id === "custom" && !Object.keys(next).length) change(data.maps[0]!);
 	}
-	const formats = ["raw", "mean", "p50", "p90", "ratio"] as const;
+
 	const nScored = counts.measured + counts.estimated;
-	const isReduced = !!model || strict || delta || query.family !== "raw";
+	const filtersActive = !!model || strict || query.family !== (map.defaultReference ?? "raw");
+	const older = paired ? items.filter((c) => c.older && c.value !== null).length : 0;
 	return (
 		<div className={atlas ? "app" : "page"}>
 			<header className="topbar">
@@ -494,6 +560,7 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 								<bdi>{date}</bdi>
 							</div>
 							<Finder
+								paired={paired}
 								searchState={nav.searchState}
 								text={text}
 								items={items}
@@ -511,25 +578,63 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 			)}
 			{atlas && (
 				<>
-					<main tabIndex={-1}>
+					<main
+						className={
+							table
+								? undefined
+								: mode === "columns"
+									? "blockView"
+									: mode === "terrain"
+										? "terrainView"
+										: undefined
+						}
+						tabIndex={-1}
+					>
 						<div className="heading">
 							<div className="lead">
-								<h1>
-									<button
-										title={t.changeMap}
-										aria-haspopup="dialog"
-										onClick={() => open("allMaps")}
-									>
-										<span>{label(map.name)}</span>
-										<ChevronDown />
-									</button>
-								</h1>
+								<div className="titleRow">
+									<h1>
+										<button
+											title={t.changeMap}
+											aria-haspopup="dialog"
+											onClick={() => open("allMaps")}
+										>
+											<span>{label(map.name)}</span>
+											<ChevronDown />
+										</button>
+									</h1>
+									{map.id === "human" && (
+										<ReferenceSelect
+											db={data.db}
+											compact
+											map={map}
+											query={query}
+											text={text}
+											change={(f) => {
+												play(false);
+												scale(f);
+											}}
+										/>
+									)}
+									{trends && trends.total > 0 && (
+										<ProgressButton text={text} stats={trends} show={() => open("timeSeries")} />
+									)}
+									{frontier && humanMap?.defaultReference && (
+										<button className="vsLink" onClick={() => change(humanMap)}>
+											{label(humanMap.name)} <ArrowLeftRight size={14} />
+										</button>
+									)}
+								</div>
 								<button className="legend" onClick={() => open("filters")} title={t.coverage}>
-									{(["measured", "estimated", "unknown"] as const).map((k) => (
-										<span className={"evidence " + k} key={k}>
-											{t[k]} <b>{counts[k]}</b>
-										</span>
-									))}
+									{paired ? (
+										<HumanLegend items={items} text={text} />
+									) : (
+										(["measured", "estimated", "unknown"] as const).map((k) => (
+											<span className={"evidence " + k} key={k}>
+												{t[k]} <b>{counts[k]}</b>
+											</span>
+										))
+									)}
 									{frontier && (
 										<span className="basisTag" title={t.snapshotNote}>
 											{replay ? t.timeSeries : t.snapshot}
@@ -564,7 +669,7 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 									className="control"
 									aria-label={t.filters}
 									title={t.filters}
-									aria-pressed={!!model || strict || query.family !== "raw"}
+									aria-pressed={filtersActive}
 									onClick={() => open("filters")}
 								>
 									<SlidersHorizontal />
@@ -583,6 +688,7 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 							</div>
 						</div>
 						<Viewer
+							paired={paired}
 							frame={frame}
 							table={table}
 							engine={engine}
@@ -592,36 +698,46 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 							fail={() => setFailed(true)}
 							select={inspect}
 							text={text}
+							toggleTop={() => setOverhead((v) => !v)}
 							togglePlane={() => setPlane((v) => !v)}
 							gap={setGap}
+							offset={setOffset}
 							toggleBase={() => {
 								select("");
 								setBase((v) => !v);
 							}}
 						/>
-						{isReduced && !table && (
+						{(filtersActive || delta || paired) && !table && (
 							<div className="activeChoice">
 								<button onClick={() => open(delta ? "compare" : "filters")}>
 									{[
 										model || t.best,
 										strict ? t.only : "",
 										delta ? "Δ " + compareLabel : "",
-										query.family !== "raw" ? familyName : "",
+										batch?.added ? words.added + " +" + batch.added : "",
+										record?.result.raw != null
+											? record.name + " " + text.pct(record.result.raw, 2) + " ↑"
+											: batch?.improved
+												? words.improved + " +" + batch.improved
+												: "",
+										!batch && older ? `${t.older} · ${older}/${nScored}` : "",
 									]
 										.filter(Boolean)
 										.join(" · ")}
 								</button>
-								<button
-									title={t.clear}
-									onClick={() => {
-										measured(false);
-										system("");
-										scale("raw");
-										setComparison(undefined);
-									}}
-								>
-									<RotateCcw />
-								</button>
+								{(filtersActive || delta) && (
+									<button
+										title={t.clear}
+										onClick={() => {
+											measured(false);
+											system("");
+											scale(map.defaultReference ?? "raw");
+											setComparison(undefined);
+										}}
+									>
+										<RotateCcw />
+									</button>
+								)}
 							</div>
 						)}
 						{!table && !nScored && (
@@ -636,7 +752,13 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 							</div>
 						)}
 						<button className="credit" onClick={() => nav.navigate(nav.href("sources"))}>
-							{subtitle} · {date}
+							{subtitle}
+							{(mode === "columns" || mode === "terrain") &&
+							(paired || delta) &&
+							query.family !== "ratio"
+								? " · " + t.unitPoints
+								: ""}{" "}
+							· {date}
 						</button>
 						{current && (
 							<Inspector
@@ -663,6 +785,10 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 						monthly={monthly}
 						playing={playing}
 						onPlay={play}
+						engine={engine}
+						smooth={smooth}
+						onSmooth={playback}
+						getCells={getCells}
 						onSeek={seek}
 						onStep={setMonthly}
 						snapshot={frame.basis === "snapshot"}
@@ -681,10 +807,22 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 			{panel && (
 				<Modal
 					key={panel}
-					title={t[panel]}
+					title={panel === "timeSeries" ? words.title : t[panel]}
 					close={() => open(null)}
-					wide={["allMaps", "language", "share"].includes(panel)}
+					wide={["allMaps", "language", "share", "timeSeries"].includes(panel)}
 				>
+					{panel === "timeSeries" && trends && (
+						<ProgressPanel
+							family={query.family}
+							stats={trends}
+							text={text}
+							date={date}
+							select={(i) => {
+								open(null);
+								inspect(i);
+							}}
+						/>
+					)}
 					{panel === "language" && (
 						<>
 							<div className="choiceList languages">
@@ -720,7 +858,11 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 									>
 										<div>
 											<b>{label(m.name)}</b>
-											<small>{label(m.metric)}</small>
+											<small>
+												{m.defaultReference
+													? referenceLabel(m.defaultReference, text)
+													: label(m.metric)}
+											</small>
 										</div>
 										<code>{m.cells.length}</code>
 									</button>
@@ -782,20 +924,22 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 								<ModelChoice choices={models} choice={model} change={system} text={text} />
 							</label>
 							{map.id === "human" && (
-								<label>
-									{t.reference}
-									<select
-										aria-label={t.reference}
-										value={family}
-										onChange={(e) => scale(e.target.value as Family)}
-									>
-										{formats.map((f) => (
-											<option value={f} key={f}>
-												{t[f]}
-											</option>
-										))}
-									</select>
-								</label>
+								<>
+									<label>
+										{t.reference}
+										<ReferenceSelect
+											db={data.db}
+											map={map}
+											query={query}
+											text={text}
+											change={(f) => {
+												play(false);
+												scale(f);
+											}}
+										/>
+									</label>
+									<p className="small">{label(map.about)}</p>
+								</>
 							)}
 							{query.family === "raw" && !delta && (
 								<label>
@@ -884,7 +1028,9 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 									min={data.from}
 									max={data.to}
 									name="date2"
-									defaultValue={comparison?.mode === "date" ? comparison.date : data.from}
+									defaultValue={
+										comparison?.mode === "date" ? comparison.date : (dates[0] ?? data.from)
+									}
 								/>
 								<button className="primary">{t.apply}</button>
 							</form>

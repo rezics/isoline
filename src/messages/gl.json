@@ -113,7 +113,7 @@
  "table":"Táboa",
  "terrain":"Relevo en 3D",
  "contours":"Curvas de nivel",
- "columns":"Columnas",
+ "columns":"3D Columnas",
  "view":"Vista",
  "base":"Só a base",
  "surface":"Amosar superficie",
@@ -169,5 +169,9 @@
  "cellMean":"Media das celas con puntuación",
  "snapshot":"Instantánea",
  "timeSeries":"Serie temporal",
- "snapshotNote":"A instantánea inclúe estudos puntuais. A liña de tempo só usa fontes que fan un seguimento dos resultados ao longo do tempo."
+ "snapshotNote":"A instantánea inclúe estudos puntuais. A liña de tempo só usa fontes que fan un seguimento dos resultados ao longo do tempo.",
+ "overhead":"Vista superior",
+ "smooth":"Suave",
+ "keyframes":"Datas de rexistro",
+ "motionNote":"Só a animación interpola entre os rexistros. As puntuacións permanecen na última observación."
 }

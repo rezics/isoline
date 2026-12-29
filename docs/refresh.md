@@ -1,8 +1,7 @@
 # Reviewing map updates
 
-Use this workflow for the 16 maps built by the adapters below. The compiler
-also builds the main Epoch benchmark map from `data/runs.jsonl` and the
-human comparisons map from the frozen Atlas. Use `./isoline update` for
+Use this workflow for the 17 maps built by the adapters below. The compiler
+also builds the main Epoch benchmark map from `data/runs.jsonl`. Use `./isoline update` for
 the main Epoch input and keep the research archive intact.
 
 ## Stage
@@ -28,6 +27,7 @@ The Python entry point also accepts an omitted `update` subcommand.
 | [extended](extended.md) | extended | Select the Precision Chess aggregate from the latest Epoch AI archive. |
 | [extensions](extensions.md) | education, economy, embodied | Rebuild locally from reviewed extracts. |
 | [frontier](frontier.md) | frontier | Verify the study references online and rebuild the local editorial links. |
+| [human](human.md) | human | Rebuild locally from the reviewed aggregate facts and frozen Atlas. |
 
 Each adapter writes to a temporary directory. The command validates the
 expected filenames and checks for a concurrent change to the selected inputs.

@@ -38,7 +38,8 @@ export function Share({
 		setPreview(undefined);
 		setFailed(false);
 		async function create() {
-			if (!table && !engine.current) {
+			const empty = !frame.cells.some((c) => c.value !== null);
+			if (!table && !empty && !engine.current) {
 				// The user can open Share while the viewer module is loading.
 				waiting = requestAnimationFrame(create);
 				return;
@@ -46,7 +47,9 @@ export function Share({
 			try {
 				const source = table
 					? { rows: tableRows.current ?? frame.cells }
-					: { scene: engine.current! };
+					: empty
+						? null
+						: { scene: engine.current! };
 				const { renderCard } = await import("./card");
 				request.signal.throwIfAborted();
 				const blob = await renderCard(meta, title, frame, source, text, request.signal);

@@ -113,7 +113,7 @@
   "table": "Tabell",
   "terrain": "3D-terreng",
   "contours": "Høgdekurver",
-  "columns": "Søyler",
+  "columns": "3D-blokker",
   "view": "Vising",
   "base": "Berre grunnflata",
   "surface": "Vis overflate",
@@ -169,5 +169,9 @@
   "cellMean": "Gjennomsnitt for ruter med poengsum",
   "snapshot": "Augneblinksbilete",
   "timeSeries": "Tidsserie",
-  "snapshotNote": "Augneblinksbiletet omfattar òg eingongsstudiar. Tidslinja brukar berre kjelder som følgjer resultata over tid."
+  "snapshotNote": "Augneblinksbiletet omfattar òg eingongsstudiar. Tidslinja brukar berre kjelder som følgjer resultata over tid.",
+  "overhead": "Sett ovanfrå",
+  "smooth": "Flytande",
+  "keyframes": "Måledatoar",
+  "motionNote": "Berre animasjonen interpolerer mellom registreringane. Poeng held seg ved siste observasjon."
 }

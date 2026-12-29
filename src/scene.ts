@@ -1,5 +1,17 @@
 import * as T from "three";
-import { cellPaint, hatch, levels, levelFor, spectrum } from "./palette";
+import {
+	blockMidpoint,
+	blockHeight,
+	blockMaterial,
+	blockGeometry,
+	blockState,
+	blockLabels,
+	placeBlocks,
+} from "./blocks";
+import { ease, intervalCells } from "./replay";
+import { baseShader, opening, reliefTransform, terrainIntroMs, unfold } from "./surface";
+import { comparisonStops, cellPaint, hatch, levels, levelFor, spectrum } from "./palette";
+import { inventory } from "./presentation";
 import {
 	containingCell,
 	interpolate,
@@ -14,28 +26,41 @@ import type { Cell, Frame } from "./terrain";
 const W = 18,
 	D = 7.6,
 	H = 4.45;
-const home = { yaw: -0.2, pitch: 0.318, zoom: 1, panX: 0, panY: 0 };
+const home = { yaw: -0.056, pitch: 0.95, zoom: 1, panX: 0, panY: 0 };
 const clamp = T.MathUtils.clamp;
 const centerX = (c: Cell) => (c.x + c.w / 2 - 0.5) * W;
 const centerZ = (c: Cell) => (c.y + c.h / 2 - 0.5) * D;
 const fontFamily = '"Manrope Variable","Noto Sans CJK SC",sans-serif';
 
 const vertexShader = `
+#ifdef TERRAIN
+attribute float movement;
+varying float change;
+#endif
 varying vec3 world;
 varying vec3 slope;
 void main(){
+  #ifdef TERRAIN
+  change=movement;
+  #endif
   world=position;
   slope=normal;
   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
 }`;
 const fragmentShader = `
+varying float change;
 varying vec3 world;
 varying vec3 slope;
 uniform bool contours;
 uniform bool strict;
 uniform float reference;
 uniform sampler2D coverage;
+uniform sampler2D pendingMask;
+uniform float phase;
 uniform vec3 pigments[6];
+uniform bool paired;
+uniform vec3 comparison[3];
+uniform float reveal;
 float meshLine(vec2 uv){
   vec2 d=abs(fract(uv-.5)-.5)/max(fwidth(uv),vec2(.00001));
   return 1.-smoothstep(.0,.74,min(d.x,d.y));
@@ -43,27 +68,38 @@ float meshLine(vec2 uv){
 void main(){
   vec2 uv=world.xz/vec2(${W.toFixed(2)},${D.toFixed(2)})+.5;
   vec2 mask=vec2(uv.x,1.-uv.y);
-  float known=textureLod(coverage,mask,strict||contours?0.:4.4).r;
+  float lod=strict||contours?0.:4.4;
+  float oldMask=textureLod(coverage,mask,lod).r;
+  float nextMask=textureLod(pendingMask,mask,lod).r;
+  float oldSupport=textureLod(coverage,mask,5.85).r;
+  float nextSupport=textureLod(pendingMask,mask,5.85).r;
+  float known=mix(oldMask,nextMask,phase);
+  float support=mix(oldSupport,nextSupport,phase);
   float r=world.y/${H.toFixed(2)};
   vec3 ink=pigments[0];
   ${levels}
+  if(paired){
+    float tone=sqrt(min(1.,abs(2.*r-1.)/.75));
+    ink=mix(comparison[1],r>.5?comparison[2]:comparison[0],tone);
+  }
   vec3 n=normalize(slope);
-  float light=dot(n,normalize(vec3(-.58,1.,.38)));
-  ink*=contours?.95+.09*light:.825+.235*light;
+  float light=dot(n,normalize(vec3(-.66,1.,.39)));
+  ink*=contours?.95+.09*light:.77+.31*light;
   float grid=meshLine(uv*vec2(50.,32.));
-  if(!contours) ink=mix(ink,vec3(.13,.21,.20),grid*.22);
+  if(!contours) ink=mix(ink,vec3(.13,.21,.20),grid*(paired?.13:.19));
   float d=max(fwidth(r),.00001);
   float bands=contours?15.:14.;
   float isoline=abs(fract(r*bands-.5)-.5)/(d*bands);
+  float level=1.-smoothstep(.0,1.1,isoline);
   if(d>.00002){
-    float level=1.-smoothstep(.0,1.1,isoline);
-    ink=mix(ink,contours?vec3(.22,.29,.27):vec3(1.,.98,.91),level*(contours?.55:.7));
+    ink=mix(ink,contours?vec3(.22,.29,.27):vec3(1.,.98,.91),level*(contours?.55:.79));
     if(reference>=0.) ink=mix(ink,vec3(.16,.22,.2),.86*(1.-smoothstep(.0,1.35,abs(r-reference)/d)));
   }
   // A second, coarser footprint lets neighboring slopes join while fading
   // out over large holes. Discard invisible faces before they write depth.
-  float support=textureLod(coverage,mask,5.85).r;
-  float alpha=strict?step(.5,known):mix(.34*smoothstep(.02,.38,support),1.,known);
+  float alpha=strict?mix(step(.5,oldMask),step(.5,nextMask),phase)
+                    :mix(.34*smoothstep(.02,.38,support),1.,known);
+  ${unfold}
   if(alpha<.01) discard;
   ink=mix(mix(ink,vec3(.83,.82,.78),.48),ink,known);
   gl_FragColor=vec4(ink,alpha);
@@ -78,51 +114,45 @@ function newTexture(width: number, height: number) {
 }
 type SurfaceTexture = ReturnType<typeof newTexture>;
 
-function drawBase(
-	frame: Frame,
-	board: SurfaceTexture,
-	coverage: SurfaceTexture,
-	areas: Region[],
-	compact: boolean,
-) {
+function drawCoverage(frame: Frame, coverage: SurfaceTexture) {
+	const { ctx } = coverage;
+	const { width, height } = ctx.canvas;
+	ctx.fillStyle = "black";
+	ctx.fillRect(0, 0, width, height);
+	ctx.fillStyle = "white";
+	for (const c of frame.cells) {
+		if (c.value === null || c.status === "unknown" || (frame.strict && c.status === "estimated"))
+			continue;
+		// Snap shared edges once to avoid bleeding into a missing neighbor.
+		const l = Math.round(c.x * width),
+			t = Math.round(c.y * height);
+		ctx.fillRect(l, t, Math.round((c.x + c.w) * width) - l, Math.round((c.y + c.h) * height) - t);
+	}
+	coverage.texture.needsUpdate = true;
+}
+
+function drawBase(frame: Frame, board: SurfaceTexture, areas: Region[]) {
 	const { ctx } = board;
 	const { width, height } = ctx.canvas;
-	const mask = coverage.ctx;
-	const scale = mask.canvas.width / width;
-	mask.fillStyle = "black";
-	mask.fillRect(0, 0, mask.canvas.width, mask.canvas.height);
-	mask.fillStyle = "white";
 	ctx.fillStyle = "#fcfbf6";
 	ctx.fillRect(0, 0, width, height);
 	const stroke = frame.cells.length < 70 ? 2 : 1;
-	const showNames =
-		!compact &&
-		frame.mode === "terrain" &&
-		!frame.baseOnly &&
-		frame.cells.some((c) => c.value !== null && (!frame.strict || c.status === "measured"));
 	ctx.lineWidth = 1.65;
 	ctx.strokeStyle = hatch;
-	ctx.textAlign = "center";
-	ctx.textBaseline = "middle";
-	// Keep small leaves uncluttered. The screen-space name layer takes over
-	// when the map is magnified or the base is isolated.
+	// The neutral slots stay visible below missing and arriving blocks.
 	for (const c of frame.cells) {
 		const x = c.x * width,
 			y = c.y * height,
 			w = c.w * width,
 			h = c.h * height;
 		const value =
-			c.status === "unknown" || (frame.strict && c.status === "estimated") ? null : c.value;
-		if (value !== null) {
-			// Snap shared edges once. Extending every rectangle by half a pixel
-			// leaks strict-mode fragments into adjacent missing cells.
-			const l = Math.round(x * scale),
-				t = Math.round(y * scale);
-			mask.fillRect(l, t, Math.round((x + w) * scale) - l, Math.round((y + h) * scale) - t);
-		}
-		const { fill, ink } = cellPaint(value, c.status, frame.delta);
+			frame.mode !== "contours" ||
+			c.status === "unknown" ||
+			(frame.strict && c.status === "estimated")
+				? null
+				: c.value;
 		const inset = Math.min(w / 8, h / 8, stroke * 0.5);
-		ctx.fillStyle = fill;
+		ctx.fillStyle = cellPaint(value, c.status, frame.delta).fill;
 		ctx.fillRect(x + inset, y + inset, w - 2 * inset, h - 2 * inset);
 		if (value !== null && c.status === "estimated") {
 			ctx.save();
@@ -138,50 +168,22 @@ function drawBase(
 			ctx.stroke();
 			ctx.restore();
 		}
-		if (!showNames || areas.length || w < 85 || h < 30) continue;
-		const size = Math.min(27, h / 2.3, w / 4.4);
-		ctx.font = "580 " + size + "px " + fontFamily;
-		if (size < 12 || ctx.measureText(c.name).width > w * 1.6) continue;
-		ctx.save();
-		ctx.fillStyle = ink;
-		ctx.translate(x + w / 2, y + h / 2);
-		ctx.scale(1, 1.8);
-		ctx.fillText(c.name, 0, 0, w * 0.91);
-		ctx.restore();
 	}
 	for (const region of areas) {
-		const x = region.x * width,
-			y = region.y * height,
-			w = region.w * width,
-			h = region.h * height;
 		ctx.lineWidth = 2.8;
 		ctx.strokeStyle = "#fffdf6";
-		ctx.strokeRect(x, y, w, h);
-		if (!showNames || w < 165 || h < 92) continue;
-		ctx.save();
-		ctx.translate(x + w / 2, y + h / 2);
-		ctx.scale(1, 1.7);
-		ctx.font = "690 28px " + fontFamily;
-		const room = Math.min(w * 0.88, ctx.measureText(region.name).width);
-		if (ctx.measureText(region.name).width <= room * 1.5) {
-			ctx.fillStyle = "rgba(255,253,246,.88)";
-			ctx.beginPath();
-			ctx.roundRect(-room / 2 - 9, -20, room + 18, 40, 5);
-			ctx.fill();
-			ctx.fillStyle = "#243435";
-			ctx.fillText(region.name, 0, 0, room);
-		}
-		ctx.restore();
+		ctx.strokeRect(region.x * width, region.y * height, region.w * width, region.h * height);
 	}
 	board.texture.needsUpdate = true;
-	coverage.texture.needsUpdate = true;
 }
 
 export type MapControls = {
+	readonly introMs: number;
 	reset: () => void;
 	zoom: (factor: number) => void;
 	focus: (index: number) => void;
 	update: (frame: Frame) => void;
+	preview: (target: Cell[] | null, part: number, previous?: Cell[]) => void;
 	snapshot: (width: number, height: number, pixelRatio: number) => HTMLCanvasElement;
 	dispose: () => void;
 };
@@ -194,7 +196,9 @@ export function createMap(
 	const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
 	const ctx = overlay.getContext("2d")!;
 	const scene = new T.Scene();
-	const camera = new T.PerspectiveCamera(20, 1, 0.1, 150);
+	const perspective = new T.PerspectiveCamera(20, 1, 0.1, 150);
+	const ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 150);
+	let camera: T.PerspectiveCamera | T.OrthographicCamera = perspective;
 	let frame = initial,
 		width = 0,
 		height = 0;
@@ -207,16 +211,35 @@ export function createMap(
 	board.texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 	coverage.texture.generateMipmaps = true;
 	coverage.texture.minFilter = T.LinearMipmapLinearFilter;
+	// Upload only the endpoints of an interval. The GPU mixes the printed
+	// base and evidence mask without rasterizing either texture on each tick.
+	const pendingBoard = { value: board.texture };
+	const phase = { value: 0 };
+	const reveal = { value: 1 };
+	let priorMask: SurfaceTexture | undefined;
+	let followingBoard: SurfaceTexture | undefined;
 	const base = new T.Mesh(
 		new T.PlaneGeometry(W, D).rotateX(-Math.PI / 2),
-		new T.MeshBasicMaterial({ map: board.texture }),
+		new T.ShaderMaterial({
+			uniforms: { board: { value: board.texture }, pendingBoard, phase },
+			vertexShader: `varying vec2 coord;
+				void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+			fragmentShader: baseShader,
+		}),
 	);
 	scene.add(base);
 	const uniforms = {
+		paired: { value: false },
+		comparison: {
+			value: comparisonStops.map((rgb) => new T.Vector3().fromArray(rgb).multiplyScalar(1 / 255)),
+		},
 		contours: { value: false },
 		strict: { value: false },
 		reference: { value: -1 },
 		coverage: { value: coverage.texture },
+		pendingMask: { value: coverage.texture },
+		phase,
+		reveal,
 		pigments: {
 			value: spectrum.map((rgb) => new T.Vector3().fromArray(rgb).multiplyScalar(1 / 255)),
 		},
@@ -224,6 +247,7 @@ export function createMap(
 	const surfaceMesh = new T.Mesh(
 		new T.BufferGeometry(),
 		new T.ShaderMaterial({
+			defines: { TERRAIN: 1 },
 			vertexShader,
 			fragmentShader,
 			uniforms,
@@ -233,7 +257,9 @@ export function createMap(
 		}),
 	);
 	surfaceMesh.renderOrder = 1;
-	scene.add(surfaceMesh);
+	const upper = new T.Group();
+	upper.add(surfaceMesh);
+	scene.add(upper);
 	const pedestal = new T.Mesh(
 		new T.BoxGeometry(W, 0.33, D),
 		new T.ShaderMaterial({
@@ -245,7 +271,8 @@ export function createMap(
         float top=smoothstep(-.165,.165,world.y);
         vec3 body=mix(vec3(.098,.154,.157),vec3(.31,.391,.391),top);
         body*=.80+.2*abs(slope.z);
-        body=mix(body,vec3(.84,.87,.82),smoothstep(.133,.15,world.y));
+        body=mix(body,vec3(.89,.90,.82),smoothstep(.132,.15,world.y));
+        body+=.045*(1.-smoothstep(.0,.025,abs(world.y-.013)));
         if(abs(world.y+.09)<.009)body*=.66;
         gl_FragColor=vec4(body,1.);
       }`,
@@ -309,59 +336,74 @@ export function createMap(
 			depthWrite: false,
 		}),
 	);
-	plane.add(lines(gridLines, 0x5d706f, 0.28), outline);
+	const grid = lines(gridLines, 0x5d706f, 0.28);
+	plane.add(grid, outline);
 	plane.renderOrder = 2;
 	const guides = lines(guideLines, 0x636f68, 0.29);
-	scene.add(plane, guides);
-	const cubeGeometry = new T.BoxGeometry(1, 1, 1);
-	const cubeMaterial = new T.MeshStandardMaterial({ roughness: 0.78 });
-	const cube = new T.Object3D();
-	const color = new T.Color();
-	let columns = new T.InstancedMesh(cubeGeometry, cubeMaterial, Math.max(1, initial.cells.length));
-	const indices: number[] = [];
+	upper.add(plane);
+	guides.frustumCulled = false;
+	scene.add(guides);
+	const cubeMaterial = blockMaterial();
+	let columns = new T.InstancedMesh(
+		blockGeometry(initial.cells.length),
+		cubeMaterial,
+		Math.max(1, initial.cells.length),
+	);
+	const indices: number[] = [],
+		heights: number[] = [],
+		fills: number[] = [];
+	let blocks: ReturnType<typeof blockState> = [];
 	scene.add(columns);
-	const sun = new T.DirectionalLight(0xfffcf9, 2);
-	sun.position.set(-4, 12, 6);
-	scene.add(new T.AmbientLight(0xe2f5ff, 1.8), sun);
-	const useColumns = () => frame.mode === "columns" && !frame.baseOnly;
-	const useContours = () => frame.mode === "contours" && !frame.baseOnly;
-	const topLevel = () => (frame.delta ? 0.5 : 0);
-	const heightFor = (value: number) => levelFor(value, frame.delta) * (useColumns() ? 2.25 : H);
-	const gap = () =>
-		frame.baseOnly || useColumns() ? 0 : useContours() ? 0.02 : 3.75 * frame.separation;
+	const blocksOnly = () => frame.mode === "columns" || frame.baseOnly;
+	const overhead = () => frame.overhead;
+	const useContours = () => frame.mode === "contours";
+	const layered = () => frame.mode === "terrain" && !frame.baseOnly;
+	// Fit the stack on wide screens with a lower camera angle. Keep both
+	// layers on the same projection, independent of the slider positions.
+	const displayPitch = () =>
+		layered() && !overhead()
+			? Math.atan(Math.tan(view.pitch) * clamp((0.49 * height) / width, 0.2, 0.66))
+			: view.pitch;
+	const heightFor = (value: number) => levelFor(value, frame.delta) * H;
+	// The two views share one orthographic board. Lift only the surface, never
+	// rescale individual blocks to make room for the second layer.
+	const gap = () => (layered() ? blockHeight : useContours() ? 0.02 : 0);
+	let reliefScale = 1;
+	function positionSurface(progress: number) {
+		reveal.value = progress;
+		const baseline = frame.reference ?? (frame.delta ? 0 : 0.5);
+		const pose = reliefTransform(progress, heightFor(baseline), reliefScale, gap());
+		surfaceMesh.scale.y = pose.scale;
+		surfaceMesh.position.y = pose.offset;
+	}
+	function positionReference(value: number | null, opacity = 1) {
+		const show = value !== null && frame.plane && layered();
+		uniforms.reference.value = show ? levelFor(value, frame.delta) : -1;
+		plane.position.y = gap() + heightFor(value ?? 0) * reliefScale;
+
+		guides.material.opacity = 0.29 * opacity;
+		plane.material.opacity = 0.135 * opacity;
+		grid.material.opacity = 0.28 * opacity;
+		outline.material.opacity = 0.82 * opacity;
+	}
 	const active = (c: Cell) =>
 		c.value !== null && c.status !== "unknown" && !(frame.strict && c.status === "estimated");
-	const useBase = () => frame.baseOnly || (!columns.visible && !surfaceMesh.visible);
 	function updateColumns() {
 		if (columns.instanceMatrix.count < frame.cells.length) {
 			scene.remove(columns);
+			columns.geometry.dispose();
 			columns.dispose();
-			columns = new T.InstancedMesh(cubeGeometry, cubeMaterial, frame.cells.length);
+			columns = new T.InstancedMesh(
+				blockGeometry(frame.cells.length),
+				cubeMaterial,
+				frame.cells.length,
+			);
 			scene.add(columns);
 		}
-		indices.length = 0;
-		for (const [i, c] of frame.cells.entries()) {
-			if (!active(c)) continue;
-			const start = topLevel() * 2.25,
-				end = heightFor(c.value!);
-			const w = W * c.w,
-				h = D * c.h;
-			cube.scale.set(
-				w - Math.min(w * 0.055, 0.075),
-				Math.max(0.023, Math.abs(end - start)),
-				h - Math.min(h * 0.055, 0.055),
-			);
-			cube.position.set(centerX(c), (end + start) / 2, centerZ(c));
-			cube.updateMatrix();
-			columns.setMatrixAt(indices.length, cube.matrix);
-			columns.setColorAt(indices.length, color.set(cellPaint(c.value, c.status, frame.delta).fill));
-			indices.push(i);
-		}
-		columns.count = indices.length;
-		columns.instanceMatrix.needsUpdate = true;
-		if (columns.instanceColor) columns.instanceColor.needsUpdate = true;
-		columns.computeBoundingSphere();
-		columns.visible = !!columns.count;
+
+		blocks = blockState(frame, frame.cells);
+		placeBlocks(columns, frame.cells, W, D, indices, heights, blocks, blocks, 1, undefined, fills);
+		columns.visible = true;
 	}
 	let mesh: Lattice | undefined;
 	let areas: Region[] = [];
@@ -380,24 +422,29 @@ export function createMap(
 			"position",
 			new T.BufferAttribute(vertices, 3).setUsage(T.DynamicDrawUsage),
 		);
+		geometry.setAttribute("movement", new T.BufferAttribute(new Float32Array(mesh.u.length), 1));
 		surfaceMesh.geometry = geometry;
 	}
 	const ray = new T.Raycaster();
 	const scratch = new T.Vector3();
-	function project(x: number, y: number, z: number) {
-		scratch.set(x, y, z).multiply(scene.scale).project(camera);
+	function project(x: number, y: number, z: number, onSurface = false) {
+		scratch.set(x, y, z);
+		if (onSurface) scratch.add(upper.position);
+		scratch.multiply(scene.scale).project(camera);
 		return [((scratch.x + 1) * width) / 2, ((1 - scratch.y) * height) / 2] as const;
+	}
+	function tileHeight(i: number) {
+		return columns.visible ? (heights[i] ?? 0) : 0;
+	}
+	function tileAnchor(i: number) {
+		const c = frame.cells[i]!;
+		return project(centerX(c), tileHeight(i), centerZ(c));
 	}
 	function anchor(i: number) {
 		const c = frame.cells[i]!;
-		const elevation =
-			surfaceMesh.visible && mesh && active(c)
-				? surfaceMesh.geometry.getAttribute("position").getY(mesh.first + i) * surfaceMesh.scale.y +
-					gap()
-				: columns.visible && active(c)
-					? Math.max(topLevel() * 2.25, heightFor(c.value!))
-					: 0;
-		return project(centerX(c), elevation, centerZ(c));
+		if (!surfaceMesh.visible || !mesh || !active(c)) return tileAnchor(i);
+		const y = surfaceMesh.geometry.getAttribute("position").getY(mesh.first + i);
+		return project(centerX(c), y * surfaceMesh.scale.y + surfaceMesh.position.y, centerZ(c), true);
 	}
 	type Box = { x: number; y: number; w: number; h: number };
 	const placed: Box[] = [];
@@ -451,6 +498,7 @@ export function createMap(
 	}
 	function label(i: number, highlight: boolean, low = false) {
 		const c = frame.cells[i]!;
+		if (!highlight && layered() && !(fills[i]! > 0.6)) return false;
 		const [x, y] = anchor(i);
 		if (x < 0 || y < 0 || x > width || y > height) return false;
 		const font = capturing ? 14 : width < 650 ? 11 : 12.5;
@@ -461,7 +509,7 @@ export function createMap(
 		const nw = ctx.measureText(name).width,
 			w = nw + vw + 30;
 		const side = x < width * 0.5 ? -1 : 1;
-		const margin = capturing ? 24 : 5;
+		const margin = capturing ? 24 : width > 980 ? 76 : width > 760 ? 62 : 5;
 		const lx = (offset: number) =>
 			clamp(x + offset - (offset > 0 ? 0 : offset === 0 ? w / 2 : w), margin, width - w - margin);
 		const candidates = (highlight || width < 560 ? [0] : [26 * side, -26 * side, 0]).map(
@@ -518,7 +566,7 @@ export function createMap(
 	}
 	function marker(i: number) {
 		const c = frame.cells[i]!;
-		const [x, y] = project(centerX(c), 0, centerZ(c));
+		const [x, y] = tileAnchor(i);
 		const [u, v] = anchor(i);
 		if (surfaceMesh.visible && !useContours() && active(c)) {
 			ctx.setLineDash([3, 4]);
@@ -526,36 +574,69 @@ export function createMap(
 			ctx.setLineDash([]);
 			pin(x, y, 3.5);
 		}
-		if (useBase() || useContours() || !active(c) || (!useColumns() && view.pitch < 0.66)) {
-			ctx.beginPath();
-			const left = (c.x - 0.5) * W,
-				top = (c.y - 0.5) * D;
-			for (const [a, b] of [
-				[0, 0],
-				[1, 0],
-				[1, 1],
-				[0, 1],
-			] as const)
-				ctx.lineTo(...project(left + a * c.w * W, 0, top + b * c.h * D));
-			ctx.closePath();
-			ctx.lineWidth = 3;
-			ctx.strokeStyle = "#ffffffe0";
-			ctx.stroke();
-			ctx.lineWidth = 1.5;
-			ctx.strokeStyle = "#263836";
-			ctx.stroke();
-			ctx.lineWidth = 1;
-		}
+		const topHeight = tileHeight(i);
+		ctx.beginPath();
+		const left = (c.x - 0.5) * W,
+			top = (c.y - 0.5) * D;
+		for (const [a, b] of [
+			[0, 0],
+			[1, 0],
+			[1, 1],
+			[0, 1],
+		] as const)
+			ctx.lineTo(...project(left + a * c.w * W, topHeight, top + b * c.h * D));
+		ctx.closePath();
+		ctx.lineWidth = 3;
+		ctx.strokeStyle = "#ffffffe0";
+		ctx.stroke();
+		ctx.lineWidth = 1.5;
+		ctx.strokeStyle = "#263836";
+		ctx.stroke();
+		ctx.lineWidth = 1;
 		label(i, true);
 	}
 	// Screen-space labels stay sharp at high zoom. Very small rectangles simply
 	// expose their names on hover, touch or keyboard-driven focus.
 	function topLabels(selected: number) {
-		if (view.pitch < 0.57) return;
+		const angle = displayPitch();
+		if (angle < 0.22) return;
 		const contour = useContours();
-		const pitch = Math.sin(view.pitch);
+		const pitch = Math.sin(angle);
 		const unit = (height * view.zoom) / span;
-		const overview = areas.length > 0 && (W * unit) / Math.sqrt(frame.cells.length) < 91;
+		// Text is painted on top of WebGL. When the layers overlap, reserve
+		// the projected footprint of the relief before labeling the blocks.
+		const [cx, cy] = project(0, gap(), 0, true);
+		const cos = Math.abs(Math.cos(view.yaw));
+		const sin = Math.abs(Math.sin(view.yaw));
+		const depth = D * scene.scale.z;
+		const halfWidth = ((W * cos + depth * sin) * unit) / 2;
+		const front = cy + ((W * sin + depth * cos) * pitch * unit) / 2;
+		const obscured = (x: number, y: number, w: number, h: number) =>
+			layered() && surfaceMesh.visible && y - h / 2 < front && Math.abs(x - cx) < halfWidth + w / 2;
+		const overview =
+			areas.length > 0 &&
+			(angle < 0.24 ||
+				(W * unit) / Math.sqrt(frame.cells.length) < (contour ? 91 : 38) ||
+				(!contour && (D * scene.scale.z * unit * pitch) / Math.sqrt(frame.cells.length) < 18));
+		if (!contour && !overview) {
+			blockLabels(
+				ctx,
+				frame,
+				heights,
+				fills,
+				tileAnchor,
+				width,
+				height,
+				{ pitch: angle, yaw: view.yaw },
+				W * unit,
+				D * scene.scale.z * unit,
+				scene.scale.y * unit,
+				fontFamily,
+				selected,
+				obscured,
+			);
+			return;
+		}
 		const font = width < 650 ? 10 : overview ? 13 : 11.5;
 		ctx.font = "650 " + font + "px " + fontFamily;
 		ctx.textAlign = "center";
@@ -570,17 +651,30 @@ export function createMap(
 		}
 		if (overview) {
 			for (const area of areas) {
-				const room = area.w * W * unit - 14;
+				let sum = 0,
+					count = 0;
+				if (columns.visible) {
+					for (let i = 0; i < frame.cells.length; i++) {
+						const c = frame.cells[i]!;
+						if (c.group !== area.name || !active(c) || !(fills[i]! > 0.55)) continue;
+						sum += tileHeight(i);
+						count++;
+					}
+					if (!count) continue;
+				}
+				const room = area.w * W * unit - (width < 590 ? 0 : 8);
 				const roomY = area.h * D * unit * scene.scale.z * pitch;
-				if (room < 46 || roomY < font * 2.1) continue;
+				if (room < 40 || roomY < font * 1.85) continue;
 				const [x, y] = project(
 					(area.x + area.w / 2 - 0.5) * W,
-					useColumns() ? 1.8 : 0,
+					count ? sum / count : 0,
 					(area.y + area.h / 2 - 0.5) * D,
 				);
 				const msg = fit(area.name, room);
+				if (!contour && msg.length < 3 && msg !== area.name) continue;
 				const w = ctx.measureText(msg).width + 10,
 					h = font + 8;
+				if (obscured(x, y, w, h)) continue;
 				const box = { x: x - w / 2, y: y - h / 2, w, h };
 				if (!available(box)) continue;
 				placed.push(box);
@@ -590,7 +684,7 @@ export function createMap(
 		}
 		for (let i = 0; i < frame.cells.length; i++) {
 			const c = frame.cells[i]!;
-			if (i === selected || (!useBase() && !active(c))) continue;
+			if (i === selected || !active(c)) continue;
 			const [x, y] = anchor(i);
 			if (x < 0 || x > width || y < 0 || y > height) continue;
 			const spanX = c.w * W * unit;
@@ -598,11 +692,11 @@ export function createMap(
 			if (spanX < 44 || spanY < 14 || (contour && (spanX < 98 || spanY < 40))) continue;
 			const room = Math.min(spanX * 0.84, 260);
 			const value = readout(c);
-			const scoreOnly = useColumns() && (spanX < 98 || spanY < font * 3.6);
-			const showScore = !useBase() && (spanY > font * 3.35 || scoreOnly);
+
+			const showScore = spanY > font * 3.35;
 			const lines: string[] = [];
 			const firstLine = fit(c.name, room);
-			if (!scoreOnly) {
+			{
 				const split = firstLine.lastIndexOf(" ");
 				const end =
 					split > 2
@@ -625,23 +719,13 @@ export function createMap(
 			const boxH = lineH * (lines.length + Number(showScore)) + 4;
 			const box = { x: x - boxW / 2, y: y - boxH / 2, w: boxW, h: boxH };
 			if (!available(box, contour ? 18 : 2)) continue;
-			if (columns.visible && indices.length < 100) {
-				// Hide a label if a taller column would cover its text.
-				const visible = (yy: number) => {
-					ray.setFromCamera(new T.Vector2((2 * x) / width - 1, 1 - (2 * yy) / height), camera);
-					const hit = ray.intersectObject(columns, false)[0];
-					return hit?.instanceId !== undefined && indices[hit.instanceId] === i;
-				};
-				if (!visible(y - boxH * 0.37) || !visible(y + boxH * 0.37)) continue;
-			}
 			placed.push(box);
-			if (contour) {
-				ctx.fillStyle = "rgba(255,254,247,.84)";
-				ctx.beginPath();
-				ctx.roundRect(box.x, box.y, box.w, box.h, 2);
-				ctx.fill();
-				ctx.fillStyle = "#213436";
-			} else ctx.fillStyle = cellPaint(active(c) ? c.value : null, c.status, frame.delta).ink;
+			ctx.fillStyle = "rgba(255,254,247,.84)";
+			ctx.beginPath();
+			ctx.roundRect(box.x, box.y, box.w, box.h, 2);
+			ctx.fill();
+			ctx.fillStyle = "#213436";
+
 			let yy = box.y + lineH / 2 + 2;
 			for (const line of lines) {
 				ctx.fillText(line, x, yy);
@@ -662,13 +746,13 @@ export function createMap(
 			Math.abs(view.yaw - home.yaw) > 0.43
 		)
 			return;
-		const [x, y] = project(right, plane.position.y, bottom);
+		const [x, y] = project(right, plane.position.y, bottom, true);
 		ctx.textAlign = "right";
 		ctx.textBaseline = "middle";
 		ctx.font = (capturing ? "670 14px " : width < 590 ? "650 11px " : "650 12px ") + fontFamily;
 		const message = fit(frame.referenceLabel, Math.min(width * 0.5, 235));
 		const w = ctx.measureText(message).width + 13;
-		const inset = width < 590 ? 12 : 70;
+		const inset = width < 590 ? 12 : 78;
 		const box = { x: clamp(x + 4 - w, 7, width - inset - w), y: y + 22, w, h: 24 };
 		if (!available(box)) return;
 		placed.push(box);
@@ -680,17 +764,88 @@ export function createMap(
 		ctx.fillStyle = "#3b5350";
 		ctx.fillText(message, box.x + w - 6, box.y + 12);
 	}
+	// A single arrival can be hard to spot on a large atlas. Use the empty
+	// margin beside that batch, never the map itself, for its record date.
+	let batch: { x: number; z: number; title: string; counts: string; alpha: number } | undefined;
+	function updateBatch(cells: Cell[]) {
+		const label = frame.arrivalLabel;
+		if (!label || !cells.length || !frame.playing || !blocksOnly()) return;
+		const first = cells[0]!;
+		const measured = cells.filter((c) => c.status === "measured").length;
+		const estimated = cells.length - measured;
+		batch = {
+			x: cells.reduce((n, c) => n + centerX(c), 0) / cells.length,
+			z: cells.reduce((n, c) => n + centerZ(c), 0) / cells.length,
+			title:
+				cells.length === 1
+					? first.name
+					: cells.every((c) => c.group === first.group)
+						? first.group
+						: "",
+			counts: [
+				measured ? label.measured + " +" + measured : "",
+				estimated ? label.estimated + " +" + estimated : "",
+			]
+				.filter(Boolean)
+				.join("  ·  "),
+			alpha: 0,
+		};
+	}
+	function arrivalLabel() {
+		if (
+			!batch ||
+			!frame.arrivalLabel ||
+			!batch.alpha ||
+			capturing ||
+			view.zoom !== 1 ||
+			view.panX ||
+			view.panY ||
+			Math.abs(view.yaw) > 0.08
+		)
+			return;
+		const left = batch.x < 0;
+		const edge = project(left ? -W / 2 : W / 2, 0, batch.z)[0];
+		const room = (left ? edge - 46 : width - edge - 90) - 56;
+		if (room < 112) return;
+		const y = clamp(project(batch.x, 1.2, batch.z)[1], 62, height - 62);
+		const sign = left ? -1 : 1;
+		const x = edge + 56 * sign;
+		ctx.save();
+		ctx.globalAlpha = batch.alpha;
+		ctx.textAlign = left ? "right" : "left";
+		ctx.textBaseline = "middle";
+		line(edge + 13 * sign, y, edge + 44 * sign, y, "#637773");
+		pin(edge + 13 * sign, y, 3.5);
+		ctx.font = "620 12px " + fontFamily;
+		ctx.fillStyle = "#576f69";
+		ctx.fillText(frame.arrivalLabel.date.replaceAll("-", "."), x, y - (batch.title ? 22 : 18));
+		ctx.font = "750 16px " + fontFamily;
+		ctx.fillStyle = "#1a3533";
+		if (batch.title) ctx.fillText(fit(batch.title, room), x, y);
+		ctx.font = "720 14px " + fontFamily;
+		ctx.fillStyle = "#18685d";
+		ctx.fillText(fit(batch.counts, room), x, y + (batch.title ? 23 : 5));
+		ctx.restore();
+	}
 	let peaks: number[] = [];
 	function annotate() {
 		ctx.clearRect(0, 0, width, height);
 		placed.length = 0;
 		const selected = hover !== -1 ? hover : (frame.selected ?? -1);
-		if (frame.cells[selected]) marker(selected);
-		if (useColumns() || useContours() || useBase()) {
-			topLabels(selected);
-			return;
+		ctx.globalAlpha = 1;
+		topLabels(selected);
+		if (selected >= 0 && frame.cells[selected]) marker(selected);
+		else if (blocksOnly()) arrivalLabel();
+		if (layered()) {
+			ctx.globalAlpha = ease((reveal.value - 0.6) / 0.38);
+			if (ctx.globalAlpha > 0) {
+				referenceLabel();
+				peakLabels(selected);
+			}
+			ctx.globalAlpha = 1;
 		}
-		referenceLabel();
+	}
+	function peakLabels(selected: number) {
 		if (
 			selected >= 0 ||
 			!surfaceMesh.visible ||
@@ -702,6 +857,7 @@ export function createMap(
 		const max = width < 590 ? 1 : height < 420 || width < 980 ? 2 : 3;
 		const anchors: number[] = [];
 		const shown = new Set<string>();
+		const groups = new Set<string>();
 		// Give both sides of the reference a callout, even if the low end
 		// is estimated. Use distinct measured results for the other spots.
 		const low = peaks.at(-1);
@@ -714,12 +870,17 @@ export function createMap(
 		highlights: for (let pass = 0; pass < 3; pass++)
 			for (const i of peaks) {
 				const c = frame.cells[i]!;
-				if ((pass === 0 && c.status !== "measured") || (pass < 2 && shown.has(c.display))) continue;
+				if (
+					(pass === 0 && (c.status !== "measured" || groups.has(c.group))) ||
+					(pass < 2 && shown.has(c.display))
+				)
+					continue;
 				const [x] = anchor(i);
-				if (anchors.some((p) => Math.abs(p - x) < Math.min(width / 7, 123))) continue;
+				if (anchors.some((p) => Math.abs(p - x) < Math.min(width / 7, 145))) continue;
 				if (label(i, false)) {
 					anchors.push(x);
 					shown.add(c.display);
+					groups.add(c.group);
 					if (
 						anchors.length === 1 &&
 						(max > 1 || height > 350) &&
@@ -729,6 +890,7 @@ export function createMap(
 					) {
 						anchors.push(anchor(low)[0]);
 						shown.add(frame.cells[low]!.display);
+						groups.add(frame.cells[low]!.group);
 					}
 				}
 				if (anchors.length >= max) break highlights;
@@ -737,46 +899,99 @@ export function createMap(
 	let span = 1;
 	function resetView() {
 		Object.assign(view, home);
-		if (useContours()) {
+		if (useContours() || overhead()) {
 			view.yaw = 0;
 			view.pitch = Math.PI / 2 - 0.00001;
-		} else if (useBase() || useColumns()) view.pitch = useColumns() ? 1.04 : 1.09;
+		}
 		hover = -1;
 	}
 	function draw() {
 		if (!width || !height) return;
-		const { pitch, yaw } = view;
-		const tall = clamp(height / width, 0.5, 1.35);
-		const single = useBase() || useContours();
-		scene.scale.set(
-			1,
-			1 + (tall - 0.5) * 0.94,
-			(useColumns() ? 1.28 : single ? 1.36 : 1) + (tall - 0.5) * 0.57,
+		const { yaw } = view;
+		const pitch = displayPitch();
+		const aspect = height / width;
+		const tall = clamp(aspect, 0.5, 1.35);
+		const single = useContours();
+
+		const room =
+			width -
+			(capturing ? 48 : width < 761 ? 28 : width < 1120 ? 130 : Math.max(158, width * 0.119));
+		// Fit both the face and its edge in the viewport. The same proportions
+		// apply on every date, including the first sparse frame.
+		// Keep the poster proportions in a wide window. A narrow screen
+		// can deepen the board as far as a square without stretching it more.
+		const depthScale = clamp(
+			((height * 0.95 * W) / room - (overhead() ? 0 : 1.55)) / (D * (overhead() ? 1 : 0.88)),
+			W / (clamp(1.39 + (590 - height) * 0.0014, 1.39, 1.65) * D),
+			W / D,
 		);
-		const reliefHeight = H * surfaceMesh.scale.y;
-		const focus =
-			(single ? -0.17 : useColumns() ? 0.94 : (gap() + reliefHeight) / 2 - 0.28) * scene.scale.y;
+		const across = W * Math.abs(Math.cos(yaw)) + D * depthScale * Math.abs(Math.sin(yaw));
+		const depth = W * Math.abs(Math.sin(yaw)) + D * depthScale * Math.abs(Math.cos(yaw));
 		const distance = 52;
-		const depth = W * Math.abs(Math.sin(yaw)) + D * scene.scale.z * Math.abs(Math.cos(yaw));
-		const vertical =
-			(single ? 0.41 : useColumns() ? 2.56 : reliefHeight + 0.65 + gap()) * scene.scale.y;
-		const bounds = (depth * Math.sin(pitch) + vertical * Math.cos(pitch)) * 1.095;
-		const minSpan = single
-			? useContours()
-				? 11.2
-				: 13
-			: useColumns()
-				? 12.65
-				: 5.3 + reliefHeight + gap();
-		span = Math.max(bounds, minSpan, ((width < 760 ? 22.7 : 24) * height) / width);
-		camera.aspect = width / height;
-		camera.fov = (2 * Math.atan(span / (2 * distance * view.zoom)) * 180) / Math.PI;
+		let side = 0,
+			rise = 0;
+		upper.position.set(0, 0, 0);
+		let focus: number;
+		if (!single) {
+			scene.scale.set(1, width < 761 ? 1.06 : 0.77, depthScale);
+			const dy = Math.cos(pitch) * scene.scale.y;
+			const footprint = depth * Math.sin(pitch);
+			// Translate the upper group in the camera plane. This also works
+			// looking straight down, with no division by cos(pitch).
+			if (layered()) {
+				side = (across * frame.offset) / 100;
+				// The relief already sits above the blocks in world space.
+				// Account for that lift when spacing their projected faces.
+				rise = Math.max(0.8, footprint + 0.95 - 2.2 * dy) * frame.separation;
+				const offset = upper.position;
+				offset
+					.set(
+						side * Math.cos(yaw) - rise * Math.sin(yaw) * Math.sin(pitch),
+						rise * Math.cos(pitch),
+						-side * Math.sin(yaw) - rise * Math.cos(yaw) * Math.sin(pitch),
+					)
+					.divide(scene.scale);
+				const ends = guides.geometry.getAttribute("position");
+				for (let i = 1; i < ends.count; i += 2)
+					ends.setXYZ(
+						i,
+						ends.getX(i - 1) + offset.x,
+						plane.position.y + offset.y,
+						ends.getZ(i - 1) + offset.z,
+					);
+				ends.needsUpdate = true;
+			}
+			const top = layered() ? blockHeight + H * reliefScale : blockHeight;
+			focus = ((top - 0.34) / 2) * scene.scale.y;
+			span = Math.max(
+				(footprint + (top + 0.34) * dy + rise) * 1.045,
+				((across + Math.abs(side)) * height) / room,
+			);
+			camera = ortho;
+			ortho.top = span / (2 * view.zoom);
+			ortho.bottom = -ortho.top;
+			ortho.right = (ortho.top * width) / height;
+			ortho.left = -ortho.right;
+		} else {
+			scene.scale.set(1, 1 + (tall - 0.5) * 0.94, 1.36 + (tall - 0.5) * 0.62);
+			focus = -0.17 * scene.scale.y;
+			span = Math.max(
+				D * scene.scale.z * 1.095,
+				11.2,
+				((width < 760 ? 23.7 : 24) * height) / width,
+			);
+			camera = perspective;
+			perspective.aspect = width / height;
+			perspective.fov = (2 * Math.atan(span / (2 * distance * view.zoom)) * 180) / Math.PI;
+		}
 		camera.position.set(
 			distance * Math.cos(pitch) * Math.sin(yaw),
 			focus + distance * Math.sin(pitch),
 			distance * Math.cos(pitch) * Math.cos(yaw),
 		);
 		camera.lookAt(0, focus, 0);
+		camera.translateX(side / 2);
+		camera.translateY(rise / 2);
 		if (view.panX || view.panY)
 			camera.setViewOffset(width, height, -view.panX, -view.panY, width, height);
 		else camera.clearViewOffset();
@@ -788,13 +1003,18 @@ export function createMap(
 	let settle: (() => void) | undefined;
 	let initialized = false;
 	const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-	function moveSurface(values: Float32Array, animate: boolean) {
+	function moveSurface(
+		values: Float32Array,
+		animate: boolean,
+		entering: boolean,
+		keepBase: boolean,
+	) {
 		const pos = surfaceMesh.geometry.getAttribute("position");
 		const previous = animate ? Float32Array.from(values, (_, i) => pos.getY(i)) : null;
 		const start = performance.now();
 		function tick(now = performance.now()) {
 			const f = previous ? clamp((now - start) / 250, 0, 1) : 1;
-			const eased = f * f * (3 - 2 * f);
+			const eased = ease(f);
 			for (let i = 0; i < pos.count; i++) {
 				const target = heightFor(values[i]!);
 				pos.setY(i, previous ? T.MathUtils.lerp(previous[i]!, target, eased) : target);
@@ -802,6 +1022,10 @@ export function createMap(
 			pos.needsUpdate = true;
 			surfaceMesh.geometry.computeVertexNormals();
 			surfaceMesh.geometry.computeBoundingSphere();
+			if (entering) {
+				enter(keepBase);
+				return;
+			}
 			draw();
 			if (f < 1) transition = requestAnimationFrame(tick);
 			else settle = undefined;
@@ -814,12 +1038,138 @@ export function createMap(
 		};
 		tick();
 	}
+	// Presentation only. Frame.cells and all date queries stay at the last
+	// observed endpoint. A pause, navigation or export settles to that endpoint.
+	let animation: { target: Cell[] | null; paint: (part: number) => void } | undefined;
+	function preparePreview(target: Cell[] | null, previous?: Cell[]) {
+		const cells = frame.cells;
+		const { start, added, end } = intervalCells(cells, target ?? cells, previous);
+		const after = columns.visible && end !== cells ? blockState(frame, end) : blocks;
+		if (start !== cells) updateBatch(cells.filter((_, i) => added[i]));
+		function paintTiles(part: number) {
+			if (batch) batch.alpha = ease(part / 0.14) * ease((1 - part) / 0.14);
+			placeBlocks(
+				columns,
+				cells,
+				W,
+				D,
+				indices,
+				heights,
+				target ? blocks : null,
+				after,
+				part,
+				added,
+				fills,
+			);
+		}
+		if (blocksOnly()) return paintTiles;
+		if (!target && layered()) {
+			return (part: number) => {
+				const shape = opening(part);
+				paintTiles(shape.blocks);
+				positionReference(frame.reference, shape.plane);
+				positionSurface(shape.reveal);
+			};
+		}
+		// Only the incoming footprints differ between the two masks.
+		// The normal coverage texture already contains the selected day.
+		const before = target ? start : cells.map((c) => ({ ...c, value: null }));
+		if (before !== cells) {
+			priorMask ??= newTexture(1024, 512);
+			drawCoverage({ ...frame, cells: before }, priorMask);
+			uniforms.coverage.value = priorMask.texture;
+		}
+		if (useContours()) {
+			if (!followingBoard) {
+				followingBoard = newTexture(2048, 1024);
+				followingBoard.texture.colorSpace = T.SRGBColorSpace;
+				followingBoard.texture.anisotropy = board.texture.anisotropy;
+			}
+			if (before !== cells) drawBase({ ...frame, cells: before }, board, areas);
+			drawBase({ ...frame, cells: end }, followingBoard, areas);
+			pendingBoard.value = followingBoard.texture;
+		}
+		const pos = surfaceMesh.geometry.getAttribute("position");
+		const initial = mesh && start !== cells ? interpolate(mesh, start, frame.strict) : null;
+		const final = mesh && end !== cells ? interpolate(mesh, end, frame.strict) : null;
+		const current =
+			initial || final ? Float32Array.from({ length: pos.count }, (_, i) => pos.getY(i)) : null;
+		if (layered()) {
+			// Brighten the contours of changing slopes only, once per interval.
+			const movement = surfaceMesh.geometry.getAttribute("movement");
+			for (let i = 0; i < movement.count; i++) {
+				const diff = final && current ? Math.abs(heightFor(final[i]!) - current[i]!) / H : 0;
+				movement.setX(i, diff);
+			}
+			movement.needsUpdate = true;
+		}
+		const mean = (set: Cell[]) =>
+			frame.meanPlane && set !== cells ? inventory(set).cellMean : frame.reference;
+		const fromMean = mean(start),
+			toMean = mean(end);
+		return (part: number) => {
+			const t = ease(part);
+			if (columns.visible) paintTiles(part);
+			if (frame.meanPlane && fromMean != null && toMean != null && frame.reference !== null)
+				positionReference(
+					T.MathUtils.lerp(T.MathUtils.lerp(fromMean, frame.reference, t), toMean, t),
+				);
+			phase.value = t;
+			if (current) {
+				for (let i = 0; i < pos.count; i++) {
+					const y = current[i]!;
+					const a = initial ? T.MathUtils.lerp(heightFor(initial[i]!), y, t) : y;
+					pos.setY(i, final ? T.MathUtils.lerp(a, heightFor(final[i]!), t) : a);
+				}
+				pos.needsUpdate = true;
+				surfaceMesh.geometry.computeVertexNormals();
+			}
+		};
+	}
+	function preview(target: Cell[] | null, part: number, previous?: Cell[]) {
+		if (!initialized || !frame.playing || !frame.smooth) return;
+		if (!animation || animation.target !== target) {
+			animation = { target, paint: preparePreview(target, previous) };
+		}
+		animation.paint(part);
+		draw();
+	}
+	function enter(keepBase = false) {
+		const paint = keepBase
+			? (part: number) => {
+					const shape = opening(part);
+					positionReference(frame.reference, shape.plane);
+					positionSurface(shape.reveal);
+				}
+			: preparePreview(null);
+		const duration = layered() ? terrainIntroMs : 950;
+		const start = performance.now();
+		function tick(now: number) {
+			const part = clamp((now - start) / duration, 0, 1);
+			paint(part);
+			draw();
+			if (part < 1) transition = requestAnimationFrame(tick);
+			else settle = undefined;
+		}
+		settle = () => {
+			cancelAnimationFrame(transition);
+			tick(start + duration);
+		};
+		tick(start);
+	}
 	function update(next: Frame) {
 		const before = frame;
 		const layout = !initialized || before.id !== next.id || !sameLayout(before.cells, next.cells);
-		const mode = layout || before.mode !== next.mode || before.baseOnly !== next.baseOnly;
+		const mode =
+			layout ||
+			before.mode !== next.mode ||
+			before.baseOnly !== next.baseOnly ||
+			before.overhead !== next.overhead;
 		const data =
 			mode ||
+			(!!animation && before.cells !== next.cells) ||
+			before.playing !== next.playing ||
+			before.smooth !== next.smooth ||
 			next.strict !== before.strict ||
 			next.delta !== before.delta ||
 			before.cells.some(
@@ -831,11 +1181,13 @@ export function createMap(
 			before.cells.some(
 				(c, i) => c.name !== next.cells[i]!.name || c.group !== next.cells[i]!.group,
 			);
-		const prevBase = useBase();
+
 		const animate =
+			next.smooth !== false &&
+			!before.playing &&
+			!next.playing &&
 			!mode &&
 			!before.baseOnly &&
-			!prevBase &&
 			before.basis === next.basis &&
 			before.strict === next.strict &&
 			before.delta === next.delta &&
@@ -844,30 +1196,34 @@ export function createMap(
 		initialized = true;
 		if (layout) mesh = undefined;
 		if (names) areas = frame.cells.length >= 100 ? regions(frame.cells) : [];
-		if (data || names) drawBase(frame, board, coverage, areas, width < 610);
+		if (names || mode || (data && useContours())) drawBase(frame, board, areas);
+		if (data && !blocksOnly()) drawCoverage(frame, coverage);
+		uniforms.paired.value = frame.mode === "terrain" && frame.cells.some((c) => c.pair);
 		uniforms.strict.value = frame.strict;
 		uniforms.contours.value = useContours();
-		uniforms.reference.value =
-			frame.reference !== null && frame.plane && !frame.baseOnly
-				? levelFor(frame.reference, frame.delta)
-				: -1;
-		surfaceMesh.position.y = gap();
 		// Reduce vertical exaggeration on dense maps without changing the values.
-		surfaceMesh.scale.y = useContours()
-			? 0.008
-			: clamp(4.15 / Math.pow(frame.cells.length, 0.3), 0.5, 1);
-		plane.position.y =
-			gap() + heightFor(frame.reference ?? 0) * (useColumns() ? 1 : surfaceMesh.scale.y);
-		guides.scale.y = plane.position.y;
+		reliefScale = useContours() ? 0.008 : clamp(4.15 / Math.pow(frame.cells.length, 0.3), 0.5, 1);
+		// Moving either layer control must not restart an in-flight tween.
+		if (data || before.plane !== next.plane || before.reference !== next.reference) {
+			positionSurface(data ? 1 : reveal.value);
+			positionReference(frame.reference);
+		}
+		cubeMaterial.uniforms.parity!.value =
+			frame.plane && (frame.delta || frame.cells.some((c) => c.pair)) ? blockMidpoint : -1;
 		let targets: Float32Array | null = null;
 		if (data) {
 			cancelAnimationFrame(transition);
+			animation = undefined;
+			batch = undefined;
+			phase.value = 0;
+			pendingBoard.value = board.texture;
+			uniforms.coverage.value = coverage.texture;
 			settle = undefined;
 			columns.visible = false;
 			surfaceMesh.visible = false;
 			hover = -1;
-			if (useColumns()) updateColumns();
-			else if (!frame.baseOnly && frame.cells.some(active)) {
+			if (!useContours()) updateColumns();
+			if (!blocksOnly() && frame.cells.some(active)) {
 				if (!mesh) prepareMesh();
 				targets = interpolate(mesh!, frame.cells, frame.strict);
 				surfaceMesh.visible = !!targets;
@@ -887,30 +1243,32 @@ export function createMap(
 					});
 			}
 		}
-		plane.visible = !useBase() && !useContours() && uniforms.reference.value >= 0;
-		guides.visible = plane.visible && !useColumns();
-		if (mode || prevBase !== useBase()) resetView();
-		if (before.separation !== frame.separation) {
-			view.zoom = 1;
-			view.panX = 0;
-			view.panY = 0;
-		}
-		if (targets) moveSurface(targets, animate);
+		plane.visible = surfaceMesh.visible && uniforms.reference.value >= 0;
+		guides.visible = plane.visible;
+		const newView =
+			layout || (before.mode === "contours") !== useContours() || before.overhead !== next.overhead;
+		if (newView) resetView();
+
+		const entering =
+			(layout || before.mode !== next.mode) &&
+			frame.smooth !== false &&
+			!reduceMotion.matches &&
+			!frame.playing;
+		if (blocksOnly() && entering && newView) enter();
+		else if (targets) moveSurface(targets, animate, entering && !useContours(), !newView);
 		else draw();
 	}
 	function size(w: number, h: number, dpr: number) {
-		const wasCompact = width < 610;
 		width = w;
 		height = h;
 		if (!width || !height) return;
+		cubeMaterial.uniforms.pixel!.value = dpr;
 		renderer.setDrawingBufferSize(width, height, dpr);
 		overlay.width = width * dpr;
 		overlay.height = height * dpr;
 		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-		if (initialized) {
-			if (wasCompact !== width < 610) drawBase(frame, board, coverage, areas, width < 610);
-			draw();
-		} else update(frame);
+		if (initialized) draw();
+		else update(frame);
 	}
 	function resize() {
 		size(canvas.clientWidth, canvas.clientHeight, Math.min(2, window.devicePixelRatio));
@@ -929,13 +1287,14 @@ export function createMap(
 		);
 		const objects: T.Object3D[] = [base];
 		if (columns.visible) objects.push(columns);
-		if (surfaceMesh.visible) objects.push(surfaceMesh);
+		if (surfaceMesh.visible && reveal.value === 1) objects.push(surfaceMesh);
 		for (const hit of ray.intersectObjects(objects, false)) {
 			if (hit.instanceId != null) return indices[hit.instanceId] ?? -1;
+			const local = hit.object.worldToLocal(hit.point);
 			const i = containingCell(
 				frame.cells,
-				clamp(hit.point.x / W + 0.5, 0, 1),
-				clamp(hit.point.z / scene.scale.z / D + 0.5, 0, 1),
+				clamp(local.x / W + 0.5, 0, 1),
+				clamp(local.z / D + 0.5, 0, 1),
 			);
 			if (i === -1) continue;
 			if (hit.object === surfaceMesh && !active(frame.cells[i]!)) continue;
@@ -967,6 +1326,7 @@ export function createMap(
 		"pointerdown",
 		(e) => {
 			if (e.button !== 0 && e.button !== 2) return;
+			if (reveal.value < 1) settle?.();
 			canvas.setPointerCapture(e.pointerId);
 			pointers.set(e.pointerId, new T.Vector2(e.clientX, e.clientY));
 			dragged = pointers.size > 1 || e.button === 2;
@@ -996,7 +1356,7 @@ export function createMap(
 			const old = pinch();
 			prev.set(e.clientX, e.clientY);
 			canvas.style.cursor = "grabbing";
-			if (pointers.size > 1 || e.shiftKey || e.buttons === 2 || useContours()) {
+			if (pointers.size > 1 || e.shiftKey || e.buttons === 2 || useContours() || overhead()) {
 				pan(view.panX + dx / pointers.size, view.panY + dy / pointers.size);
 				if (old) {
 					const rect = canvas.getBoundingClientRect();
@@ -1047,14 +1407,18 @@ export function createMap(
 		{ passive: false, signal },
 	);
 	return {
+		get introMs() {
+			return layered() ? terrainIntroMs : 1280;
+		},
 		zoom,
 		update,
+		preview,
 		focus(i) {
 			const c = frame.cells[i];
 			if (!c) return;
 			settle?.();
 			resetView();
-			if (!useBase() && !useColumns() && !useContours()) view.pitch = active(c) ? 0.87 : 0.25;
+
 			view.zoom = clamp(0.18 / Math.sqrt(c.w * c.h), 1.3, 10);
 			draw();
 			const [x, y] = anchor(i);
@@ -1104,6 +1468,8 @@ export function createMap(
 			columns.dispose();
 			board.texture.dispose();
 			coverage.texture.dispose();
+			followingBoard?.texture.dispose();
+			priorMask?.texture.dispose();
 			// A second viewer may reuse this canvas and its WebGL context.
 			// Restore texture unpack flags before Three creates placeholder textures.
 			renderer.resetState();

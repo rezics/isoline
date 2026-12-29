@@ -113,7 +113,7 @@
   "table": "Tablisa",
   "terrain": "3D relýef",
   "contours": "Deň beýiklik çyzyklary",
-  "columns": "Sütünler",
+  "columns": "3D Sütünler",
   "view": "Görnüş",
   "base": "Diňe esas",
   "surface": "Üsti görkez",
@@ -169,5 +169,9 @@
   "cellMean": "Bally öýjükleriň ortaça bahasy",
   "snapshot": "Bir pursatdaky ýagdaý",
   "timeSeries": "Wagt hatary",
-  "snapshotNote": "Bu görnüşe bir gezek geçirilen barlaglar hem girýär. Wagt çyzygynda diňe netijeleri yzygiderli hasaba alýan çeşmeler ulanylýar."
+  "snapshotNote": "Bu görnüşe bir gezek geçirilen barlaglar hem girýär. Wagt çyzygynda diňe netijeleri yzygiderli hasaba alýan çeşmeler ulanylýar.",
+  "overhead": "Ýokardan görnüş",
+  "smooth": "Tekiz",
+  "keyframes": "Rekor seneleri",
+  "motionNote": "Diňe animasiýa rekordlaryň arasynda interpolýasiýa edýär. Bahalar soňky synlamada galýar."
 }
