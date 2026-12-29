@@ -160,5 +160,11 @@
   "expert": "Panel pakar",
   "p50": "Median (P50)",
   "p90": "Desil teratas (P90)",
-  "limit": "Had pilihan telah dicapai"
+  "limit": "Had pilihan telah dicapai",
+  "copyPng": "Salin PNG",
+  "pngCopied": "PNG disalin",
+  "copyFailed": "Tidak dapat menyalin ke papan klip.",
+  "imageFailed": "Imej tidak dapat dihasilkan.",
+  "retry": "Cuba lagi",
+  "cellMean": "Min sel yang mempunyai skor"
 }

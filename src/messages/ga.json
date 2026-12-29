@@ -160,5 +160,11 @@
  "expert":"Painéal saineolaithe",
  "p50":"Airmheán (P50)",
  "p90":"An deicíl uachtarach (P90)",
- "limit":"Tá teorainn an roghnúcháin sroichte agat"
+ "limit":"Tá teorainn an roghnúcháin sroichte agat",
+ "copyPng":"Cóipeáil an PNG",
+ "pngCopied":"Cóipeáladh an PNG",
+ "copyFailed":"Níorbh fhéidir cóipeáil chuig an ngearrthaisce.",
+ "imageFailed":"Níorbh fhéidir an íomhá a chruthú.",
+ "retry":"Bain triail eile as",
+ "cellMean":"Meán na gceall a bhfuil scór acu"
 }

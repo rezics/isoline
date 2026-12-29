@@ -160,5 +160,11 @@
   "expert": "Grup d’experts",
   "p50": "Mediana (P50)",
   "p90": "Decil superior (P90)",
-  "limit": "Has arribat al límit de selecció"
+  "limit": "Has arribat al límit de selecció",
+  "copyPng": "Copia el PNG",
+  "pngCopied": "S’ha copiat el PNG",
+  "copyFailed": "No s’ha pogut copiar al porta-retalls.",
+  "imageFailed": "No s’ha pogut crear la imatge.",
+  "retry": "Torna-ho a provar",
+  "cellMean": "Mitjana de les cel·les amb puntuació"
 }

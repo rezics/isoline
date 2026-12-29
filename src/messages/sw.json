@@ -160,5 +160,11 @@
   "expert": "Jopo la wataalamu",
   "p50": "Mediani (P50)",
   "p90": "Sehemu ya kumi ya juu (P90)",
-  "limit": "Umefikia kikomo cha machaguo"
+  "limit": "Umefikia kikomo cha machaguo",
+  "copyPng": "Nakili PNG",
+  "pngCopied": "PNG imenakiliwa",
+  "copyFailed": "Imeshindikana kunakili kwenye ubao wa kunakili.",
+  "imageFailed": "Imeshindikana kuunda picha.",
+  "retry": "Jaribu tena",
+  "cellMean": "Wastani wa visanduku vyenye alama"
 }

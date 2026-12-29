@@ -160,5 +160,11 @@
  "expert":"Expert panel",
  "p50":"Median (P50)",
  "p90":"Top decile (P90)",
- "limit":"Selection limit reached"
+ "limit":"Selection limit reached",
+ "copyPng":"Copy PNG",
+ "pngCopied":"PNG copied",
+ "copyFailed":"Couldn’t copy to the clipboard.",
+ "imageFailed":"Couldn’t create the image.",
+ "retry":"Try again",
+ "cellMean":"Mean of scored cells"
 }

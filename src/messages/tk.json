@@ -160,5 +160,11 @@
   "expert": "Bilermenler topary",
   "p50": "Mediana (P50)",
   "p90": "Ýokarky ondan bir bölek (P90)",
-  "limit": "Saýlap boljak öýjükleriň iň köp sanyna ýetildi"
+  "limit": "Saýlap boljak öýjükleriň iň köp sanyna ýetildi",
+  "copyPng": "PNG-ni göçür",
+  "pngCopied": "PNG göçürildi",
+  "copyFailed": "Alyş-çalyş buferine göçürip bolmady.",
+  "imageFailed": "Suraty döredip bolmady.",
+  "retry": "Gaýtadan synanyş",
+  "cellMean": "Bally öýjükleriň ortaça bahasy"
 }

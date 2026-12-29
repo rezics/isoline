@@ -11,7 +11,7 @@ import {
 	type MapCell,
 	type Query,
 } from "../src/engine";
-import { inventory, present } from "../src/presentation";
+import { inventory, present, referencePlane } from "../src/presentation";
 import type { Text } from "../src/i18n";
 import english from "../src/messages/en.json";
 
@@ -75,6 +75,30 @@ const proxies = map("proxy", [
 const db = database([exams, measure, proxies], []);
 const get = (path: string, overrides: Partial<Query> = {}) =>
 	resolve(db, db.get(path)!, { ...q, ...overrides });
+it("uses each scored cell once for the raw reference and keeps parity in comparisons", () => {
+	const cells = [
+		{ status: "measured", w: 0.6, h: 1, value: 0 },
+		{ status: "estimated", w: 0.1, h: 1, value: 0.8 },
+		{ status: "unknown", w: 0.3, h: 1, value: null },
+	] as const;
+	const { cellMean } = inventory(cells);
+	expect(cellMean).toBe(0.4);
+	expect(referencePlane(cellMean, "raw", false, false, text)).toEqual({
+		reference: 0.4,
+		referenceLabel: "Mean · 40%",
+	});
+	expect(referencePlane(cellMean, "raw", false, true, text)).toEqual({
+		reference: 0.5,
+		referenceLabel: "Scale midpoint · 50%",
+	});
+	for (const family of ["mean", "p50", "p90", "ratio"] as const) {
+		expect(referencePlane(cellMean, family, false, false, text).reference).toBe(0.5);
+		expect(referencePlane(cellMean, family, true, false, text).reference).toBe(0);
+	}
+	expect(referencePlane(0, "raw", false, false, text).reference).toBe(0);
+	expect(inventory([cells[2]]).cellMean).toBeNull();
+	expect(referencePlane(null, "raw", false, false, text).reference).toBeNull();
+});
 it("sorts records, excludes the future and keeps a measured zero", () => {
 	expect(get("exams/0", { date: "2024-12-31" }).score).toBeNull();
 	expect(get("exams/0", { date: "2025-01-01" }).score).toBe(0);

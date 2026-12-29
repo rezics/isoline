@@ -160,5 +160,11 @@
   "expert": "Panel ng mga eksperto",
   "p50": "Median (P50)",
   "p90": "Nangungunang dekilo (P90)",
-  "limit": "Naabot ang limitasyon sa pagpili"
+  "limit": "Naabot ang limitasyon sa pagpili",
+  "copyPng": "Kopyahin ang PNG",
+  "pngCopied": "Nakopya ang PNG",
+  "copyFailed": "Hindi makopya sa clipboard.",
+  "imageFailed": "Hindi magawa ang larawan.",
+  "retry": "Subukang muli",
+  "cellMean": "Average ng mga cell na may marka"
 }

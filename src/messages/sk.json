@@ -160,5 +160,11 @@
   "expert": "Skupina odborníkov",
   "p50": "Medián (P50)",
   "p90": "Horný decil (P90)",
-  "limit": "Dosiahli ste maximálny počet vybraných buniek"
+  "limit": "Dosiahli ste maximálny počet vybraných buniek",
+  "copyPng": "Kopírovať PNG",
+  "pngCopied": "PNG sa skopíroval",
+  "copyFailed": "Nepodarilo sa skopírovať do schránky.",
+  "imageFailed": "Obrázok sa nepodarilo vytvoriť.",
+  "retry": "Skúsiť znova",
+  "cellMean": "Priemer buniek so skóre"
 }

@@ -160,5 +160,11 @@
   "expert": "Ekspert paneli",
   "p50": "Median (P50)",
   "p90": "Yuxarı ondalıq (P90)",
-  "limit": "Seçim həddinə çatıldı"
+  "limit": "Seçim həddinə çatıldı",
+  "copyPng": "PNG-ni köçür",
+  "pngCopied": "PNG köçürüldü",
+  "copyFailed": "Mübadilə buferinə köçürmək mümkün olmadı.",
+  "imageFailed": "Şəkli yaratmaq mümkün olmadı.",
+  "retry": "Yenidən cəhd et",
+  "cellMean": "Balı olan xanaların orta balı"
 }

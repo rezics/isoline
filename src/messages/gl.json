@@ -160,5 +160,11 @@
  "expert":"Grupo de expertos",
  "p50":"Mediana (P50)",
  "p90":"Decil superior (P90)",
- "limit":"Acadaches o límite de selección"
+ "limit":"Acadaches o límite de selección",
+ "copyPng":"Copiar PNG",
+ "pngCopied":"PNG copiado",
+ "copyFailed":"Non se puido copiar no portapapeis.",
+ "imageFailed":"Non se puido crear a imaxe.",
+ "retry":"Tentar de novo",
+ "cellMean":"Media das celas con puntuación"
 }

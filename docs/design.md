@@ -18,7 +18,7 @@ summit. The canvas and typography use paper and graphite tones.
 | --- | --- | --- |
 | Slate Color | `#34454C` | Plinth, linework and control ink |
 | Turquoise Green | `#B5DECC` | Lower terrain and task cells |
-| Pinkish Cinnamon | `#EEB480` | Slopes above the reference |
+| Pinkish Cinnamon | `#EEB480` | Slopes above the scale midpoint |
 | Burnt Sienna | `#AE5224` | Highest relief, active time and brand accent |
 
 [The palette module](../src/palette.ts) adds working shades and a paper tint.
@@ -32,10 +32,22 @@ The table repeats the evidence status in words. Lighting affects the 3D faces.
 - Keep the map stationary during playback. The camera can orbit, pan, zoom,
   separate the layers and isolate the base. The bottom slab remains pickable.
 - Draw the reference as a translucent plane with a line at its intersection
-  with the mesh. Layer separation changes the display offset only.
+  with the mesh. Label its value and show a low point alongside the peaks
+  when scores straddle the plane. Layer separation changes the display offset only.
 - Hold measured anchors fixed while smoothing the estimates on dense maps.
   Columns and table values preserve the unsmoothed score. An unknown cell
   never acquires a score from the interpolation above it.
 - The table provides keyboard selection and numeric lookup. Reduced motion
   disables the transition between adjacent frames. Touch users can switch
   views, inspect peaks and adjust the date without a mouse.
+
+## Share card
+
+The PNG uses a 1000 × 625 layout rendered at double resolution. The calendar
+marks the selected month among twelve ticks. The footer pairs evidence counts
+with the short release ID and site address. The renderer settles any playback
+transition, omits pointer hover and keeps deliberate selection. Preview,
+clipboard and download share one PNG blob. The table version follows search
+and sorting, reserving a row for a selected match outside the first seven.
+Refresh `public/atlas.png` from the default English **Share view → Download
+PNG** when updating the site's static social preview.

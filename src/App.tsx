@@ -2,10 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	BookOpen,
 	ChartNoAxesColumnIncreasing,
-	Check,
 	ChevronDown,
 	Database,
-	Download,
 	Globe2,
 	Info,
 	Link2,
@@ -22,14 +20,21 @@ import {
 } from "lucide-react";
 import { load, monthEnd, validDay, type Release } from "./data";
 import { customMap, provider, matches, type AtlasMap, type Family, type Row } from "./engine";
-import { evidenceRows, inventory, present, type Compare } from "./presentation";
+import {
+	evidenceRows,
+	inventory,
+	present,
+	referencePlane,
+	type Compare,
+	type Item,
+} from "./presentation";
 import type { Frame } from "./terrain";
 import type { MapControls } from "./scene";
 import { machine, options, type Text } from "./i18n";
 import { About, Method, Modal, Sources, Inspector } from "./Info";
 import { Viewer, Finder } from "./Viewer";
 import { Timeline } from "./Timeline";
-import { download, imageExport } from "./export";
+import { Share } from "./Share";
 const params = new URLSearchParams(location.search);
 type Panel =
 	| "sources"
@@ -123,6 +128,7 @@ export function App({ data, text }: { data: Release; text: Text }) {
 	const [failed, setFailed] = useState(false);
 	const table = mode === "table" || failed;
 	const [plane, setPlane] = useState(params.get("plane") !== "off");
+	const [fixed, setFixed] = useState(params.get("level") === "midpoint");
 	const [base, setBase] = useState(params.get("base") === "1");
 	const [gap, setGap] = useState(() => Math.min(3, Math.max(0.2, Number(params.get("gap")) || 1)));
 	const [monthly, setMonthly] = useState(params.get("step") !== "day");
@@ -135,7 +141,6 @@ export function App({ data, text }: { data: Release; text: Text }) {
 		(["mean", "p50", "p90", "ratio"] as const).find((f) => f === params.get("ref")) ?? "raw",
 	);
 	const [panel, setPanel] = useState<Panel>(null);
-	const [copied, setCopied] = useState(false);
 	const [draft, setDraft] = useState(params.get("release2") ?? "");
 	const [secondary, other] = useState<Release>();
 	const [waiting, setWaiting] = useState(false);
@@ -153,6 +158,7 @@ export function App({ data, text }: { data: Release; text: Text }) {
 		return undefined;
 	});
 	const engine = useRef<MapControls | null>(null);
+	const tableRows = useRef<Item[] | null>(null);
 	function open(next: Panel) {
 		play(false);
 		setPanel(next);
@@ -238,13 +244,12 @@ export function App({ data, text }: { data: Release; text: Text }) {
 			),
 		[map, data, query, text, comparison, secondary, date, model],
 	);
-	const { counts, area } = useMemo(() => inventory(items), [items]);
+	const { counts, area, cellMean } = useMemo(() => inventory(items), [items]);
 	const index = items.findIndex((c) => c.key === selected);
 	const current = items[index];
 	const delta = !!comparison;
 	const familyName = query.family === "raw" ? label(map.metric) : t[query.family];
 	const subtitle = delta ? t.delta : familyName;
-	const ref = delta ? 0 : 0.5;
 	const frame = useMemo(
 		() =>
 			({
@@ -254,12 +259,7 @@ export function App({ data, text }: { data: Release; text: Text }) {
 				baseOnly: base && mode === "terrain",
 				mode: mode === "table" ? ("terrain" as const) : mode,
 				delta,
-				reference: ref,
-				referenceLabel: delta
-					? t.difference + " 0"
-					: query.family === "raw"
-						? t.midline + " · " + pct(0.5)
-						: t.human,
+				...referencePlane(cellMean, query.family, delta, fixed, text),
 				id: map.id,
 				locale,
 				strict,
@@ -272,14 +272,14 @@ export function App({ data, text }: { data: Release; text: Text }) {
 			base,
 			mode,
 			delta,
-			ref,
-			t,
+			cellMean,
+			fixed,
+			text,
 			query.family,
 			map.id,
 			locale,
 			strict,
 			index,
-			pct,
 		],
 	);
 	const compareLabel =
@@ -302,6 +302,7 @@ export function App({ data, text }: { data: Release; text: Text }) {
 		...(strict ? { evidence: "measured" } : {}),
 		...(query.family !== "raw" ? { ref: query.family } : {}),
 		...(!plane ? { plane: "off" } : {}),
+		...(fixed ? { level: "midpoint" } : {}),
 		...(frame.baseOnly ? { base: "1" } : {}),
 		...(gap !== 1 ? { gap: String(gap) } : {}),
 		...(map.id === "custom" ? { collection } : {}),
@@ -374,15 +375,6 @@ export function App({ data, text }: { data: Release; text: Text }) {
 		}
 		setSelection(next);
 		if (id === "custom" && !Object.keys(next).length) change(data.maps[0]!);
-	}
-	async function copy() {
-		try {
-			await navigator.clipboard.writeText(url.href);
-			setCopied(true);
-			setTimeout(() => setCopied(false), 2200);
-		} catch {
-			document.querySelector<HTMLInputElement>("#permalink")?.select();
-		}
 	}
 	const formats = ["raw", "mean", "p50", "p90", "ratio"] as const;
 	const nScored = counts.measured + counts.estimated;
@@ -515,6 +507,7 @@ export function App({ data, text }: { data: Release; text: Text }) {
 					frame={frame}
 					table={table}
 					engine={engine}
+					tableRows={tableRows}
 					failed={failed}
 					fail={() => setFailed(true)}
 					select={inspect}
@@ -598,7 +591,7 @@ export function App({ data, text }: { data: Release; text: Text }) {
 					key={panel}
 					title={t[panel]}
 					close={() => open(null)}
-					wide={["explore", "allMaps", "language"].includes(panel)}
+					wide={["explore", "allMaps", "language", "share"].includes(panel)}
 				>
 					{panel === "method" && <Method text={text} />}
 					{panel === "about" && <About text={text} />}
@@ -728,6 +721,27 @@ export function App({ data, text }: { data: Release; text: Text }) {
 									</select>
 								</label>
 							)}
+							{query.family === "raw" && !delta && (
+								<label>
+									{t.level}
+									<select
+										aria-label={t.level}
+										value={plane ? (fixed ? "midpoint" : "mean") : "off"}
+										onChange={(e) => {
+											setPlane(e.target.value !== "off");
+											if (e.target.value !== "off") setFixed(e.target.value === "midpoint");
+										}}
+									>
+										<option value="mean">
+											{t.cellMean} · {cellMean === null ? "—" : pct(cellMean)}
+										</option>
+										<option value="midpoint">
+											{t.midline} · {pct(0.5)}
+										</option>
+										<option value="off">{t.off}</option>
+									</select>
+								</label>
+							)}
 							<label className="toggle">
 								<input type="checkbox" checked={strict} onChange={() => measured((s) => !s)} />
 								{t.only}
@@ -835,62 +849,15 @@ export function App({ data, text }: { data: Release; text: Text }) {
 						</>
 					)}
 					{panel === "share" && (
-						<>
-							<p>{t.shareNote}</p>
-							<input
-								readOnly
-								id="permalink"
-								aria-label={t.permalink}
-								value={url.href}
-								onFocus={(e) => e.target.select()}
-							/>
-							<div className="actions">
-								<button className="primary" onClick={copy}>
-									{copied ? <Check /> : <Link2 />}
-									{copied ? t.copied : t.copy}
-								</button>
-							</div>
-							<h3>{t.export}</h3>
-							<div className="actions">
-								{!table && (
-									<button
-										onClick={() => {
-											if (engine.current)
-												imageExport(
-													engine.current.snapshot(),
-													"ISOLINE   /   " + label(map.name),
-													[date, subtitle, model || t.best, compareLabel]
-														.filter(Boolean)
-														.join("  ·  "),
-													"isoline.telic.cc   ·   " +
-														data.id.slice(0, 12) +
-														"   ·   " +
-														t.measured +
-														" " +
-														counts.measured +
-														"   ·   " +
-														t.estimated +
-														" " +
-														counts.estimated +
-														"   ·   " +
-														t.unknown +
-														" " +
-														counts.unknown,
-												);
-										}}
-									>
-										<Download />
-										PNG
-									</button>
-								)}
-								{(["json", "csv"] as const).map((k) => (
-									<button key={k} onClick={() => download(items, meta, k)}>
-										<Download />
-										{k.toUpperCase()}
-									</button>
-								))}
-							</div>
-						</>
+						<Share
+							text={text}
+							title={label(map.name)}
+							frame={frame}
+							engine={engine}
+							table={table}
+							tableRows={tableRows}
+							meta={meta}
+						/>
 					)}
 				</Modal>
 			)}

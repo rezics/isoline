@@ -160,5 +160,11 @@
   "expert": "Hội đồng chuyên gia",
   "p50": "Giá trị trung vị (P50)",
   "p90": "Phân vị thập phân trên cùng (P90)",
-  "limit": "Đã đạt giới hạn chọn lọc"
+  "limit": "Đã đạt giới hạn chọn lọc",
+  "copyPng": "Sao chép PNG",
+  "pngCopied": "Đã sao chép PNG",
+  "copyFailed": "Không thể sao chép vào bộ nhớ tạm.",
+  "imageFailed": "Không thể tạo ảnh.",
+  "retry": "Thử lại",
+  "cellMean": "Điểm trung bình của các ô có điểm"
 }

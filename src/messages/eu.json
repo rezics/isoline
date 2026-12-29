@@ -160,5 +160,11 @@
  "expert":"Aditu taldea",
  "p50":"Mediana (P50)",
  "p90":"Goiko dezila (P90)",
- "limit":"Hautapen-mugara iritsi zara"
+ "limit":"Hautapen-mugara iritsi zara",
+ "copyPng":"Kopiatu PNG irudia",
+ "pngCopied":"PNG irudia kopiatu da",
+ "copyFailed":"Ezin izan da arbelean kopiatu.",
+ "imageFailed":"Ezin izan da irudia sortu.",
+ "retry":"Saiatu berriro",
+ "cellMean":"Puntuazioa duten gelaxken batezbestekoa"
 }

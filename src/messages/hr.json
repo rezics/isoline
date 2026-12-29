@@ -160,5 +160,11 @@
   "expert": "Skupina stručnjaka",
   "p50": "Medijan (P50)",
   "p90": "Gornji decil (P90)",
-  "limit": "Dosegnut je najveći broj odabranih polja"
+  "limit": "Dosegnut je najveći broj odabranih polja",
+  "copyPng": "Kopiraj PNG",
+  "pngCopied": "PNG je kopiran",
+  "copyFailed": "Kopiranje u međuspremnik nije uspjelo.",
+  "imageFailed": "Nije moguće izraditi sliku.",
+  "retry": "Pokušaj ponovno",
+  "cellMean": "Prosjek ocijenjenih polja"
 }

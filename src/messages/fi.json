@@ -160,5 +160,11 @@
   "expert": "Asiantuntijapaneeli",
   "p50": "Mediaani (P50)",
   "p90": "Ylin kymmenys (P90)",
-  "limit": "Ruutuja on valittu enimmäismäärä"
+  "limit": "Ruutuja on valittu enimmäismäärä",
+  "copyPng": "Kopioi PNG",
+  "pngCopied": "PNG kopioitu",
+  "copyFailed": "Kopiointi leikepöydälle epäonnistui.",
+  "imageFailed": "Kuvan luominen epäonnistui.",
+  "retry": "Yritä uudelleen",
+  "cellMean": "Pisteytettyjen ruutujen keskiarvo"
 }

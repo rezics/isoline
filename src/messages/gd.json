@@ -160,5 +160,11 @@
  "expert":"Pannal eòlaichean",
  "p50":"Meadhan (P50)",
  "p90":"An deicheamh as àirde (P90)",
- "limit":"Ràinig thu crìoch an taghaidh"
+ "limit":"Ràinig thu crìoch an taghaidh",
+ "copyPng":"Dèan lethbhreac dhen PNG",
+ "pngCopied":"Chaidh am PNG a chopaigeadh",
+ "copyFailed":"Cha b’ urrainn dhuinn lethbhreac a chur air a’ bhòrd-chliopaichean.",
+ "imageFailed":"Cha b’ urrainn dhuinn an dealbh a chruthachadh.",
+ "retry":"Feuch ris a-rithist",
+ "cellMean":"Cuibheas nan ceallan aig a bheil sgòr"
 }

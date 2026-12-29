@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type RefObject } from "react";
 import {
 	Box,
 	ChevronDown,
@@ -20,11 +20,13 @@ export function Finder({
 	select,
 	text,
 	explore = false,
+	visibleRows,
 }: {
 	items: Item[];
 	select: (i: number) => void;
 	text: Text;
 	explore?: boolean;
+	visibleRows?: RefObject<Item[] | null>;
 }) {
 	const { t } = text;
 	const [q, search] = useState("");
@@ -55,6 +57,7 @@ export function Finder({
 				order.d * (typeof x === "number" ? x - Number(y) : x.localeCompare(String(y), text.locale))
 			);
 		});
+	useImperativeHandle(visibleRows, () => rows.map(({ c }) => c));
 	return (
 		<div className={"finder" + (explore ? " searchResults" : "")}>
 			<label className="searchLine">
@@ -128,6 +131,7 @@ export function Finder({
 export function Viewer({
 	frame,
 	table,
+	tableRows,
 	engine,
 	failed,
 	fail,
@@ -139,6 +143,7 @@ export function Viewer({
 }: {
 	frame: Frame & { cells: Item[] };
 	table: boolean;
+	tableRows: RefObject<Item[] | null>;
 	engine: RefObject<MapControls | null>;
 	failed: boolean;
 	fail: () => void;
@@ -185,7 +190,7 @@ export function Viewer({
 		<>
 			<div className={"viewport" + (table ? " flat" : "")}>
 				{table ? (
-					<Finder items={frame.cells} select={select} text={text} />
+					<Finder items={frame.cells} select={select} text={text} visibleRows={tableRows} />
 				) : (
 					<>
 						<canvas ref={canvas} className="scene" aria-label={t[frame.mode]} />
@@ -228,7 +233,12 @@ export function Viewer({
 					<div className="tools" aria-label={t.controls}>
 						{frame.mode === "terrain" && !frame.baseOnly && (
 							<>
-								<button title={t.level} aria-pressed={frame.plane} onClick={togglePlane}>
+								<button
+									title={t.level}
+									aria-description={frame.referenceLabel}
+									aria-pressed={frame.plane}
+									onClick={togglePlane}
+								>
 									<Layers2 />
 								</button>
 								<span />

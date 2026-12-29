@@ -160,5 +160,11 @@
   "expert": "Panel ahli",
   "p50": "Median (P50)",
   "p90": "Desil ndhuwur (P90)",
-  "limit": "Wates pilihan wis tekan"
+  "limit": "Wates pilihan wis tekan",
+  "copyPng": "Salin PNG",
+  "pngCopied": "PNG wis disalin",
+  "copyFailed": "Ora bisa nyalin menyang papan klip.",
+  "imageFailed": "Ora bisa nggawe gambar.",
+  "retry": "Coba manèh",
+  "cellMean": "Rata-rata sèl sing ana bijiné"
 }

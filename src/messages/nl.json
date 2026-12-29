@@ -160,5 +160,11 @@
   "expert": "Expertpanel",
   "p50": "Mediaan (P50)",
   "p90": "Bovenste deciel (P90)",
-  "limit": "Selectielimiet bereikt"
+  "limit": "Selectielimiet bereikt",
+  "copyPng": "PNG kopiëren",
+  "pngCopied": "PNG gekopieerd",
+  "copyFailed": "Kopiëren naar het klembord is mislukt.",
+  "imageFailed": "De afbeelding kon niet worden gemaakt.",
+  "retry": "Opnieuw proberen",
+  "cellMean": "Gemiddelde van cellen met een score"
 }

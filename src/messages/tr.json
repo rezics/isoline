@@ -160,5 +160,11 @@
   "expert": "Uzman panel",
   "p50": "Medyan (P50)",
   "p90": "Üst ondalık dilim (P90)",
-  "limit": "Seçim sınırına ulaşıldı"
+  "limit": "Seçim sınırına ulaşıldı",
+  "copyPng": "PNG’yi kopyala",
+  "pngCopied": "PNG kopyalandı",
+  "copyFailed": "Panoya kopyalanamadı.",
+  "imageFailed": "Görsel oluşturulamadı.",
+  "retry": "Yeniden dene",
+  "cellMean": "Puanlanan hücrelerin ortalaması"
 }

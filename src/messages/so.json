@@ -160,5 +160,11 @@
  "expert":"Guddi khubaro ah",
  "p50":"Qiimaha dhexda (P50)",
  "p90":"Tobanka boqolkiiba ee ugu sarreeya (P90)",
- "limit":"Waxaad gaartay xadka doorashada"
+ "limit":"Waxaad gaartay xadka doorashada",
+ "copyPng":"Nuqul ka samee PNG",
+ "pngCopied":"PNG waa la nuqulay",
+ "copyFailed":"Looma koobiyeyn karin kaydka ku meelgaarka ah.",
+ "imageFailed":"Sawirka lama samayn karin.",
+ "retry":"Mar kale isku day",
+ "cellMean":"Celceliska unugyada dhibcaha leh"
 }

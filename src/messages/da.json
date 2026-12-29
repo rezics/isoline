@@ -160,5 +160,11 @@
   "expert": "Ekspertpanel",
   "p50": "Median (P50)",
   "p90": "Øverste decil (P90)",
-  "limit": "Du har valgt det maksimale antal felter"
+  "limit": "Du har valgt det maksimale antal felter",
+  "copyPng": "Kopiér PNG",
+  "pngCopied": "PNG kopieret",
+  "copyFailed": "Kunne ikke kopiere til udklipsholderen.",
+  "imageFailed": "Kunne ikke oprette billedet.",
+  "retry": "Prøv igen",
+  "cellMean": "Gennemsnit af felter med en score"
 }

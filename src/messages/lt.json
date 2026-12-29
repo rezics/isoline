@@ -160,5 +160,11 @@
   "expert": "Ekspertų grupė",
   "p50": "Mediana (P50)",
   "p90": "Viršutinis decilis (P90)",
-  "limit": "Pasirinktas didžiausias galimas langelių skaičius"
+  "limit": "Pasirinktas didžiausias galimas langelių skaičius",
+  "copyPng": "Kopijuoti PNG",
+  "pngCopied": "PNG nukopijuotas",
+  "copyFailed": "Nepavyko nukopijuoti į iškarpinę.",
+  "imageFailed": "Nepavyko sukurti vaizdo.",
+  "retry": "Bandyti dar kartą",
+  "cellMean": "Įvertintų langelių vidurkis"
 }

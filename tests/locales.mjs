@@ -44,6 +44,18 @@ try {
 					header: labels["US employment"] ?? "US employment",
 					fits: true,
 				});
+				await p.locator(".share").click();
+				const image = p.locator("dialog .preview img");
+				await image.waitFor();
+				assert.equal(await p.locator("dialog .imageActions .primary").innerText(), ui.copyPng);
+				assert(
+					await image.evaluate(async (node) => {
+						await node.decode();
+						const dialog = node.closest("dialog");
+						return node.naturalWidth === 2000 && dialog.scrollWidth <= dialog.clientWidth;
+					}),
+					"Share preview failed for " + locale,
+				);
 			} catch (e) {
 				failures.push([locale, e.message]);
 			}
@@ -51,7 +63,9 @@ try {
 	}
 	await Promise.all(Array.from({ length: 3 }, run));
 	assert.deepEqual(failures, []);
-	console.log(locales.length + " locale routes, control translations and map catalogs passed");
+	console.log(
+		locales.length + " locale routes, translated controls, map catalogs and share previews passed",
+	);
 } finally {
 	await browser.close();
 	await server?.close();

@@ -160,5 +160,11 @@
   "expert": "Skupina strokovnjakov",
   "p50": "Mediana (P50)",
   "p90": "Zgornji decil (P90)",
-  "limit": "Dosegli ste največje število izbranih celic"
+  "limit": "Dosegli ste največje število izbranih celic",
+  "copyPng": "Kopiraj PNG",
+  "pngCopied": "PNG je kopiran",
+  "copyFailed": "Kopiranje v odložišče ni uspelo.",
+  "imageFailed": "Slike ni bilo mogoče ustvariti.",
+  "retry": "Poskusi znova",
+  "cellMean": "Povprečje ocenjenih celic"
 }

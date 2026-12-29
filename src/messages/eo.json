@@ -160,5 +160,11 @@
   "expert": "Fakula panelo",
   "p50": "Mediano (P50)",
   "p90": "Supera dekilo (P90)",
-  "limit": "Atingita limo de elekto"
+  "limit": "Atingita limo de elekto",
+  "copyPng": "Kopii PNG",
+  "pngCopied": "PNG kopiita",
+  "copyFailed": "Ne eblis kopii al la tondujo.",
+  "imageFailed": "Ne eblis krei la bildon.",
+  "retry": "Provu denove",
+  "cellMean": "Meznombro de ĉeloj kun poentaro"
 }

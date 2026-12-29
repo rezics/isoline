@@ -160,5 +160,11 @@
  "expert":"Tim ahli",
  "p50":"Médian (P50)",
  "p90":"Désil pangluhurna (P90)",
- "limit":"Pilihan geus nepi ka watesna"
+ "limit":"Pilihan geus nepi ka watesna",
+ "copyPng":"Salin PNG",
+ "pngCopied":"PNG geus disalin",
+ "copyFailed":"Teu bisa nyalin kana papan klip.",
+ "imageFailed":"Teu bisa nyieun gambar.",
+ "retry":"Cobian deui",
+ "cellMean":"Rata-rata sél nu boga peunteun"
 }

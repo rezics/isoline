@@ -160,5 +160,11 @@
  "expert":"專家小組",
  "p50":"中位數（P50）",
  "p90":"前一成門檻（P90）",
- "limit":"已達選取上限"
+ "limit":"已達選取上限",
+ "copyPng":"複製 PNG",
+ "pngCopied":"已複製 PNG",
+ "copyFailed":"無法複製到剪貼簿。",
+ "imageFailed":"無法產生圖片。",
+ "retry":"再試一次",
+ "cellMean":"已評分網格的平均分數"
 }

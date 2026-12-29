@@ -93,12 +93,36 @@ export function present(
 		};
 	});
 }
-export function inventory(items: Item[]) {
+export function inventory(items: readonly Pick<Cell, "status" | "value" | "w" | "h">[]) {
 	const counts = { measured: 0, estimated: 0, unknown: 0 };
 	const area = { ...counts };
+	let sum = 0,
+		n = 0;
 	for (const c of items) {
 		counts[c.status]++;
 		area[c.status] += c.w * c.h;
+		if (c.value !== null && c.status !== "unknown") {
+			sum += c.value;
+			n++;
+		}
 	}
-	return { counts, area };
+	return { counts, area, cellMean: n ? sum / n : null };
+}
+
+// The human displays map parity to 0.5. A difference always centers on zero.
+export function referencePlane(
+	cellMean: number | null,
+	family: Family,
+	delta: boolean,
+	fixed: boolean,
+	{ t, pct }: Text,
+) {
+	if (cellMean === null) return { reference: null, referenceLabel: "" };
+	if (delta) return { reference: 0, referenceLabel: t.difference + " 0" };
+	if (family !== "raw") return { reference: 0.5, referenceLabel: t.human };
+	const reference = fixed ? 0.5 : cellMean;
+	return {
+		reference,
+		referenceLabel: (fixed ? t.midline : t.mean) + " · " + pct(reference),
+	};
 }

@@ -42,7 +42,8 @@ float meshLine(vec2 uv){
 }
 void main(){
   vec2 uv=world.xz/vec2(${W.toFixed(2)},${D.toFixed(2)})+.5;
-  float known=textureLod(coverage,vec2(uv.x,1.-uv.y),strict||contours?0.:4.4).r;
+  vec2 mask=vec2(uv.x,1.-uv.y);
+  float known=textureLod(coverage,mask,strict||contours?0.:4.4).r;
   float r=world.y/${H.toFixed(2)};
   vec3 ink=pigments[0];
   ${levels}
@@ -52,18 +53,20 @@ void main(){
   float grid=meshLine(uv*vec2(50.,32.));
   if(!contours) ink=mix(ink,vec3(.13,.21,.20),grid*.22);
   float d=max(fwidth(r),.00001);
-  float step=contours?15.:14.;
-  float isoline=abs(fract(r*step-.5)-.5)/(d*step);
+  float bands=contours?15.:14.;
+  float isoline=abs(fract(r*bands-.5)-.5)/(d*bands);
   if(d>.00002){
     float level=1.-smoothstep(.0,1.1,isoline);
     ink=mix(ink,contours?vec3(.22,.29,.27):vec3(1.,.98,.91),level*(contours?.55:.7));
     if(reference>=0.) ink=mix(ink,vec3(.16,.22,.2),.86*(1.-smoothstep(.0,1.35,abs(r-reference)/d)));
   }
-  if(strict && known<.5) discard;
-  // Unsupported spans remain visible as a pale veil. The color of a bridge
-  // must never give the impression of a new scored cell.
+  // A second, coarser footprint lets neighboring slopes join while fading
+  // out over large holes. Discard invisible faces before they write depth.
+  float support=textureLod(coverage,mask,5.85).r;
+  float alpha=strict?step(.5,known):mix(.34*smoothstep(.02,.38,support),1.,known);
+  if(alpha<.01) discard;
   ink=mix(mix(ink,vec3(.83,.82,.78),.48),ink,known);
-  gl_FragColor=vec4(ink,mix(.26,1.,known));
+  gl_FragColor=vec4(ink,alpha);
 }`;
 
 function newTexture(width: number, height: number) {
@@ -179,7 +182,7 @@ export type MapControls = {
 	zoom: (factor: number) => void;
 	focus: (index: number) => void;
 	update: (frame: Frame) => void;
-	snapshot: () => HTMLCanvasElement;
+	snapshot: (width: number, height: number, pixelRatio: number) => HTMLCanvasElement;
 	dispose: () => void;
 };
 export function createMap(
@@ -197,6 +200,7 @@ export function createMap(
 		height = 0;
 	const view = { ...home };
 	let hover = -1;
+	let capturing = false;
 	const board = newTexture(2048, 1024);
 	const coverage = newTexture(1024, 512);
 	board.texture.colorSpace = T.SRGBColorSpace;
@@ -445,11 +449,11 @@ export function createMap(
 		if (!active(c)) return "—";
 		return c.status === "estimated" && !/^[≈~]/.test(c.display) ? "≈" + c.display : c.display;
 	}
-	function label(i: number, highlight: boolean) {
+	function label(i: number, highlight: boolean, low = false) {
 		const c = frame.cells[i]!;
 		const [x, y] = anchor(i);
 		if (x < 0 || y < 0 || x > width || y > height) return false;
-		const font = width < 650 ? 11 : 12.5;
+		const font = capturing ? 14 : width < 650 ? 11 : 12.5;
 		ctx.font = "650 " + font + "px " + fontFamily;
 		const value = readout(c);
 		const vw = ctx.measureText(value).width;
@@ -457,8 +461,9 @@ export function createMap(
 		const nw = ctx.measureText(name).width,
 			w = nw + vw + 30;
 		const side = x < width * 0.5 ? -1 : 1;
+		const margin = capturing ? 24 : 5;
 		const lx = (offset: number) =>
-			clamp(x + offset - (offset > 0 ? 0 : offset === 0 ? w / 2 : w), 5, width - w - 5);
+			clamp(x + offset - (offset > 0 ? 0 : offset === 0 ? w / 2 : w), margin, width - w - margin);
 		const candidates = (highlight || width < 560 ? [0] : [26 * side, -26 * side, 0]).map(
 			(offset) => ({
 				x: lx(offset),
@@ -467,11 +472,22 @@ export function createMap(
 				h: 30,
 			}),
 		);
+		if (low && frame.separation >= 0.8) {
+			const compact = width < 580;
+			candidates.unshift({
+				x: lx(24 * (compact ? -side : side)),
+				y: y + (compact ? -10 : 15),
+				w,
+				h: 30,
+			});
+		}
 		if (highlight && y < candidates[0]!.y + 38) candidates[0]!.y = y + 20;
 		const box = highlight
 			? candidates[0]
 			: candidates.find(
-					(b) => available(b, 11) && (b.y + b.h < y - 6 || b.x > x + 6 || b.x + b.w < x - 6),
+					(b) =>
+						available(b, 11) &&
+						(b.y > y + 6 || b.y + b.h < y - 6 || b.x > x + 6 || b.x + b.w < x - 6),
 				);
 		if (!box) return false;
 		const cy = box.y + 15;
@@ -492,7 +508,11 @@ export function createMap(
 		ctx.textBaseline = "middle";
 		ctx.fillStyle = highlight ? "#fff" : "#263836";
 		ctx.fillText(name, box.x + 10, cy);
-		ctx.fillStyle = highlight ? "#f9cd9e" : "#9b421d";
+		ctx.fillStyle = highlight
+			? "#f9cd9e"
+			: c.value! < (frame.reference ?? 0.5)
+				? "#306960"
+				: "#9b421d";
 		ctx.fillText(value, box.x + 19 + nw, cy);
 		return true;
 	}
@@ -638,7 +658,6 @@ export function createMap(
 		if (
 			!plane.visible ||
 			!frame.referenceLabel ||
-			width < 730 ||
 			view.zoom > 1.2 ||
 			Math.abs(view.yaw - home.yaw) > 0.43
 		)
@@ -646,10 +665,11 @@ export function createMap(
 		const [x, y] = project(right, plane.position.y, bottom);
 		ctx.textAlign = "right";
 		ctx.textBaseline = "middle";
-		ctx.font = "600 12px " + fontFamily;
-		const message = fit(frame.referenceLabel, 175);
+		ctx.font = (capturing ? "670 14px " : width < 590 ? "650 11px " : "650 12px ") + fontFamily;
+		const message = fit(frame.referenceLabel, Math.min(width * 0.5, 235));
 		const w = ctx.measureText(message).width + 13;
-		const box = { x: clamp(x + 4 - w, 7, width - 70 - w), y: y + 22, w, h: 24 };
+		const inset = width < 590 ? 12 : 70;
+		const box = { x: clamp(x + 4 - w, 7, width - inset - w), y: y + 22, w, h: 24 };
 		if (!available(box)) return;
 		placed.push(box);
 		line(x, y, box.x + w - 5, box.y, "#536561");
@@ -670,6 +690,7 @@ export function createMap(
 			topLabels(selected);
 			return;
 		}
+		referenceLabel();
 		if (
 			selected >= 0 ||
 			!surfaceMesh.visible ||
@@ -681,8 +702,15 @@ export function createMap(
 		const max = width < 590 ? 1 : height < 420 || width < 980 ? 2 : 3;
 		const anchors: number[] = [];
 		const shown = new Set<string>();
-		// Distinct observed scores first. Use estimated highlights or ties
-		// only when the frame has too few spatially separated observations.
+		// Give both sides of the reference a callout, even if the low end
+		// is estimated. Use distinct measured results for the other spots.
+		const low = peaks.at(-1);
+		const showLow =
+			low != null &&
+			!frame.delta &&
+			frame.reference !== null &&
+			frame.cells[low]!.value! < frame.reference &&
+			frame.cells[peaks[0]!]!.value! > frame.reference;
 		highlights: for (let pass = 0; pass < 3; pass++)
 			for (const i of peaks) {
 				const c = frame.cells[i]!;
@@ -692,10 +720,19 @@ export function createMap(
 				if (label(i, false)) {
 					anchors.push(x);
 					shown.add(c.display);
+					if (
+						anchors.length === 1 &&
+						(max > 1 || height > 350) &&
+						showLow &&
+						low !== i &&
+						label(low, false, true)
+					) {
+						anchors.push(anchor(low)[0]);
+						shown.add(frame.cells[low]!.display);
+					}
 				}
 				if (anchors.length >= max) break highlights;
 			}
-		referenceLabel();
 	}
 	let span = 1;
 	function resetView() {
@@ -860,14 +897,12 @@ export function createMap(
 		if (targets) moveSurface(targets, animate);
 		else draw();
 	}
-	function resize() {
+	function size(w: number, h: number, dpr: number) {
 		const wasCompact = width < 610;
-		width = canvas.clientWidth;
-		height = canvas.clientHeight;
+		width = w;
+		height = h;
 		if (!width || !height) return;
-		const dpr = Math.min(2, window.devicePixelRatio);
-		renderer.setPixelRatio(dpr);
-		renderer.setSize(width, height, false);
+		renderer.setDrawingBufferSize(width, height, dpr);
 		overlay.width = width * dpr;
 		overlay.height = height * dpr;
 		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -875,6 +910,9 @@ export function createMap(
 			if (wasCompact !== width < 610) drawBase(frame, board, coverage, areas, width < 610);
 			draw();
 		} else update(frame);
+	}
+	function resize() {
+		size(canvas.clientWidth, canvas.clientHeight, Math.min(2, window.devicePixelRatio));
 	}
 	const observer = new ResizeObserver(resize);
 	observer.observe(canvas);
@@ -899,7 +937,7 @@ export function createMap(
 				clamp(hit.point.z / scene.scale.z / D + 0.5, 0, 1),
 			);
 			if (i === -1) continue;
-			if (hit.object === surfaceMesh && frame.strict && !active(frame.cells[i]!)) continue;
+			if (hit.object === surfaceMesh && !active(frame.cells[i]!)) continue;
 			return i;
 		}
 		return -1;
@@ -1026,16 +1064,31 @@ export function createMap(
 			resetView();
 			draw();
 		},
-		snapshot() {
-			const out = document.createElement("canvas");
-			out.width = canvas.width;
-			out.height = canvas.height;
-			const target = out.getContext("2d")!;
-			if (settle) settle();
-			else draw();
-			target.drawImage(canvas, 0, 0);
-			target.drawImage(overlay, 0, 0);
-			return out;
+		snapshot(w, h, dpr) {
+			// Reproject into the card at print resolution. Restore the live
+			// drawing buffers and camera synchronously, before the next paint.
+			settle?.();
+			const old = { ...view };
+			const pointer = hover;
+			try {
+				capturing = true;
+				hover = -1;
+				view.panX *= w / width;
+				view.panY *= h / height;
+				size(w, h, dpr);
+				const out = document.createElement("canvas");
+				out.width = canvas.width;
+				out.height = canvas.height;
+				const target = out.getContext("2d")!;
+				target.drawImage(canvas, 0, 0);
+				target.drawImage(overlay, 0, 0);
+				return out;
+			} finally {
+				capturing = false;
+				hover = pointer;
+				Object.assign(view, old);
+				resize();
+			}
 		},
 		dispose() {
 			cancelAnimationFrame(transition);

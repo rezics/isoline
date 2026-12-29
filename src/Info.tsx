@@ -142,6 +142,9 @@ export function Method({ text }: { text: Text }) {
 			<p>{t.readBody}</p>
 			<h3>{t.units}</h3>
 			<p>{t.unitsBody}</p>
+			<p className="small">
+				<b>{t.level}</b> · {t.cellMean} ({t.measured} + {t.estimated})
+			</p>
 			<h3>{t.estimated}</h3>
 			<p>{t.estimateRule}</p>
 			<p>{t.notHuman}</p>

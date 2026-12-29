@@ -160,5 +160,11 @@
   "expert": "Expertengremium",
   "p50": "Median (P50)",
   "p90": "Schwelle zum obersten Dezil (P90)",
-  "limit": "Maximale Auswahl erreicht"
+  "limit": "Maximale Auswahl erreicht",
+  "copyPng": "PNG kopieren",
+  "pngCopied": "PNG kopiert",
+  "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen.",
+  "imageFailed": "Das Bild konnte nicht erstellt werden.",
+  "retry": "Erneut versuchen",
+  "cellMean": "Mittelwert der bewerteten Zellen"
 }

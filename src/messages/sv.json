@@ -160,5 +160,11 @@
   "expert": "Expertpanel",
   "p50": "Medelvärde (P50)",
   "p90": "Övre decil (P90)",
-  "limit": "Urvalslimit uppnått"
+  "limit": "Urvalslimit uppnått",
+  "copyPng": "Kopiera PNG",
+  "pngCopied": "PNG kopierad",
+  "copyFailed": "Det gick inte att kopiera till urklipp.",
+  "imageFailed": "Det gick inte att skapa bilden.",
+  "retry": "Försök igen",
+  "cellMean": "Medelvärde för celler med poäng"
 }

@@ -160,5 +160,11 @@
   "expert": "Panel odborníků",
   "p50": "Medián (P50)",
   "p90": "Nejvyšší desetina (P90)",
-  "limit": "Dosaženo limitu výběru"
+  "limit": "Dosaženo limitu výběru",
+  "copyPng": "Kopírovat PNG",
+  "pngCopied": "PNG zkopírováno",
+  "copyFailed": "Kopírování do schránky se nezdařilo.",
+  "imageFailed": "Obrázek se nepodařilo vytvořit.",
+  "retry": "Zkusit znovu",
+  "cellMean": "Průměr buněk se skóre"
 }

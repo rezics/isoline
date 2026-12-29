@@ -133,20 +133,21 @@ export function interpolate(grid: Lattice, cells: readonly Sample[], strict: boo
 		ys[count] = c.y + c.h / 2;
 		values[count] = c.value;
 		strength[count] = Math.sqrt(c.w * c.h) * (c.status === "measured" ? 1 : 0.55);
-		// A dense patch of proxy scores would otherwise produce a separate
-		// sharp summit at almost every center. Give each estimate a finite
-		// footprint of half a cell. Measured anchors remain exact everywhere.
-		if (n >= 100 && c.status === "estimated") radius2[count] = c.w * c.h * 0.25;
+		if (c.status === "estimated") radius2[count] = c.w * c.h * 0.25;
 		heights[grid.first + i] = c.value;
 		count++;
 	}
 	if (!count) return null;
+	// Increase smoothing with the number of scored anchors. Empty space
+	// should never flatten the few observations on an early map.
+	const softness = Math.min(1, Math.max(0, (count - 64) / 96));
+	for (let j = 0; j < count; j++) radius2[j] = radius2[j]! * softness * softness;
 	for (let p = 0; p < heights.length; p++) {
 		const c = cells[p - grid.first];
 		if (
 			c &&
 			c.value !== null &&
-			(c.status === "measured" || (n < 100 && !strict && c.status === "estimated"))
+			(c.status === "measured" || (!softness && !strict && c.status === "estimated"))
 		)
 			continue;
 		const x = grid.u[p]!,

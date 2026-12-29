@@ -160,5 +160,11 @@
   "expert": "Ekspertlar paneli",
   "p50": "Mediana (P50)",
   "p90": "Yuqori dekil (P90)",
-  "limit": "Tanlash chegarasiga yetildi"
+  "limit": "Tanlash chegarasiga yetildi",
+  "copyPng": "PNG faylini nusxalash",
+  "pngCopied": "PNG nusxalandi",
+  "copyFailed": "Almashuv buferiga nusxalab bo‘lmadi.",
+  "imageFailed": "Rasmni yaratib bo‘lmadi.",
+  "retry": "Qayta urinish",
+  "cellMean": "Baholangan kataklarning o‘rtacha bali"
 }

@@ -160,5 +160,11 @@
   "expert": "Panel de expertos",
   "p50": "Mediana (P50)",
   "p90": "Umbral del decil superior (P90)",
-  "limit": "Se alcanzó el límite de selección"
+  "limit": "Se alcanzó el límite de selección",
+  "copyPng": "Copiar PNG",
+  "pngCopied": "PNG copiado",
+  "copyFailed": "No se pudo copiar al portapapeles.",
+  "imageFailed": "No se pudo crear la imagen.",
+  "retry": "Volver a intentar",
+  "cellMean": "Media de las celdas con puntuación"
 }

@@ -160,5 +160,11 @@
   "expert": "Eksperdirühm",
   "p50": "Mediaan (P50)",
   "p90": "Ülemine detsiil (P90)",
-  "limit": "Valitud on suurim lubatud arv ruute"
+  "limit": "Valitud on suurim lubatud arv ruute",
+  "copyPng": "Kopeeri PNG",
+  "pngCopied": "PNG kopeeritud",
+  "copyFailed": "Lõikelauale kopeerimine ebaõnnestus.",
+  "imageFailed": "Pilti ei õnnestunud luua.",
+  "retry": "Proovi uuesti",
+  "cellMean": "Hinnatud ruutude keskmine"
 }

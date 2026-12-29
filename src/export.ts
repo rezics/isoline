@@ -1,5 +1,5 @@
 import type { Item } from "./presentation";
-function save(file: string, blob: Blob) {
+export function save(file: string, blob: Blob) {
 	const element = document.createElement("a");
 	element.href = URL.createObjectURL(blob);
 	element.download = file;
@@ -48,27 +48,4 @@ export function download(items: Item[], meta: Record<string, string>, type: "jso
 			{ type: "text/csv;charset=utf-8" },
 		),
 	);
-}
-export function imageExport(source: HTMLCanvasElement, title: string, sub: string, info: string) {
-	const output = document.createElement("canvas");
-	const width = Math.max(1400, source.width);
-	const height = (width * source.height) / source.width;
-	output.width = width;
-	output.height = height + 230;
-	const ctx = output.getContext("2d")!;
-	ctx.fillStyle = "#f8f8f3";
-	ctx.fillRect(0, 0, output.width, output.height);
-	ctx.drawImage(source, 0, 134, width, height);
-	for (const [str, font, y, ink] of [
-		[title, 44, 70, "#223133"],
-		[sub, 25, 115, "#596461"],
-		[info, 21, output.height - 43, "#385550"],
-	] as const) {
-		ctx.font = "600 " + font + 'px "Manrope Variable",sans-serif';
-		ctx.fillStyle = ink;
-		ctx.fillText(str, 48, y, width - 96);
-	}
-	output.toBlob((blob) => {
-		if (blob) save("isoline.png", blob);
-	});
 }

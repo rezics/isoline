@@ -160,5 +160,11 @@
   "expert": "Grup de experți",
   "p50": "Mediană (P50)",
   "p90": "Decila superioară (P90)",
-  "limit": "Ai atins limita de selecție"
+  "limit": "Ai atins limita de selecție",
+  "copyPng": "Copiază PNG",
+  "pngCopied": "PNG copiat",
+  "copyFailed": "Nu s-a putut copia în clipboard.",
+  "imageFailed": "Nu s-a putut crea imaginea.",
+  "retry": "Încearcă din nou",
+  "cellMean": "Media celulelor cu scor"
 }

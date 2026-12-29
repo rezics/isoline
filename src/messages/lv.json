@@ -160,5 +160,11 @@
   "expert": "Ekspertu grupa",
   "p50": "Mediāna (P50)",
   "p90": "Augšējā decile (P90)",
-  "limit": "Atlasīts maksimālais šūnu skaits"
+  "limit": "Atlasīts maksimālais šūnu skaits",
+  "copyPng": "Kopēt PNG",
+  "pngCopied": "PNG nokopēts",
+  "copyFailed": "Neizdevās kopēt starpliktuvē.",
+  "imageFailed": "Neizdevās izveidot attēlu.",
+  "retry": "Mēģināt vēlreiz",
+  "cellMean": "Novērtēto šūnu vidējā vērtība"
 }

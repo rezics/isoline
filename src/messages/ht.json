@@ -160,5 +160,11 @@
   "expert": "Panèl ekspè",
   "p50": "Mwayèn (P50)",
   "p90": "Dizil siperyè (P90)",
-  "limit": "Limit seleksyon rive"
+  "limit": "Limit seleksyon rive",
+  "copyPng": "Kopye PNG a",
+  "pngCopied": "PNG a kopye",
+  "copyFailed": "Nou pa t ka kopye l nan près-papye a.",
+  "imageFailed": "Nou pa t ka kreye imaj la.",
+  "retry": "Eseye ankò",
+  "cellMean": "Mwayèn selil ki gen nòt yo"
 }

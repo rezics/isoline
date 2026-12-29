@@ -160,5 +160,11 @@
   "expert": "Szakértői testület",
   "p50": "Medián (P50)",
   "p90": "Felső tized (P90)",
-  "limit": "Elérted a kiválasztható elemek számának felső határát."
+  "limit": "Elérted a kiválasztható elemek számának felső határát.",
+  "copyPng": "PNG másolása",
+  "pngCopied": "PNG másolva",
+  "copyFailed": "Nem sikerült a vágólapra másolni.",
+  "imageFailed": "Nem sikerült létrehozni a képet.",
+  "retry": "Újrapróbálkozás",
+  "cellMean": "A pontozott cellák átlaga"
 }

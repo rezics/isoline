@@ -35,6 +35,40 @@ async function fits(p) {
 		"Page overflowed at " + p.url(),
 	);
 }
+async function previewPNG(page) {
+	const image = page.locator("dialog .preview img");
+	await image.waitFor();
+	const size = await image.evaluate(async (el) => {
+		await el.decode();
+		return [el.naturalWidth, el.naturalHeight];
+	});
+	assert.deepEqual(size, [2000, 1250]);
+	assert(await page.locator("dialog").evaluate((el) => el.scrollWidth <= el.clientWidth));
+}
+async function checkClipboard(page) {
+	await page.getByRole("button", { name: "Copy PNG", exact: true }).click();
+	await page.getByRole("button", { name: "PNG copied", exact: true }).waitFor();
+	const matches = await page.locator("dialog .preview img").evaluate(async (preview) => {
+		const [item] = await navigator.clipboard.read();
+		if (!item?.types.includes("image/png")) return false;
+		const paste = await createImageBitmap(await item.getType("image/png"));
+		const canvas = document.createElement("canvas");
+		canvas.width = preview.naturalWidth;
+		canvas.height = preview.naturalHeight;
+		if (paste.width !== canvas.width || paste.height !== canvas.height) return false;
+		// Chromium can re-encode a copied PNG. Compare the decoded pixels.
+		const ctx = canvas.getContext("2d");
+		const pixels = (image) => {
+			ctx.drawImage(image, 0, 0);
+			return new Uint32Array(ctx.getImageData(0, 0, canvas.width, canvas.height).data.buffer);
+		};
+		const a = pixels(paste),
+			b = pixels(preview);
+		paste.close();
+		return a.every((value, i) => value === b[i]);
+	});
+	assert(matches, "Clipboard should contain the preview image");
+}
 async function exercise(mobile) {
 	const page = await open(
 		mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
@@ -111,6 +145,7 @@ async function exercise(mobile) {
 	assert.equal(await date.inputValue(), "2025-08-07");
 	await title("Add to custom map").click();
 	await title("Share view").click();
+	await previewPNG(page);
 	const pinned = await page.locator("#permalink").inputValue();
 	assert.match(pinned, /release=[0-9a-f]{64}/);
 	assert.equal(new URL(pinned).searchParams.get("task"), "gpqa_diamond");
@@ -140,12 +175,23 @@ async function exercise(mobile) {
 		await page.locator("canvas[aria-label=Columns]").waitFor();
 		await title("3D terrain").click();
 		await title("Share view").click();
+		await previewPNG(page);
+		await checkClipboard(page);
 		for (const kind of ["PNG", "CSV", "JSON"]) {
 			const down = page.waitForEvent("download");
-			await click(kind);
+			await click(kind === "PNG" ? "Download PNG" : kind);
 			const blob = await readFile(await (await down).path());
 			assert(blob.length > 300);
-			if (kind === "PNG") assert.equal(blob.readUInt32BE(0), 0x89504e47);
+			if (kind === "PNG") {
+				assert.equal(blob.readUInt32BE(0), 0x89504e47);
+				const bytes = await page
+					.locator("dialog .preview img")
+					.evaluate(async (el) => (await (await fetch(el.src)).bytes()).toBase64());
+				assert(
+					blob.equals(Buffer.from(bytes, "base64")),
+					"Download and preview must use the same file",
+				);
+			}
 			if (kind === "JSON") assert.equal(JSON.parse(blob).rows.length, 16);
 		}
 		await esc();
@@ -217,6 +263,35 @@ async function exercise(mobile) {
 try {
 	await exercise(false);
 	await exercise(true);
+	const may = await open({ width: 1440, height: 900 });
+	await may.goto(new URL("?date=2026-05-31", url).href);
+	await visible(may);
+	await may.getByTitle("Filters").click();
+	const plane = may.locator("dialog").getByRole("combobox", { name: "Reference plane" });
+	assert.equal(await plane.inputValue(), "mean");
+	assert.match(await plane.locator("option:checked").innerText(), /81\.9%/);
+	await may.getByLabel("Measured only").check();
+	assert.match(await plane.locator("option:checked").innerText(), /79\.4%/);
+	await plane.selectOption("midpoint");
+	await may.getByRole("button", { name: "Apply" }).click();
+	await may.mouse.move(0, 0);
+	const geometry = await may.locator("canvas.scene").screenshot();
+	await may.getByTitle("Share view").click();
+	await previewPNG(may);
+	const pinned = await may.locator("#permalink").inputValue();
+	assert.equal(new URL(pinned).searchParams.get("level"), "midpoint");
+	await may.keyboard.press("Escape");
+	await may.mouse.move(0, 0);
+	assert(
+		geometry.equals(await may.locator("canvas.scene").screenshot()),
+		"Share must restore the live camera",
+	);
+	await may.goto(pinned);
+	await visible(may);
+	await may.getByTitle("Filters").click();
+	assert.equal(await plane.inputValue(), "midpoint");
+	await may.close();
+	console.log("Scored means, pinned reference and PNG rendering passed");
 	const page = await open({ width: 360, height: 812 }, true);
 	for (const [locale, dir] of [
 		["zh-Hans", "ltr"],
@@ -246,6 +321,23 @@ try {
 	await unsupported.goto(url);
 	await unsupported.getByText("3D is unavailable.", { exact: false }).waitFor();
 	assert.equal(await unsupported.locator(".finder tbody tr").count(), 256);
+	await unsupported.evaluate(() => {
+		Object.defineProperty(navigator, "clipboard", { value: undefined });
+		const encode = HTMLCanvasElement.prototype.toBlob;
+		HTMLCanvasElement.prototype.toBlob = function (callback) {
+			HTMLCanvasElement.prototype.toBlob = encode;
+			callback(null);
+		};
+	});
+	await unsupported.getByTitle("Share view").click();
+	await unsupported.getByRole("button", { name: "Try again" }).click();
+	await previewPNG(unsupported);
+	await unsupported.getByRole("button", { name: "Copy PNG" }).click();
+	await unsupported
+		.getByRole("alert")
+		.filter({ hasText: /clipboard/ })
+		.waitFor();
+	assert(await unsupported.getByRole("button", { name: "Download PNG" }).isEnabled());
 	await unsupported.close();
 	console.log("Language routes, RTL and WebGL fallback passed");
 	assert.deepEqual(failures, []);

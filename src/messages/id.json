@@ -160,5 +160,11 @@
   "expert": "Panel ahli",
   "p50": "Median (P50)",
   "p90": "Desil atas (P90)",
-  "limit": "Batas seleksi tercapai"
+  "limit": "Batas seleksi tercapai",
+  "copyPng": "Salin PNG",
+  "pngCopied": "PNG disalin",
+  "copyFailed": "Tidak dapat menyalin ke papan klip.",
+  "imageFailed": "Tidak dapat membuat gambar.",
+  "retry": "Coba lagi",
+  "cellMean": "Rata-rata sel yang memiliki skor"
 }

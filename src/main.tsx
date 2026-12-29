@@ -3,6 +3,7 @@ import "@fontsource-variable/manrope";
 import "./style.css";
 import "./atlas.css";
 import "./responsive.css";
+import "./share.css";
 import { load } from "./data";
 import { applyLanguage, preferred, translate } from "./i18n";
 import { App } from "./App";

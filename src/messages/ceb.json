@@ -160,5 +160,11 @@
   "expert": "Panel sa mga eksperto",
   "p50": "Median (P50)",
   "p90": "Kinatas-ang desil (P90)",
-  "limit": "Naabot na ang limit sa pagpili"
+  "limit": "Naabot na ang limit sa pagpili",
+  "copyPng": "Kopyaha ang PNG",
+  "pngCopied": "Nakopya na ang PNG",
+  "copyFailed": "Wala makopya sa clipboard.",
+  "imageFailed": "Wala mahimo ang hulagway.",
+  "retry": "Sulayi pag-usab",
+  "cellMean": "Aberids sa mga selula nga adunay puntos"
 }

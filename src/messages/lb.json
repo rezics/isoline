@@ -160,5 +160,11 @@
   "expert": "Expertengrupp",
   "p50": "Median (P50)",
   "p90": "Top-Dekil (P90)",
-  "limit": "Auswiellimit erreecht"
+  "limit": "Auswiellimit erreecht",
+  "copyPng": "PNG kopéieren",
+  "pngCopied": "PNG kopéiert",
+  "copyFailed": "Konnt net an den Tëschespäicher kopéiert ginn.",
+  "imageFailed": "D’Bild konnt net erstallt ginn.",
+  "retry": "Nach eng Kéier probéieren",
+  "cellMean": "Duerchschnëtt vun de bewäerten Zellen"
 }

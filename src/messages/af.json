@@ -160,5 +160,11 @@
  "expert":"Paneel van kundiges",
  "p50":"Mediaan (P50)",
  "p90":"Boonste desiel (P90)",
- "limit":"Die maksimum aantal selle is gekies"
+ "limit":"Die maksimum aantal selle is gekies",
+ "copyPng":"Kopieer PNG",
+ "pngCopied":"PNG gekopieer",
+ "copyFailed":"Kon nie na die knipbord kopieer nie.",
+ "imageFailed":"Kon nie die prent skep nie.",
+ "retry":"Probeer weer",
+ "cellMean":"Gemiddelde van selle met tellings"
 }

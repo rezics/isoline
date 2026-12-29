@@ -160,5 +160,11 @@
   "expert": "Grupo hin mga eksperto",
   "p50": "Mediana (P50)",
   "p90": "Gihitaasi nga ikanapulo (P90)",
-  "limit": "Naabot na an pinakadamu nga puydi pilion"
+  "limit": "Naabot na an pinakadamu nga puydi pilion",
+  "copyPng": "Kopyaha an PNG",
+  "pngCopied": "Nakopya na an PNG",
+  "copyFailed": "Waray makopya ha clipboard.",
+  "imageFailed": "Waray mahimo an hulagway.",
+  "retry": "Sulayi utro",
+  "cellMean": "Aberids han mga kahon nga may puntos"
 }

@@ -160,5 +160,11 @@
   "expert": "Painel de especialistas",
   "p50": "Mediana (P50)",
   "p90": "Decil superior (P90)",
-  "limit": "Limite de seleção atingido"
+  "limit": "Limite de seleção atingido",
+  "copyPng": "Copiar PNG",
+  "pngCopied": "PNG copiado",
+  "copyFailed": "Não foi possível copiar para a área de transferência.",
+  "imageFailed": "Não foi possível criar a imagem.",
+  "retry": "Tentar novamente",
+  "cellMean": "Média das células com pontuação"
 }

@@ -160,5 +160,11 @@
   "expert": "Groupe d’experts",
   "p50": "Médiane (P50)",
   "p90": "Seuil du décile supérieur (P90)",
-  "limit": "Limite de sélection atteinte"
+  "limit": "Limite de sélection atteinte",
+  "copyPng": "Copier le PNG",
+  "pngCopied": "PNG copié",
+  "copyFailed": "Impossible de copier dans le presse-papiers.",
+  "imageFailed": "Impossible de créer l’image.",
+  "retry": "Réessayer",
+  "cellMean": "Moyenne des cases avec un score"
 }

@@ -101,6 +101,21 @@ it("softens dense estimate fields without moving measured anchors or editing rep
 	expect(Math.min(...h)).toBeGreaterThanOrEqual(0.2);
 	expect(Math.max(...h)).toBeLessThanOrEqual(1);
 });
+it("retains low estimates on sparse dates even on a large layout", () => {
+	const cells = Array.from({ length: 256 }, (_, i) => ({
+		x: (i % 16) / 16,
+		y: Math.floor(i / 16) / 16,
+		w: 1 / 16,
+		h: 1 / 16,
+		status: i < 53 ? ("estimated" as const) : ("unknown" as const),
+		value: i === 20 ? 0.125 : i < 53 ? 0.95 : null,
+	}));
+	const mesh = lattice(cells, 32, 32);
+	const h = interpolate(mesh, cells, false)!;
+	expect(h[mesh.first + 20]).toBeCloseTo(0.125);
+	expect(h[mesh.first + 21]).toBeCloseTo(0.95);
+	expect(interpolate(mesh, cells, true)).toBeNull();
+});
 it("summarizes tiled regions without labeling disconnected groups", () => {
 	const cells = Array.from({ length: 8 }, (_, i) => ({
 		x: (i % 4) / 4,

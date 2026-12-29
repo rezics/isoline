@@ -73,10 +73,23 @@ be assigned to the editorial links in the overview.
 
 A direct score anchors the terrain at its cell center. The renderer joins
 heights with positive inverse-distance weights. Estimates have less influence
-between centers. At 100 cells or more the renderer smooths estimates over a
-half-cell radius to suppress isolated spikes. A surface can pass over empty
-space. The table, columns, inspector and exports use the unsmoothed values.
-The overview's reference plane is the midpoint of the display scale.
+between centers. Up to 64 scored cells, estimated heights also pass through
+their centers. As coverage increases to 160 scored cells, the smoothing radius
+for estimates increases linearly from zero to half a cell. The surface bridges
+short gaps, then fades out over larger areas without evidence. Measured-only
+mode clips the surface to measured cells. The table, columns, inspector and
+data exports retain the unsmoothed values.
+
+On the original scale, the reference plane defaults to the arithmetic mean of
+the cells with a score at the selected date and system. Each measured or
+estimated cell counts once, including a score of zero. Unknown cells and
+interpolated vertices have no weight. Filtering to measured results also
+removes estimates from the mean. The mean describes this particular view.
+It can move when coverage changes even if all earlier scores stay constant.
+For a stationary comparison across time, select **Filters → Reference plane
+→ Scale midpoint** to keep the plane at 50%. Colors and absolute heights
+retain their original scale with either setting. Changes use zero as their
+reference and human comparisons use documented parity.
 
 Equal areas describe layout on the overview. Other maps name their own area
 basis, such as employment or the number of programs. A custom map can contain

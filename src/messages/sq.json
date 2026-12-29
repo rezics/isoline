@@ -160,5 +160,11 @@
  "expert":"Panel ekspertësh",
  "p50":"Mediana (P50)",
  "p90":"Decili i sipërm (P90)",
- "limit":"U arrit kufiri i përzgjedhjes"
+ "limit":"U arrit kufiri i përzgjedhjes",
+ "copyPng":"Kopjo PNG",
+ "pngCopied":"PNG u kopjua",
+ "copyFailed":"Nuk u kopjua dot në kujtesën e përkohshme.",
+ "imageFailed":"Nuk u krijua dot imazhi.",
+ "retry":"Provo sërish",
+ "cellMean":"Mesatarja e qelizave me pikë"
 }

@@ -160,5 +160,11 @@
   "expert": "Panela pisporan",
   "p50": "Medyan (P50)",
   "p90": "Dezîla jorîn (P90)",
-  "limit": "Sînorê hilbijartinê hatiye gihîştin"
+  "limit": "Sînorê hilbijartinê hatiye gihîştin",
+  "copyPng": "PNG kopî bike",
+  "pngCopied": "PNG hat kopîkirin",
+  "copyFailed": "Nehat kopîkirin ser panoya kopîkirinê.",
+  "imageFailed": "Wêne nehat çêkirin.",
+  "retry": "Dîsa biceribîne",
+  "cellMean": "Navîniya xaneyên xwedî xal"
 }

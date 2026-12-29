@@ -160,5 +160,11 @@
   "expert": "Expert panel",
   "p50": "Median (P50)",
   "p90": "Top decile (P90)",
-  "limit": "Selection limit reached"
+  "limit": "Selection limit reached",
+  "copyPng": "Adikao ny PNG",
+  "pngCopied": "Voadika ny PNG",
+  "copyFailed": "Tsy voadika tao amin’ny fitahirizana vonjimaika ilay izy.",
+  "imageFailed": "Tsy afaka namorona ny sary.",
+  "retry": "Andramo indray",
+  "cellMean": "Salanisan’ny sela misy isa"
 }

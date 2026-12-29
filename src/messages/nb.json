@@ -160,5 +160,11 @@
   "expert": "Ekspertpanel",
   "p50": "Median (P50)",
   "p90": "Øverste tidel (P90)",
-  "limit": "Du har valgt det maksimale antallet ruter"
+  "limit": "Du har valgt det maksimale antallet ruter",
+  "copyPng": "Kopier PNG",
+  "pngCopied": "PNG kopiert",
+  "copyFailed": "Kunne ikke kopiere til utklippstavlen.",
+  "imageFailed": "Kunne ikke opprette bildet.",
+  "retry": "Prøv igjen",
+  "cellMean": "Gjennomsnitt for ruter med poengsum"
 }

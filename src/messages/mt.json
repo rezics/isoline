@@ -160,5 +160,11 @@
   "expert": "Bord ta’ esperti",
   "p50": "Medjan (P50)",
   "p90": "L-ogħla deċil (P90)",
-  "limit": "Intlaħaq il-limitu tal-għażla"
+  "limit": "Intlaħaq il-limitu tal-għażla",
+  "copyPng": "Ikkopja l-PNG",
+  "pngCopied": "Il-PNG ġie kkupjat",
+  "copyFailed": "Ma setax jiġi kkupjat fil-clipboard.",
+  "imageFailed": "Ma setgħetx tinħoloq l-immaġni.",
+  "retry": "Erġa’ pprova",
+  "cellMean": "Medja taċ-ċelloli b’punteġġ"
 }

@@ -160,5 +160,11 @@
  "expert":"Panel o arbenigwyr",
  "p50":"Canolrif (P50)",
  "p90":"Y degfed uchaf (P90)",
- "limit":"Rydych wedi cyrraedd y terfyn dewis"
+ "limit":"Rydych wedi cyrraedd y terfyn dewis",
+ "copyPng":"Copïo’r PNG",
+ "pngCopied":"Copïwyd y PNG",
+ "copyFailed":"Doedd dim modd copïo i’r clipfwrdd.",
+ "imageFailed":"Doedd dim modd creu’r ddelwedd.",
+ "retry":"Rhowch gynnig arall arni",
+ "cellMean":"Cymedr y celloedd â sgôr"
 }

@@ -9,7 +9,7 @@ Explore AI evaluations as a landscape, follow a peak back to its source,
 and replay what changed between two dates. A small set of command-line
 tools manages the evidence, translations and publication.
 
-[![Capability frontier with measured peaks, color-coded base and timeline](public/atlas.png)](https://isoline.telic.cc)
+[![Capability frontier with high and low scores, a reference plane and a color-coded base](public/atlas.png)](https://isoline.telic.cc)
 
 ## Explore
 
@@ -23,13 +23,18 @@ search, sorting and the exact values behind the relief.
   release has 16 direct benchmark cells and 240 linked estimates at its last
   date. Estimates appear on a hatched base. Gray cells have no score.
 - Use **Filters** to restrict the view to measured results, a system or a
-  provider. The human comparison map offers additional reference groups.
+  provider. The reference plane follows the mean of scored cells. Choose
+  **Scale midpoint** for a fixed 50% guide. Human comparisons use the
+  documented reference group.
 - Play the timeline in months or days. **Compare** shows the change from
   another date, system or published release. If either value is missing,
   the difference stays empty.
 - Select cells across maps, then open **Custom map** to assign area weights.
-  **Share view** provides a link pinned to the data version, PNG for the
-  current camera, and CSV or JSON with evidence and comparison values.
+  **Share view** creates a 2000 × 1250 PNG locally. Open the preview at full
+  size, copy the image to the clipboard or download it. The card uses the
+  current camera or up to seven rows of the filtered, sorted table. The
+  version link pins the data and filters. CSV and JSON include the complete
+  map with evidence and comparison values.
 
 The initial release spans 18 maps, 3,790 cells and 8,476 dated observations.
 Many cells share evidence. The overview mixes different test metrics.

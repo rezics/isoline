@@ -160,5 +160,11 @@
   "expert": "Panel ekspertów",
   "p50": "Mediana (P50)",
   "p90": "Górny dziesiątek (P90)",
-  "limit": "Osiągnięto limit wyboru"
+  "limit": "Osiągnięto limit wyboru",
+  "copyPng": "Kopiuj PNG",
+  "pngCopied": "Skopiowano PNG",
+  "copyFailed": "Nie udało się skopiować do schowka.",
+  "imageFailed": "Nie udało się utworzyć obrazu.",
+  "retry": "Spróbuj ponownie",
+  "cellMean": "Średnia dla komórek z wynikiem"
 }

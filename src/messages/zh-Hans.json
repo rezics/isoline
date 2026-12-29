@@ -160,5 +160,11 @@
  "expert":"专家组",
  "p50":"中位数（P50）",
  "p90":"前一成门槛（P90）",
- "limit":"已达选择上限"
+ "limit":"已达选择上限",
+ "copyPng":"复制 PNG",
+ "pngCopied":"已复制 PNG",
+ "copyFailed":"无法复制到剪贴板。",
+ "imageFailed":"无法生成图片。",
+ "retry":"重试",
+ "cellMean":"已评分网格的平均分"
 }

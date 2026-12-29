@@ -160,5 +160,11 @@
   "expert": "Hópur sérfræðinga",
   "p50": "Miðgildi (P50)",
   "p90": "Efsti tíundi hluti (P90)",
-  "limit": "Þú hefur valið hámarksfjölda reita"
+  "limit": "Þú hefur valið hámarksfjölda reita",
+  "copyPng": "Afrita PNG",
+  "pngCopied": "PNG afritað",
+  "copyFailed": "Ekki tókst að afrita á klippispjaldið.",
+  "imageFailed": "Ekki tókst að búa til myndina.",
+  "retry": "Reyna aftur",
+  "cellMean": "Meðaltal reita með stig"
 }
