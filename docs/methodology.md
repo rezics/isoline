@@ -120,6 +120,18 @@ up to 32 cells with weights from 1 to 1,000. Weights change area only.
 Different tasks often share inputs. Neither area coverage nor an average of
 the overview estimates a job displacement rate or total economic output.
 
+## Professional comparisons
+
+[AI vs professionals](professions.md) keeps each task's comparison group,
+observation date and scoring rule together. The first strictly higher
+measured score counts as an observed change of leader only if a previous
+date has a comparable result at or below the threshold. The first report
+can already be higher. In that case the date of the change is unknown.
+Selecting a different model, date or opponent recomputes the comparison.
+Hatched occupations use readings of published bars and cannot establish
+a first lead. The separate GDPval summary uses numerical expert vote
+shares with half credit for ties. It cannot date a win in a specific job.
+
 ## Human comparisons
 
 The [AI vs humans map](human.md) opens on model score minus the mean for

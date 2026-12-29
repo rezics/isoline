@@ -34,7 +34,8 @@ import { machine, options, type Text } from "./i18n";
 import { Modal, Inspector } from "./Info";
 import { About, Method, Sources } from "./Pages";
 import { useNavigation, useRoute, type Route } from "./navigation";
-import { HumanLegend, ReferenceSelect, referenceLabel } from "./Human";
+import { LeadBrowser, LeadButton } from "./Professions";
+import { HumanLegend, ReferenceSelect, referenceLabel, referenceChoices } from "./Human";
 import { Viewer, Finder } from "./Viewer";
 import { Timeline } from "./Timeline";
 import { baseline, recordDates } from "./replay";
@@ -42,6 +43,7 @@ import { Share } from "./Share";
 import { ProgressButton, ProgressPanel, trendLabels } from "./Progress";
 import { progress, changes } from "./trends";
 type Panel =
+	| "milestones"
 	| "timeSeries"
 	| "share"
 	| "allMaps"
@@ -133,7 +135,7 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 		(params.get("mode") === "blocks" ? "columns" : modes.find((m) => m === params.get("mode"))) ??
 			(params.get("flat") === "1"
 				? "table"
-				: params.get("view") === "runs" || (map.id === "human" && map.defaultReference)
+				: params.get("view") === "runs" || map.defaultReference
 					? "columns"
 					: "terrain"),
 	);
@@ -183,11 +185,14 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 	const [strict, measured] = useState(params.get("evidence") === "measured");
 	const [model, system] = useState(params.get("system") ?? "");
 	const [family, scale] = useState<Family>(
-		(["raw", "mean", "p50", "p90", "ratio"] as const).find((f) => f === params.get("ref")) ??
-			map.defaultReference ??
-			"raw",
+		referenceChoices(map).find((f) => f === params.get("ref")) ?? map.defaultReference ?? "raw",
 	);
-	const [panel, setPanel] = useState<Panel>(null);
+	const [panel, setPanel] = useState<Panel>(
+		route.page === "atlas" && map.id === "professions" && params.get("milestones") === "1"
+			? "milestones"
+			: null,
+	);
+	const previousPage = useRef(route.page);
 	const [draft, setDraft] = useState(params.get("release2") ?? "");
 	const [secondary, other] = useState<Release>();
 	const [waiting, setWaiting] = useState(false);
@@ -232,7 +237,7 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 			)
 				system("");
 			scale(next.defaultReference ?? "raw");
-			if (next.id === "human" && next.defaultReference && !table) {
+			if (next.defaultReference && !table) {
 				setBase(false);
 				view("columns");
 			}
@@ -266,7 +271,7 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 	const selectionQuery = useMemo(
 		() => ({
 			system: model,
-			family: map.id === "human" ? family : ("raw" as Family),
+			family: map.id === "human" || map.id === "professions" ? family : ("raw" as Family),
 			strict,
 			timeline: replay,
 		}),
@@ -314,6 +319,8 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 	const words = trendLabels(text);
 	const record = batch?.highlight;
 	const marked = index < 0 && record ? items.indexOf(record) : index;
+	const workMap = data.maps.find((m) => m.id === "professions");
+	const professional = map.id === "professions";
 	const humanMap = data.maps.find((m) => m.id === "human");
 	const paired = query.family !== "raw" && !delta ? query.family : undefined;
 	const familyName =
@@ -384,8 +391,9 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 		...(frame.basis ? { basis: frame.basis } : {}),
 		...(model ? { system: model } : {}),
 		...(current ? { task: current.key } : {}),
+		...(panel === "milestones" ? { milestones: "1" } : {}),
 		...(strict ? { evidence: "measured" } : {}),
-		...(map.id === "human" ? { ref: query.family } : {}),
+		...(map.id === "human" || professional ? { ref: query.family } : {}),
 		...(!plane ? { plane: "off" } : {}),
 		...(fixed ? { level: "midpoint" } : {}),
 		...(frame.baseOnly ? { base: "1" } : {}),
@@ -407,7 +415,8 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 	const atlas = page === "atlas";
 	const focusOnOpen = useRef(false);
 	useEffect(() => {
-		open(null);
+		if (previousPage.current !== page) open(null);
+		previousPage.current = page;
 	}, [page]);
 	const meta = {
 		map: map.id,
@@ -603,7 +612,7 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 											<ChevronDown />
 										</button>
 									</h1>
-									{map.id === "human" && (
+									{(map.id === "human" || professional) && (
 										<ReferenceSelect
 											db={data.db}
 											compact
@@ -616,12 +625,25 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 											}}
 										/>
 									)}
+									{professional && !delta && (
+										<LeadButton
+											items={items}
+											text={text}
+											query={query}
+											show={() => open("milestones")}
+										/>
+									)}
 									{trends && trends.total > 0 && (
 										<ProgressButton text={text} stats={trends} show={() => open("timeSeries")} />
 									)}
 									{frontier && humanMap?.defaultReference && (
 										<button className="vsLink" onClick={() => change(humanMap)}>
 											{label(humanMap.name)} <ArrowLeftRight size={14} />
+										</button>
+									)}
+									{(frontier || map.id === "human" || map.id === "gdpval") && workMap && (
+										<button className="vsLink jobsLink" onClick={() => change(workMap)}>
+											{label(workMap.name)} <ArrowLeftRight size={14} />
 										</button>
 									)}
 								</div>
@@ -772,6 +794,10 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 								selected={!!selection[current.row.path]}
 								change={() => setWeight(current.row.path, selection[current.row.path] ? 0 : 1)}
 								jump={jump}
+								changeRef={(f) => {
+									play(false);
+									scale(f);
+								}}
 								source={() => nav.navigate(nav.href("sources", current.row.map.id))}
 								go={locate}
 							/>
@@ -807,10 +833,27 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 			{panel && (
 				<Modal
 					key={panel}
-					title={panel === "timeSeries" ? words.title : t[panel]}
+					title={
+						panel === "milestones" ? t.milestones : panel === "timeSeries" ? words.title : t[panel]
+					}
 					close={() => open(null)}
-					wide={["allMaps", "language", "share", "timeSeries"].includes(panel)}
+					wide={["milestones", "allMaps", "language", "share", "timeSeries"].includes(panel)}
 				>
+					{panel === "milestones" && (
+						<LeadBrowser
+							items={items}
+							query={query}
+							text={text}
+							choose={(i) => {
+								open(null);
+								inspect(i);
+							}}
+							change={(f) => {
+								select("");
+								scale(f);
+							}}
+						/>
+					)}
 					{panel === "timeSeries" && trends && (
 						<ProgressPanel
 							family={query.family}
@@ -923,7 +966,7 @@ function Workspace({ data, text, route }: AppProps & { route: Route }) {
 								{t.model}
 								<ModelChoice choices={models} choice={model} change={system} text={text} />
 							</label>
-							{map.id === "human" && (
+							{(map.id === "human" || professional) && (
 								<>
 									<label>
 										{t.reference}

@@ -1,9 +1,10 @@
 import type { AtlasMap, Database, Family, MapCell, Query, Result, Row } from "./engine";
-import { contributors, estimate, resolve } from "./engine";
+import { contributors, estimate, milestone, resolve } from "./engine";
 import type { Cell } from "./terrain";
 import type { Text } from "./i18n";
 export type Item = Cell & {
 	row: Row;
+	lead?: ReturnType<typeof milestone>;
 	result: Result;
 	previous?: Result;
 	older: boolean;
@@ -92,6 +93,7 @@ export function present(
 		return {
 			key: c.id,
 			row,
+			lead: row.cell.opponent ? milestone(row.cell, query) : undefined,
 			weight: c.weight ?? 1,
 			change: previous ? n : null,
 			name: text.label(c.label),
@@ -110,7 +112,9 @@ export function present(
 						? "estimated"
 						: "measured",
 			value: height,
-			display: format(text, query.family, n, !!previous),
+			display:
+				(c.opponent && result.status === "estimated" && n !== null ? "≈" : "") +
+				format(text, query.family, n, !!previous),
 			year: result.date?.slice(0, 4),
 			pair:
 				!previous && result.raw != null && result.baseline != null
@@ -145,7 +149,11 @@ export function referencePlane(
 ) {
 	if (cellMean === null) return { reference: null, referenceLabel: "" };
 	if (delta) return { reference: 0, referenceLabel: t.difference + " 0" };
-	if (family !== "raw") return { reference: 0.5, referenceLabel: t.human };
+	if (family !== "raw")
+		return {
+			reference: 0.5,
+			referenceLabel: ["mean", "ratio", "p50", "p90"].includes(family) ? t.human : t.taskRef,
+		};
 	const reference = fixed ? 0.5 : cellMean;
 	return {
 		reference,

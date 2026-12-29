@@ -1,6 +1,16 @@
 import { ArrowUpRight, ChevronLeft, ChevronRight, Crosshair, Plus, Minus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { history as series, contributors, type Query, type Row, type Sample } from "./engine";
+import { LeadDetail } from "./Professions";
+import {
+	reportDay,
+	referenceFor,
+	type Audience,
+	history as series,
+	contributors,
+	type Query,
+	type Row,
+	type Sample,
+} from "./engine";
 import type { Release } from "./data";
 import type { Text } from "./i18n";
 import { batches } from "./trends";
@@ -66,7 +76,7 @@ function EventDetail({ sample, source, text }: { sample: Sample; source: Row; te
 			<p>
 				<bdi>{e.model}</bdi>
 				<br />
-				<bdi>{e.date}</bdi>
+				<bdi>{reportDay(e)}</bdi>
 				{e.n != null && (
 					<>
 						{" "}
@@ -91,6 +101,7 @@ export function Inspector({
 	selected,
 	change,
 	jump,
+	changeRef,
 	source,
 	go,
 }: {
@@ -103,6 +114,7 @@ export function Inspector({
 	selected: boolean;
 	change: () => void;
 	jump: (day: string) => void;
+	changeRef: (ref: Audience) => void;
 	source: () => void;
 	go: (r: Row) => void;
 }) {
@@ -134,7 +146,7 @@ export function Inspector({
 					: 0.5 + score * 0.5);
 	const days = useMemo(
 		() =>
-			row.map.id === "human" && history.length
+			(row.map.id === "human" || row.cell.opponent) && history.length
 				? batches(row.cell, { ...query, date: data.to })
 				: [],
 		[row, query, data.to, history],
@@ -143,9 +155,10 @@ export function Inspector({
 	const earlier = available.findLast((e) => e.date < query.date),
 		later = available.find((e) => e.date > query.date);
 	const [all, setAll] = useState(false);
+	const start = history[0]?.date ?? data.from;
 	const path = (date: string) =>
-		((Date.parse(date) - Date.parse(data.from)) /
-			Math.max(86400000, Date.parse(data.to) - Date.parse(data.from))) *
+		((Date.parse(date) - Date.parse(start)) /
+			Math.max(86400000, Date.parse(data.to) - Date.parse(start))) *
 			236 +
 		2;
 	const past = history.filter((e) => e.date <= query.date);
@@ -176,7 +189,10 @@ export function Inspector({
 				{query.family !== "raw" && query.family !== "ratio" && " · " + t.unitPoints}
 			</p>
 			<Pair result={result} family={query.family} text={text} />
-			{days.length > 0 && (
+			{row.cell.opponent && query.family !== "raw" && (
+				<LeadDetail item={item} query={query} text={text} jump={jump} changeRef={changeRef} />
+			)}
+			{days.length > 0 && (!row.cell.opponent || days.length > 1) && (
 				<Reports days={days.filter((d) => d.event.date <= query.date)} text={text} jump={jump} />
 			)}
 			{frontier && !!row.cell.links?.length && <p className="small">{t.snapshotNote}</p>}
@@ -222,13 +238,12 @@ export function Inspector({
 			)}
 			{result.status === "unknown" && (
 				<p>
-					{query.family !== "raw" &&
-					actual.cell.human?.[query.family === "ratio" ? "mean" : query.family] === undefined
+					{query.family !== "raw" && referenceFor(actual.cell, query.family) === undefined
 						? t.human + " · " + t.unknown
 						: t.noData}
 				</p>
 			)}
-			{result.status === "estimated" && (
+			{result.status === "estimated" && !row.cell.opponent && (
 				<>
 					<p>{t.proxy}</p>
 					{result.range && (

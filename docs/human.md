@@ -16,7 +16,7 @@ include historical models and studies with a single observation date.
 ## Reading the scores
 
 The December 2026 map has 181 cells in 19 groups. The human adapter
-provides 1,093 AI results. A reviewed join adds 362 dated GPQA Diamond
+provides 1,112 AI results. A reviewed join adds 362 dated GPQA Diamond
 runs from the same release. See the [GPQA notes](#gpqa-diamond).
 Each comparable task counts once in the legend. No estimates enter the map.
 
@@ -167,6 +167,19 @@ values from Appendix A. We omit consensus voting. The 198 questions are
 the size of the test. The number of experts is unavailable. The
 [Epoch AI benchmark review](https://epoch.ai/benchmarks/gpqa-diamond/review)
 explains why the original question validators would be a biased reference.
+
+The professional and human maps both apply that PhD reference retrospectively
+to earlier results on the same 198 questions. These dates reflect the model
+reports. Readers at the time could not yet have made the comparison.
+
+- [Rein et al., 20 November 2023, Table 6](https://arxiv.org/pdf/2311.12022v1#page=19)
+  provide four prompting configurations each for three models. We use the
+  Diamond column and exclude the separate search condition.
+- [Anthropic, 4 March 2024, Table 8](https://www-cdn.anthropic.com/de8ba9b01c9ab7cbabf5c33b80b7bbc618857627/ModelCardClaude3.pdf#page=35)
+  report zero-shot and five-shot reasoning for Claude 3 Opus, Sonnet and
+  Haiku. The [20 June addendum, Table 1](https://www-cdn.anthropic.com/f2986af8d052f26236f6251da62d16172cfabd6e/claude-3-model-card.pdf#page=44)
+  adds Claude 3.5 Sonnet. We exclude majority votes and repeated citations
+  of earlier systems. Some scores average several runs of the test.
 
 The field `series` selects [Epoch AI’s GPQA Diamond runs](https://epoch.ai/benchmarks/gpqa-diamond)
 from the pinned release by run ID and UTC start date. The join keeps each

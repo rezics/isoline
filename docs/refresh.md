@@ -1,6 +1,6 @@
 # Reviewing map updates
 
-Use this workflow for the 17 maps built by the adapters below. The compiler
+Use this workflow for the 18 maps built by the adapters below. The compiler
 also builds the main Epoch benchmark map from `data/runs.jsonl`. Use `./isoline update` for
 the main Epoch input and keep the research archive intact.
 
@@ -28,6 +28,7 @@ The Python entry point also accepts an omitted `update` subcommand.
 | [extensions](extensions.md) | education, economy, embodied | Rebuild locally from reviewed extracts. |
 | [frontier](frontier.md) | frontier | Verify the study references online and rebuild the local editorial links. |
 | [human](human.md) | human | Rebuild locally from the reviewed aggregate facts and frozen Atlas. |
+| [professions](professions.md) | professions | Rebuild paired tasks and expert chart readings offline. Review shared GPQA additions alongside the human map. |
 
 Each adapter writes to a temporary directory. The command validates the
 expected filenames and checks for a concurrent change to the selected inputs.

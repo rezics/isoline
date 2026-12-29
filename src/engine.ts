@@ -9,8 +9,18 @@ export type Observation = {
 	estimated?: boolean;
 	url?: string;
 	origin?: string;
+	precision?: "month";
+	win?: number;
+	tie?: number;
 };
 export type Baseline = "mean" | "p50" | "p90";
+export const audiences = ["work", "pro", "elite", "sample", "team", "contest", "assisted"] as const;
+export type Audience = (typeof audiences)[number];
+export type Opponent = {
+	kind: Exclude<Audience, "work" | "sample">;
+	value: number;
+	best?: number;
+};
 export type MapCell = {
 	id: string;
 	label: string;
@@ -31,6 +41,8 @@ export type MapCell = {
 	humanUrl?: string;
 	humanRef?: string;
 	population?: string;
+	opponent?: Opponent;
+	teamScores?: number[];
 };
 export type AtlasMap = {
 	id: string;
@@ -39,11 +51,20 @@ export type AtlasMap = {
 	credit: string;
 	metric: string;
 	about: string;
-	defaultReference?: "mean";
+	defaultReference?: "mean" | "work";
 	cells: MapCell[];
 };
 export type Row = { path: string; map: AtlasMap; cell: MapCell };
-export type Family = "raw" | "mean" | "p50" | "p90" | "ratio";
+export type Family = "raw" | Baseline | "ratio" | Audience;
+export function referenceFor(cell: MapCell, family: Family) {
+	if (family === "raw") return;
+	if (family === "mean" || family === "p50" || family === "p90" || family === "ratio")
+		return cell.human?.[family === "ratio" ? "mean" : family];
+	const ref = cell.opponent;
+	if (family === "sample") return ref?.best;
+	if (family === "work" || family === ref?.kind) return ref?.value;
+	return undefined;
+}
 export type Query = {
 	date: string;
 	system: string;
@@ -67,6 +88,7 @@ export const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / va
 export function provider(name: string) {
 	const n = name.toLowerCase();
 	if (/openai|chatgpt|(?:^|\W)(gpt|o[1-9])/.test(n)) return "OpenAI";
+	if (/alphago|alphageometry/.test(n) && !n.startsWith("wu")) return "Google";
 	if (/gemini|gemma|google|deepmind/.test(n)) return "Google";
 	if (/claude|anthropic/.test(n)) return "Anthropic";
 	if (/qwen|qwq|alibaba/.test(n)) return "Alibaba";
@@ -82,6 +104,72 @@ export function matches(system: string, model: string) {
 	return (
 		!system || (system.startsWith("@") ? provider(model) === system.slice(1) : model === system)
 	);
+}
+export type Batch = {
+	event: Observation;
+	count: number;
+	best: number;
+};
+
+// Keep a report even if it didn't set a record. Several systems in one
+// release count as one observation date for this task, not several dates.
+export function batches(cell: MapCell, query: Query): Batch[] {
+	const byDay = new Map<string, Batch>();
+	for (const event of cell.events ?? []) {
+		if (event.date > query.date || event.estimated || !matches(query.system, event.model)) continue;
+		const prior = byDay.get(event.date);
+		if (!prior) byDay.set(event.date, { event, count: 1, best: 0 });
+		else {
+			prior.count++;
+			if (event.score > prior.event.score) prior.event = event;
+		}
+	}
+	const days = [...byDay.values()].sort((a, b) => a.event.date.localeCompare(b.event.date));
+	let best = 0;
+	for (const day of days) {
+		best = Math.max(best, day.event.score);
+		day.best = best;
+	}
+	return days;
+}
+
+export function reportDay(event: Observation) {
+	return event.precision === "month" ? event.date.slice(0, 7) : event.date;
+}
+
+// A first observation above a threshold is left-censored. Require a
+// strictly earlier comparison to claim an observed change of leader.
+export function milestone(cell: MapCell, query: Query) {
+	const threshold = referenceFor(cell, query.family);
+	if (threshold === undefined) return;
+	const timeline = batches(cell, query).map(({ event }) => event);
+	if (!timeline.length) {
+		if (query.strict) return;
+		let estimate: Observation | undefined;
+		for (const event of cell.events ?? []) {
+			if (
+				event.estimated &&
+				event.date <= query.date &&
+				matches(query.system, event.model) &&
+				(!estimate || event.score > estimate.score)
+			)
+				estimate = event;
+		}
+		return estimate ? { state: "estimate" as const, threshold, event: estimate } : undefined;
+	}
+	const at = timeline.findIndex((e) => e.score > threshold);
+	if (at < 0)
+		return {
+			state: "behind" as const,
+			threshold,
+			event: timeline.reduce((a, b) => (a.score >= b.score ? a : b)),
+		};
+	return {
+		state: at ? ("crossed" as const) : ("ahead" as const),
+		threshold,
+		event: timeline[at]!,
+		prior: timeline[at - 1],
+	};
 }
 export function records(cell: MapCell, system: string) {
 	let best = -1;
@@ -213,7 +301,7 @@ export function resolve(db: Database, row: Row, query: Query): Result {
 			date: e.date,
 		};
 		if (query.family !== "raw") {
-			const baseline = direct.cell.human?.[query.family === "ratio" ? "mean" : query.family];
+			const baseline = referenceFor(direct.cell, query.family);
 			if (baseline === undefined || (query.family === "ratio" && baseline <= 0)) return missing;
 			result.baseline = baseline;
 			result.score = query.family === "ratio" ? e.score / baseline : e.score - baseline;

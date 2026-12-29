@@ -4,7 +4,7 @@ import {resolve as path} from "node:path";
 import {fileURLToPath} from "node:url";
 import {createHash} from "node:crypto";
 import {parseArgs} from "node:util";
-import {database,resolve,report,history} from "../src/engine.ts";
+import {database,resolve,report,history,milestone,audiences} from "../src/engine.ts";
 const root=fileURLToPath(new URL("../",import.meta.url));
 const published=path(root,"public/data");
 const pending=path(root,".isoline");
@@ -28,8 +28,8 @@ function query(){
  const db=database(maps,read(dir,"parts",m.observations.hash));
  const date=opt.at||m.to;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||new Date(date).toISOString().slice(0,10)!==date)throw Error("Expected a valid YYYY-MM-DD");
- const family=opt.reference||"raw";
- if(!["raw","mean","p50","p90","ratio"].includes(family))throw Error("Invalid reference");
+ const family=opt.reference||((value==="professions"||value?.startsWith("professions/"))?"work":"raw");
+ if(!["raw","mean","p50","p90","ratio",...audiences].includes(family))throw Error("Invalid reference");
  const filters={date,system:opt.system||"",strict:!!opt.measured,family,...(opt.timeline?{timeline:true}:{})};
  const target=opt.map??(['explain','diff','history'].includes(command)?undefined:value);
  const selected=target?maps.filter(item=>item.id===target):maps;
@@ -70,7 +70,8 @@ function query(){
  const answer=resolve(db,row,filters);
  const {human,population,humanN,humanUrl,humanRef,unitMax}=row.cell;
  return {...common,cell:value,label:row.cell.label,source:row.map.source,metric:row.map.metric,...answer,
-  ...(human?{human,population,humanN,humanUrl,humanRef,unitMax,detail:row.cell.detail}:{}),
+  ...(row.cell.opponent?{opponent:row.cell.opponent,milestone:milestone(row.cell,filters)??null}:{}),
+  ...(human||row.cell.opponent?{human,population,humanN,humanUrl,humanRef,unitMax,detail:row.cell.detail}:{}),
   samples:answer.samples.map(s=>({...s,source:s.event.url??db.get(s.key)?.map.source,credit:db.get(s.key)?.map.credit}))};
 }
 try{console.log(JSON.stringify(query()))}catch(e){console.log(JSON.stringify({ok:false,error:e.message}));process.exitCode=1}

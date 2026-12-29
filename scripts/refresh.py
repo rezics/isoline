@@ -16,6 +16,7 @@ DATA = ROOT / "data"
 # Every adapter owns a finite set of map outputs and at most one writable input.
 ADAPTERS = {
     "human": (("human",), None),
+    "professions": (("professions",), None),
     "workmaps": (("onet", "demanding", "employment", "skills", "gdpval"), "work/observations.json"),
     "sciencemaps": (("research", "academic", "subjects", "engineering", "math", "livebench"),
                     "science/aggregates.json"),

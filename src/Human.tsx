@@ -1,10 +1,21 @@
 import type { AtlasMap, Database, Family, Query, Result } from "./engine";
-import { matches } from "./engine";
+import { matches, audiences, referenceFor } from "./engine";
 import type { Text } from "./i18n";
 import type { Item } from "./presentation";
 import "./human.css";
 
+export function referenceChoices(map: AtlasMap): readonly Family[] {
+	return map.id === "professions" ? audiences : ["mean", "p50", "p90", "ratio", "raw"];
+}
+
 export function referenceName(family: Exclude<Family, "raw">, { t, locale }: Text) {
+	if (family === "work") return t.taskRef;
+	if (family === "sample") return t.sampleBest;
+	if (family === "elite") return t.champions;
+	if (family === "pro") return t.professionals;
+	if (family === "team") return t.teams;
+	if (family === "contest") return t.contests;
+	if (family === "assisted") return t.assisted;
 	if (family === "p50" || family === "p90") return t[family];
 	if (locale === "zh-Hans") return "参测者均分";
 	if (locale === "zh-Hant") return "參測者均分";
@@ -47,14 +58,20 @@ export function ReferenceSelect({
 			value={query.family}
 			onChange={(e) => change(e.target.value as Family)}
 		>
-			{(["mean", "p50", "p90", "ratio", "raw"] as const).map((f) => {
+			{referenceChoices(map).map((f) => {
 				const n = eligible.filter(
-					({ human }) =>
-						f === "raw" || (f === "ratio" ? (human?.mean ?? 0) > 0 : human?.[f] !== undefined),
+					(c) =>
+						f === "raw" ||
+						(f === "ratio" ? (c.human?.mean ?? 0) > 0 : referenceFor(c, f) !== undefined),
 				).length;
 				return (
 					<option key={f} value={f}>
-						{referenceLabel(f, text)} · {n}
+						{map.id === "professions"
+							? f === "work"
+								? text.t.opponents
+								: referenceName(f as Exclude<Family, "raw">, text)
+							: referenceLabel(f, text)}{" "}
+						· {n}
 					</option>
 				);
 			})}
@@ -63,13 +80,18 @@ export function ReferenceSelect({
 }
 
 export function HumanLegend({ items, text: { t } }: { items: Item[]; text: Text }) {
-	let higher = 0,
+	let estimated = 0,
+		higher = 0,
 		lower = 0,
 		tied = 0;
 	for (const {
-		result: { raw, baseline },
+		result: { raw, baseline, status },
 	} of items) {
 		if (raw === undefined || baseline === undefined) continue;
+		if (status === "estimated") {
+			estimated++;
+			continue;
+		}
 		if (raw > baseline) higher++;
 		else if (raw < baseline) lower++;
 		else tied++;
@@ -90,8 +112,13 @@ export function HumanLegend({ items, text: { t } }: { items: Item[]; text: Text 
 					= <b>{tied}</b>
 				</span>
 			)}
+			{estimated > 0 && (
+				<span className="evidence estimated">
+					{t.estimated} <b>{estimated}</b>
+				</span>
+			)}
 			<span className="evidence unknown">
-				{t.unknown} <b>{items.length - higher - lower - tied}</b>
+				{t.unknown} <b>{items.length - higher - lower - tied - estimated}</b>
 			</span>
 		</>
 	);

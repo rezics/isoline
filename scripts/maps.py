@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 from epoch import ROOT, SOURCE, encode
 
 MAPS = ROOT / "data/maps"
-ORDER = ["frontier", "benchmarks", "human", "research", "academic", "subjects", "math",
+ORDER = ["frontier", "benchmarks", "human", "professions", "research", "academic", "subjects", "math",
          "engineering", "livebench", "extended", "onet", "demanding", "employment", "skills",
          "gdpval", "economy", "education", "embodied"]
 
@@ -83,9 +83,21 @@ def validate(blob):
         require(all(isinstance(i, str) and i.count("/") == 1 for i in cell.get("links", [])),
                 f"Invalid link in {name}/{key}")
         if "series" in cell:
-            require((name, key, cell["series"]) == ("human", "gpqa-diamond", "benchmarks/gpqa_diamond")
-                    and "human" in cell and not cell.get("direct") and not cell.get("links"),
+            require(name in ("human", "professions")
+                    and (key, cell["series"]) == ("gpqa-diamond", "benchmarks/gpqa_diamond")
+                    and ("human" in cell or "opponent" in cell) and not cell.get("direct") and not cell.get("links"),
                     f"Unreviewed measurement series in {name}/{key}")
+        if name == "professions" or "opponent" in cell:
+            ref = cell.get("opponent", {})
+            require(name == "professions" and "human" not in cell
+                    and isinstance(ref, dict) and ref.get("kind") in {"pro", "elite", "team", "contest", "assisted"}
+                    and type(ref.get("value")) in (int, float)
+                    and type(ref.get("best", 1)) in (int, float)
+                    and 0 <= ref["value"] <= ref.get("best", 1) <= 1
+                    and cell.get("population", "").strip() and cell.get("humanRef", "").strip()
+                    and urlsplit(cell.get("humanUrl", "")).scheme == "https"
+                    and ("humanN" not in cell or type(cell["humanN"]) is int and cell["humanN"] > 0),
+                    f"Invalid opponent in {name}/{key}")
         if "human" in cell:
             stats = cell["human"]
             require(isinstance(stats, dict) and "mean" in stats and stats.keys() <= {"mean", "p50", "p90"}
@@ -104,6 +116,16 @@ def validate(blob):
                 require(type(e["n"]) is int and e["n"] > 0, "Invalid sample size")
             if "url" in e:
                 require(urlsplit(e["url"]).scheme == "https", "Invalid evidence URL")
+            if name == "professions":
+                require("estimated" not in e or type(e["estimated"]) is bool,
+                        f"Invalid estimate flag for {key}")
+                if "win" in e or "tie" in e:
+                    require(all(type(e.get(k)) in (int, float) and 0 <= e[k] <= 1
+                                for k in ("win", "tie")) and e["win"] + e["tie"] <= 1
+                            and cell["opponent"]["value"] == .5
+                            and math.isclose(score, e["win"] + .5 * e["tie"],
+                                             abs_tol=.013 if e.get("estimated") else 1e-8),
+                            f"Invalid preference for {key}")
             identity = (e["model"], e["date"], e["ref"])
             require(identity not in events, f"Duplicate observation in {name}/{key}: {identity}")
             events.add(identity)

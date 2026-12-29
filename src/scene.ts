@@ -152,7 +152,7 @@ function drawBase(frame: Frame, board: SurfaceTexture, areas: Region[]) {
 				? null
 				: c.value;
 		const inset = Math.min(w / 8, h / 8, stroke * 0.5);
-		ctx.fillStyle = cellPaint(value, c.status, frame.delta).fill;
+		ctx.fillStyle = cellPaint(value, c.status, frame.delta, !!c.pair).fill;
 		ctx.fillRect(x + inset, y + inset, w - 2 * inset, h - 2 * inset);
 		if (value !== null && c.status === "estimated") {
 			ctx.save();

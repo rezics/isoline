@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import type { MapControls } from "./scene";
 import { maxOffset, type Frame } from "./terrain";
+import { reportDay } from "./engine";
 import type { Family } from "./engine";
 import type { Item } from "./presentation";
 import type { Text } from "./i18n";
@@ -171,7 +172,11 @@ export function Finder({
 								<td className={paired ? "statusCell" : undefined}>
 									<span className={"evidence " + c.status}>{t[c.status]}</span>
 								</td>
-								<td className="dateCell">{c.result.date}</td>
+								<td className="dateCell">
+									{c.row.cell.opponent && c.result.samples[0]
+										? reportDay(c.result.samples[0].event)
+										: c.result.date}
+								</td>
 								{paired && (
 									<>
 										<td>

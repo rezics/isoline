@@ -200,8 +200,29 @@ def common_test(row):
     }
 
 
+def early_diamond():
+    """One completion per question, with each prompting protocol identified."""
+    paper = "https://arxiv.org/pdf/2311.12022v1#page=19"
+    claude = "https://www-cdn.anthropic.com/de8ba9b01c9ab7cbabf5c33b80b7bbc618857627/ModelCardClaude3.pdf#page=35"
+    sonnet = "https://www-cdn.anthropic.com/f2986af8d052f26236f6251da62d16172cfabd6e/claude-3-model-card.pdf#page=44"
+    # Only the Diamond column of Table 6. Exclude retrieval, consensus
+    # voting and the biased original validators.
+    for model, scores in [("Llama-2-70B-chat", (26.5, 24, 31.1, 28.1)),
+                          ("GPT-3.5-turbo-16k", (30.6, 26, 28.1, 29.6)),
+                          ("GPT-4", (34.2, 39.3, 35.7, 38.8))]:
+        for method, score in zip(("zero-shot", "few-shot", "zero-shot CoT", "few-shot CoT"), scores):
+            yield dict(date="2023-11-20", model=f"{model} · {method}", score=fraction(score), n=198, url=paper,
+                       ref="Rein et al. · v1 · Table 6 · Diamond · " + method)
+    for model, zero, five in [("Opus", 50.4, 53.3), ("Sonnet", 40.4, 42.9), ("Haiku", 33.3, 36.4)]:
+        for shots, score in [(0, zero), (5, five)]:
+            yield dict(date="2024-03-04", model=f"Claude 3 {model} · {shots}-shot CoT", score=fraction(score), n=198,
+                       url=claude, ref=f"Anthropic · Table 8 · Diamond · {shots}-shot CoT")
+    yield dict(date="2024-06-20", model="Claude 3.5 Sonnet", score=.594, n=198,
+               url=sonnet, ref="Anthropic · June 20 addendum · Table 1 · Diamond · 0-shot CoT")
+
+
 def gpqa(row):
-    # Both reports concern Diamond. Do not use the full GPQA or its validators,
+    # All reports concern Diamond. Do not use the full GPQA or its validators,
     # or substitute the much larger majority-vote budget for pass@1.
     require(row["id"] == "gpqa-diamond" and row["questions"] == 198
             and set(row["pass1"]) == {"GPT-4o", "o1-preview", "o1"}, "Wrong GPQA split or systems")
@@ -211,11 +232,12 @@ def gpqa(row):
         "human": {"mean": fraction(row["meanPct"])}, "humanUrl": url,
         "humanRef": "Learning to reason with LLMs · GPQA Diamond · PhD experts",
         "population": "PhD experts recruited by OpenAI",
-        "detail": "OpenAI reports accuracy for one attempt. Epoch AI reports mean accuracy by run start date. Prompts and budgets vary.",
+        "detail": "The PhD reference published in September 2024 is applied retrospectively to earlier scores on the same 198 questions. Prompts and budgets vary.",
         "series": "benchmarks/gpqa_diamond",
-        "events": [{"date": row["reported"], "model": system, "score": fraction(score),
-                    "ref": "OpenAI · Appendix A · GPQA Diamond · pass@1", "url": url, "n": row["questions"]}
-                   for system, score in row["pass1"].items()],
+        "events": list(early_diamond()) + [
+            {"date": row["reported"], "model": system, "score": fraction(score),
+             "ref": "OpenAI · Appendix A · GPQA Diamond · pass@1", "url": url, "n": row["questions"]}
+            for system, score in row["pass1"].items()],
     }
 
 
@@ -233,7 +255,7 @@ def build():
         "source": "https://github.com/rezics/isoline/blob/main/docs/human.md",
         "credit": "ISOLINE v3 · BIG-bench (Srivastava et al.) · OSWorld (Xie et al., CC BY 4.0) · "
                   "Agent S (Agashe et al.) · "
-                  "GPQA Diamond (Rein et al., OpenAI, Epoch AI, CC BY 4.0 for Epoch data) · "
+                  "GPQA Diamond (Rein et al., Anthropic, OpenAI, Epoch AI, CC BY 4.0 for Epoch data) · "
                   "BLINK (Fu et al.) · MANBench (Zhou et al.) · DNC Japan · 遠藤聡志, LifePrompt · "
                   "IMO · PHYBench · OpenAI GDPval. ISOLINE normalized scores and computed exam percentiles.",
         "about": "Each gap compares a model with that task’s participants. Groups and methods vary. "

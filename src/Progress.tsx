@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, ArrowUpRight, TrendingUp } from "lucide-react";
 import { referenceName } from "./Human";
-import type { Family } from "./engine";
+import { reportDay, type Family } from "./engine";
 import type { Text } from "./i18n";
 import type { Batch, progress } from "./trends";
 import { format } from "./presentation";
@@ -222,7 +222,7 @@ export function Reports({
 	if (days.length === 1)
 		return (
 			<p className="small">
-				{words.single} · <bdi>{first.event.date}</bdi>
+				{words.single} · <bdi>{reportDay(first.event)}</bdi>
 			</p>
 		);
 	const end = days.at(-1)!;
@@ -285,7 +285,7 @@ export function Reports({
 							opacity={d.event.score === d.best ? 1 : 0.68}
 						>
 							<title>
-								{d.event.date} · {d.event.model} · {pct(d.event.score, 2)}
+								{reportDay(d.event)} · {d.event.model} · {pct(d.event.score, 2)}
 							</title>
 						</circle>
 					))}
@@ -305,7 +305,7 @@ export function Reports({
 						</button>
 					)}
 					<button className="reportNumbers" onClick={() => jump(e.date)} title={e.ref}>
-						<bdi>{e.date}</bdi>
+						<bdi>{reportDay(e)}</bdi>
 						<bdi>{pct(e.score, 2)}</bdi>
 						<bdi>{pct(best, 2)}</bdi>
 						<span className="reportBar" dir="ltr">

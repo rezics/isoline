@@ -33,6 +33,11 @@ to look straight down, or **Show surface** to return to the relief.
   year and group in the [comparison guide](docs/human.md). **Progress**
   compares repeated tasks within each group. Open a task to see the best
   score in each report alongside the record up to that date.
+- Choose **AI vs professionals** and open **First leads** to find the
+  first recorded win against a particular comparison group. Select a row
+  for the earlier result, the winning model, the human reference and the
+  sources. The [guide](docs/professions.md) explains which results can be
+  dated and why an occupation can have several answers.
 - **Snapshot** opens the full frontier, including one-time studies. **Month**,
   **Day**, playback and the date slider use the time series. The timeline
   ends on its last dated observation, with no automatic jump to Snapshot.
@@ -56,7 +61,7 @@ to look straight down, or **Show surface** to return to the relief.
   version link pins the data and filters. CSV and JSON include the complete
   map with evidence and comparison values.
 
-The initial release spans 18 maps, 3,790 cells and 8,476 dated observations.
+The professional comparisons release spans 19 maps.
 Many cells share evidence. The overview mixes different test metrics.
 Use the source maps for quantitative claims.
 
@@ -106,6 +111,7 @@ Publishing locally and deploying to the public site are separate actions.
 | [Benchmarks](data/epoch.json) | 16 Epoch series |
 | [AI vs humans](docs/human.md) | BIG-bench, OSWorld including Agent S, BLINK, MANBench, Japan's Common Test, GPQA Diamond, two IMO cohorts, PHYBench and GDPval Gold |
 | [Science](docs/sciencemaps.md) | arXiv, OpenAlex, MMLU-Pro, MLE-bench and two generations of LiveBench |
+| [AI vs professionals](docs/professions.md) | Mathematics, science, law, medicine, forecasting, direct matches and expert preferences across 44 occupations |
 | [Professional and occupational work](docs/workmaps.md) | GDPval occupations, everyday and demanding computer simulations, employment and skills |
 | [Additional fields](docs/extensions.md) | Economic activity, fields of study and robot manipulation |
 | [Precision Chess](docs/extended.md) | A separate inverse loss scale, with the underlying unit and its limitations |

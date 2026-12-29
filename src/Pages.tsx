@@ -15,6 +15,8 @@ type PageProps = { data: Release; text: Text };
 const sourceNames: Record<string, string> = {
 	frontier: "Epoch AI · O*NET® · GDPval · SIMPLER · LIBERO · MMLU-Pro · MLE-bench · LiveBench",
 	benchmarks: "Epoch AI · Capabilities & benchmarking",
+	professions:
+		"FrontierMath · IMO · GPQA · GDPval · MClass-D · PaperBench · LawGeex · ForecastBench",
 	research: "arXiv · Category Taxonomy",
 	academic: "OpenAlex · Subfields",
 	subjects: "TIGER-Lab · MMLU-Pro",

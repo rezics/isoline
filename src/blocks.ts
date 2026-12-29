@@ -99,7 +99,7 @@ export function blockState(frame: Pick<Frame, "strict" | "delta">, cells: Cell[]
 		const level = levelFor(c.value, frame.delta);
 		return {
 			height: foot + level * blockDepth,
-			color: blockColor(level, c.status === "estimated"),
+			color: blockColor(level, c.status === "estimated" && !c.pair),
 			estimated: c.status === "estimated",
 		};
 	});
@@ -239,14 +239,16 @@ export function blockLabels(
 		if (roomX < 19 || cy < 2 || cy > height - 2) continue;
 		const estimated = c.status === "estimated";
 		const level = c.value === null ? 0.5 : levelFor(c.value, frame.delta);
-		const ink = estimated
-			? "#392c4b"
-			: level > 0.5
-				? "#793212"
-				: level < 0.5
-					? "#073f39"
-					: "#20383a";
-		const value = (estimated ? "≈" : "") + c.display.replace(/ pp$/, "");
+		const ink =
+			estimated && !c.pair
+				? "#392c4b"
+				: level > 0.5
+					? "#793212"
+					: level < 0.5
+						? "#073f39"
+						: "#20383a";
+		const value =
+			(estimated && !/^[≈~]/.test(c.display) ? "≈" : "") + c.display.replace(/ pp$/, "");
 		const rows = c.pair && roomX > 78 && roomY >= 34 ? (roomX > 90 && roomY >= 49 ? 4 : 3) : 2;
 		const size = Math.min(22, Math.max(10, roomX * 0.155), Math.max(10, roomY / (rows + 0.12)));
 		const title = Math.min(16, Math.max(9.2, size * 0.84));

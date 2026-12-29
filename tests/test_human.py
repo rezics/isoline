@@ -81,7 +81,9 @@ class HumanTest(unittest.TestCase):
             if key.startswith('blink-'):
                 self.assertEqual(sum(e['date'] == '2024-04-18' for e in events), 17)
         self.assertAlmostEqual(peaks('osworld-vscode')['2024-10-10'], .5217)
-        self.assertEqual(sum(len(peaks(k)) > 1 for k in tasks), 149)
+        self.assertAlmostEqual(peaks('gpqa-diamond')['2023-11-20'], .393)
+        self.assertAlmostEqual(peaks('gpqa-diamond')['2024-06-20'], .594)
+        self.assertEqual(sum(len(peaks(k)) > 1 for k in tasks), 150)
         for bad in ({'id': 'chrome'}, {'n': 5}, {'agentPct': -1}):
             row = {'id': 'vscode', 'n': 23, 'agentPct': 52.17}
             with self.assertRaises(ValueError):

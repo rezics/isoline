@@ -211,13 +211,13 @@ async function exercise(mobile) {
 		await fits(page);
 	};
 	await visit("Sources", "/sources");
-	assert.equal(await page.locator("main details").count(), 18);
+	assert.equal(await page.locator("main details").count(), 19);
 	assert.equal(await page.locator("details[open]").getAttribute("id"), "benchmarks");
 	await visit("About", "/about");
 	await page.getByRole("heading", { name: "About ISOLINE" }).waitFor();
 	const listings = page.locator(".sourceIndex li");
-	assert.equal(await listings.count(), 18);
-	assert.equal(await listings.locator('a[href^="https://"]').count(), 18);
+	assert.equal(await listings.count(), 19);
+	assert.equal(await listings.locator('a[href^="https://"]').count(), 19);
 	await page
 		.locator(".archive")
 		.getByText(/PHYBench/)
@@ -367,14 +367,14 @@ async function exercise(mobile) {
 				b.map((n) => [n.dataset.map, Number(n.querySelector("code").textContent)]),
 			);
 		await esc();
-		assert.equal(maps.length, 18);
+		assert.equal(maps.length, 19);
 		for (const [id, n] of maps) {
 			await choose(id);
 			assert.equal(await page.locator(".finder tbody tr").count(), n, id);
 		}
 	}
 	await page.close();
-	console.log(mobile ? "Phone passed" : "Desktop, exports, comparisons and 18 map tables passed");
+	console.log(mobile ? "Phone passed" : "Desktop, exports, comparisons and 19 map tables passed");
 }
 async function replayCheck() {
 	const page = await open({ width: 1440, height: 900 });
@@ -447,7 +447,7 @@ async function blocksCheck() {
 		await visible(page);
 		assert.equal(await page.locator("canvas.scene").getAttribute("aria-label"), "3D blocks");
 		assert.equal(await style.inputValue(), "smooth");
-		assert.equal(await page.locator(".tick.event").count(), 24);
+		assert.equal(await page.locator(".tick.event").count(), 27);
 		await page.locator(".trendButton").click();
 		assert.deepEqual(await page.locator(".trendHead bdi").allTextContents(), ["150", "85", "65"]);
 		const archive = page.getByRole("checkbox", { name: /BIG-bench/ });
@@ -456,11 +456,11 @@ async function blocksCheck() {
 		assert.equal(await page.locator(".trendGroup").count(), 4);
 		await page.locator(".trendTask").filter({ hasText: "GPQA Diamond" }).click();
 		const reports = page.locator(".reportSeries");
-		assert.equal(await reports.locator(".reportPlot circle").count(), 124);
+		assert.equal(await reports.locator(".reportPlot circle").count(), 127);
 		assert.ok((await reports.locator(".reportPlot").boundingBox()).height > 75);
 		assert.equal(await reports.locator(".reportPoint").count(), 4);
 		await reports.getByText(/Show all/).click();
-		assert.equal(await reports.locator(".reportPoint").count(), 124);
+		assert.equal(await reports.locator(".reportPoint").count(), 127);
 		await page.getByTitle("Close").click();
 		await page.locator(".trendButton").click();
 		const desktop = page.locator(".trendGroup").filter({ hasText: "Desktop applications" });
@@ -487,7 +487,7 @@ async function blocksCheck() {
 		);
 		await play.click();
 		const stopped = await date.inputValue();
-		assert(stopped > "2022-06-15" && stopped < "2024-04-11");
+		assert(stopped > "2022-06-15" && stopped < "2023-11-20");
 		assert.equal(await page.locator(".date span").innerText(), stopped.replaceAll("-", "."));
 		assert.equal(await credit.innerText(), "129");
 		await page.getByTitle("Share view").click();
@@ -532,9 +532,12 @@ async function blocksCheck() {
 		assert.deepEqual(dates, [
 			"2022.06.06",
 			"2022.06.15",
+			"2023.11.20",
+			"2024.03.04",
 			"2024.04.11",
 			"2024.04.18",
 			"2024.05.30",
+			"2024.06.20",
 			"2024.07.03",
 			"2024.09.12",
 			"2024.10.10",
@@ -673,15 +676,23 @@ async function terrainMotionCheck() {
 	assert((await image()).equals(moving), "Realigning must preserve the current interpolation");
 	await advance(3);
 	assert.equal(await day.inputValue(), "2022-06-15");
-	const holes = await floor();
-	const sky = await roof();
+	const gap = await floor();
+	const empty = await roof();
 	await advance(18);
 	assert.equal(await count.innerText(), "129");
-	assert((await floor()).equals(holes), "No blocks may appear ahead of their first record");
-	assert((await roof()).equals(sky), "No future terrain should be visible");
+	assert((await floor()).equals(gap), "No blocks may appear ahead of their first record");
+	assert((await roof()).equals(empty), "No future terrain should be visible");
+	await advance(2);
+	assert.equal(await day.inputValue(), "2023-11-20");
+	assert.equal(await count.innerText(), "130");
+	await advance(15);
+	assert.equal(await day.inputValue(), "2024-03-04");
+	await advance(8);
+	const holes = await floor();
+	const sky = await roof();
 	await advance(2);
 	assert.equal(await day.inputValue(), "2024-04-11");
-	assert.equal(await count.innerText(), "139");
+	assert.equal(await count.innerText(), "140");
 	await advance(2);
 	const infill = await floor();
 	assert(!infill.equals(holes), "Only the new batch fills the empty area");
@@ -706,12 +717,48 @@ async function terrainMotionCheck() {
 	assert((await image()).equals(paused), "No synthetic terrain between record dates");
 	await advance(4);
 	assert.equal(await day.inputValue(), "2024-04-18");
-	assert.equal(await count.innerText(), "152");
+	assert.equal(await count.innerText(), "153");
 	assert(!(await image()).equals(paused));
 	await page.close();
 	console.log("Gap filling, relief formation, top view, pause and record playback passed");
 }
+async function professionsCheck(mobile) {
+	const p = await open(mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 }, mobile);
+	await p.goto(new URL("zh-Hans/?map=professions&milestones=1", url).href);
+	await visible(p);
+	await p.locator(".leadTotals").waitFor();
+	assert.deepEqual(await p.locator(".leadTotals bdi").allTextContents(), ["4", "24", "6", "44"]);
+	await fits(p);
+	const audience = p.locator(".leadToolbar select").first();
+	await audience.selectOption("elite");
+	assert.equal(await p.locator(".leadRow").count(), 9);
+	assert.equal(await p.locator("[data-task=geometry-30]").count(), 0);
+	assert.match(await p.locator("[data-task=chief] .leadDate").innerText(), /^2019-05$/);
+	await audience.selectOption("work");
+	await p.locator(".leadToolbar input").fill("几何");
+	await p.locator("[data-task=geometry-30]").click();
+	await p.locator(".leadJump").first().waitFor();
+	assert.match(await p.locator(".leadDetail").innerText(), /25 \/ 30[\s\S]*27 \/ 30/);
+	await p.locator(".leadJump").first().click();
+	assert.equal(await p.locator(".date input").inputValue(), "2024-01-17");
+	assert.doesNotMatch(await p.locator(".leadDetail").innerText(), /2024-04-09/);
+	await p.goto(new URL("zh-Hans/?map=professions&task=mclass-panel", url).href);
+	await p.locator(".leadDetail").waitFor();
+	assert.match(
+		await p.locator(".leadDetail").innerText(),
+		/136 \/ 157[\s\S]*2021-09-01[\s\S]*157 \/ 157/,
+	);
+	assert.doesNotMatch(await p.locator(".leadDetail").innerText(), /78\.5/);
+	await p.goto(new URL("zh-Hans/?map=professions&task=mit", url).href);
+	await p.locator(".alternateRef").click();
+	assert.match(await p.locator(".inspector .value").innerText(), /-4\.35/);
+	await fits(p);
+	await p.close();
+}
 try {
+	await professionsCheck(false);
+	await professionsCheck(true);
+	console.log("Opponent levels, evidence dates and sample best passed");
 	await exercise(false);
 	await exercise(true);
 	await replayCheck();

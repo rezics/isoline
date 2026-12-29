@@ -1,33 +1,6 @@
-import { matches, mean, type MapCell, type Observation, type Query } from "./engine";
+import { batches, mean, type Query } from "./engine";
 import type { Item } from "./presentation";
-
-export type Batch = {
-	event: Observation;
-	count: number;
-	best: number;
-};
-
-// Keep a report even if it didn't set a record. Several systems in one
-// release count as one observation date for this task, not several dates.
-export function batches(cell: MapCell, query: Query): Batch[] {
-	const byDay = new Map<string, Batch>();
-	for (const event of cell.events ?? []) {
-		if (event.date > query.date || event.estimated || !matches(query.system, event.model)) continue;
-		const prior = byDay.get(event.date);
-		if (!prior) byDay.set(event.date, { event, count: 1, best: 0 });
-		else {
-			prior.count++;
-			if (event.score > prior.event.score) prior.event = event;
-		}
-	}
-	const days = [...byDay.values()].sort((a, b) => a.event.date.localeCompare(b.event.date));
-	let best = 0;
-	for (const day of days) {
-		best = Math.max(best, day.event.score);
-		day.best = best;
-	}
-	return days;
-}
+export { batches, type Batch } from "./engine";
 
 // Compare the same tasks on both sides. A change in task coverage, the
 // number of runs, or the number of systems cannot change the weights.

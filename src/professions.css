@@ -1,0 +1,290 @@
+.titleRow .jobsLink {
+	max-width: 185px;
+	overflow: hidden;
+	white-space: nowrap;
+}
+.titleRow .leadButton span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 120px;
+}
+.titleRow .leadButton {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex: none;
+	color: #91411c;
+	background: #fff3e7;
+	border: 1px solid #e4c5ac;
+	border-radius: 5px;
+	font-size: 12px;
+	height: 30px;
+	padding: 0 9px;
+}
+.leadButton:hover,
+.leadJump:hover,
+.alternateRef:hover {
+	background: #f5eee1;
+}
+.leadButton bdi {
+	font-weight: 800;
+}
+.leads,
+.leadDetail {
+	font-variant-numeric: tabular-nums;
+	font-size: 13px;
+}
+.leadToolbar {
+	display: grid;
+	grid-template-columns: 1.2fr minmax(0, 0.7fr) minmax(0, 0.8fr);
+	gap: 8px;
+}
+.leadToolbar label {
+	display: flex;
+	align-items: center;
+	padding: 0 10px;
+	gap: 6px;
+	border: 1px solid #d2d8d2;
+	border-radius: 5px;
+	min-width: 0;
+}
+.leadToolbar input {
+	border: 0;
+	font: inherit;
+	width: 100%;
+	min-width: 0;
+	background: none;
+}
+.leadToolbar select {
+	height: 37px;
+	width: 100%;
+	min-width: 0;
+	font-size: 13px;
+}
+.leadTotals {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 6px;
+}
+.leadTotals button {
+	align-items: start;
+	flex-direction: column;
+	text-align: start;
+	font-size: 12px;
+	line-height: 1.4;
+	padding: 10px;
+	border: 1px solid transparent;
+	border-radius: 5px;
+	background: #f3f4f1;
+}
+.leadTotals .crossed,
+.leadTotals .ahead {
+	color: #a44416;
+	background: #fcf1e6;
+}
+.leadTotals .behind {
+	color: #086658;
+	background: #eaf4ee;
+}
+.leadTotals .estimate {
+	color: #615786;
+	background: #f0eef6;
+}
+.leadTotals button:is(:hover, [aria-pressed="true"]) {
+	border-color: currentColor;
+}
+.leadTotals bdi {
+	font-size: 23px;
+	font-weight: 750;
+}
+.leads .leadSection h3 {
+	font-size: 13px;
+	padding-block: 14px 4px;
+	margin: 0;
+}
+.leadRow {
+	display: grid;
+	width: 100%;
+	text-align: start;
+	grid-template-columns: 90px 1.45fr 1fr minmax(82px, auto) 15px;
+	gap: 12px;
+	align-items: center;
+	line-height: 1.4;
+	padding: 11px 4px;
+	border-top: 1px solid #e3e5dc;
+	font-size: 13px;
+}
+.leadRow:hover {
+	background: #f7f8f2;
+}
+.leadRow span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.leadRow small,
+.leadDetail small {
+	display: block;
+	color: #556966;
+	font-size: 11px;
+	margin-top: 3px;
+}
+.leadRow > bdi {
+	text-align: end;
+	font-weight: 730;
+}
+.leadRow .positive {
+	color: #a74419;
+}
+.leadRow .negative {
+	color: #0c7061;
+}
+.leadDate {
+	border-inline-start: 3px solid #88b8a7;
+	padding-inline-start: 8px;
+}
+:is(.crossed, .ahead) .leadDate {
+	border-color: #df8958;
+}
+.estimate .leadDate {
+	border-color: #aea5c4;
+}
+.versus {
+	padding: 10px 12px;
+	background: #f5f6ef;
+	border-radius: 5px;
+	line-height: 1.5;
+}
+.versus strong {
+	display: block;
+	margin-block: 2px 8px;
+	font-size: 13px;
+}
+.leadJump,
+.alternateRef {
+	width: 100%;
+	align-items: start;
+	justify-content: start;
+	font-size: 12px;
+	line-height: 1.5;
+	flex-direction: column;
+	text-align: start;
+	border-top: 1px solid var(--rule);
+	padding: 7px 0;
+	overflow-wrap: anywhere;
+}
+.leadEvidence {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+}
+.leadEvidence a {
+	padding: 6px;
+}
+.leadJump span {
+	color: #98421d;
+}
+.versus a,
+.alternateRef {
+	font-size: 12px;
+	color: #13665c;
+}
+.versus a {
+	display: inline-block;
+	margin-top: 6px;
+}
+.verdict > div {
+	display: flex;
+	background: #60aa97;
+	height: 6px;
+	border-radius: 3px;
+	overflow: hidden;
+	margin: 8px 0;
+}
+.verdict i:first-child {
+	background: #e0925f;
+}
+.verdict i + i {
+	background: #eae1c8;
+}
+@media (max-width: 900px) {
+	.leadRow {
+		grid-template-columns: 85px minmax(0, 1fr) max-content;
+		gap: 5px 8px;
+	}
+	.leadRow svg {
+		display: none;
+	}
+	.leadSystem {
+		grid-area: 2 / 2;
+		font-size: 12px;
+		color: #49605e;
+	}
+	.leadToolbar {
+		grid-template-columns: 1fr 1fr;
+	}
+	.leadToolbar label {
+		grid-column: 1 / -1;
+		height: 36px;
+	}
+	.leadTotals {
+		grid-template-columns: 1fr 1fr;
+	}
+	.leadTotals button {
+		flex-direction: row;
+		align-items: center;
+		gap: 7px;
+		padding: 4px 8px;
+	}
+	.titleRow:has(.leadButton),
+	.titleRow:has(.jobsLink) {
+		gap: 6px;
+	}
+	.titleRow .leadButton {
+		padding-inline: 6px;
+		gap: 4px;
+		font-size: 11px;
+	}
+	.titleRow .jobsLink svg {
+		display: none;
+	}
+}
+@media (max-width: 600px) {
+	.leadRow {
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 4px 7px;
+	}
+	.leadTask {
+		grid-area: 2 / 1 / 3 / -1;
+	}
+	.leadSystem {
+		grid-area: 3 / 1 / 4 / -1;
+	}
+	.leadSystem small {
+		margin-inline-start: 6px;
+	}
+	.leadSystem small,
+	.leadDate small {
+		display: inline;
+		margin-inline-end: 5px;
+	}
+	.titleRow .leadButton span {
+		max-width: 70px;
+	}
+	.titleRow .leadButton svg {
+		display: none;
+	}
+	.titleRow .leadButton bdi {
+		display: none;
+	}
+	.titleRow:has(.leadButton) .referenceSelect {
+		max-width: 32%;
+	}
+	.titleRow:has(.referenceSelect) .jobsLink {
+		display: none;
+	}
+	.titleRow .jobsLink {
+		max-width: 34%;
+		overflow: hidden;
+	}
+}

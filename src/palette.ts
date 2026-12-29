@@ -37,9 +37,10 @@ export type Status = "measured" | "estimated" | "unknown";
 export function levelFor(value: number, delta: boolean) {
 	return delta ? 0.5 + 0.5 * value : value;
 }
-export function cellPaint(value: number | null, status: Status, delta = false) {
+export function cellPaint(value: number | null, status: Status, delta = false, paired = false) {
 	if (status === "unknown" || value === null) return missing;
-	if (status === "estimated") {
+	// Paired chart readings keep their direction. Hatching still marks the estimate.
+	if (status === "estimated" && !paired) {
 		const t = Math.round(Math.max(0, Math.min(1, levelFor(value, delta))) * 66);
 		return { fill: `rgb(${238 - t},${235 - t},${242 - Math.round(0.82 * t)})`, ink: "#302c39" };
 	}

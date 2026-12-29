@@ -15,6 +15,110 @@
     "motionNote": [
       "0423fa9c34074f2b197e3226d32cf32b",
       "31e60b3e70a0092626d172056134813f"
+    ],
+    "opponents": [
+      "d203fda11fa79b162a3d6f12d2a93da6",
+      "edce0415f912f8b14dd449433b10ea4c"
+    ],
+    "professionals": [
+      "667c3ac584c803c348f590dd0c52f130",
+      "e9396a39be691d633046c04b0b875a92"
+    ],
+    "champions": [
+      "d44daccc619115bfa06d9ca147c63eb8",
+      "6845daa155b0e37c425940c18b201512"
+    ],
+    "sampleBest": [
+      "9e0dee266d55bdd25d5f8851001e3906",
+      "4600df588f247ba01564ce0237526245"
+    ],
+    "teams": [
+      "473dccc609be5e97357ec8004ebcd5f2",
+      "2f9a629a4128b2397329e5122fa3f00d"
+    ],
+    "contests": [
+      "64698b52491765622ddd741317241383",
+      "23377763969c6a4f5a4d611fcfcb06fc"
+    ],
+    "assisted": [
+      "3afe025f9cd94b94af758501f43892b5",
+      "cf3832a3384d4f60e46458c92b9cf90a"
+    ],
+    "milestones": [
+      "38c945855c7dec822259f20dd7fd333b",
+      "9cef37b0c9c3f5e9ede58fa787356b64"
+    ],
+    "alreadyAhead": [
+      "81a050dcb147ad20aa314daa6fb7cab9",
+      "ab377f0afe3790841f02b35c24da197a"
+    ],
+    "firstLead": [
+      "f84597be8b5d62443db88fcf6c16c329",
+      "6af5e41b904e154b5e8db21b7f43b08a"
+    ],
+    "noLead": [
+      "52caa2bdb45e7f9450c00cb82800e37d",
+      "c3d87f72899838795bc9c658c73a60d4"
+    ],
+    "unpaired": [
+      "38bb2caf4a70d67fb0b5c205096bfaf0",
+      "a69b91f44ac1edeefed4bf8523d51fa4"
+    ],
+    "leadNote": [
+      "796d56a2f9ab3bbd6959038d71e57fdf",
+      "0d782bd8469001ca5728a913063b48c6"
+    ],
+    "taskRef": [
+      "6b7b0fad0a5f956d6202b15f2f8720c5",
+      "d03b4c5ee5c1878f17da5dc2ec5d85a3"
+    ],
+    "opponent": [
+      "b8d7c64e557966faca5a41449f2a4192",
+      "8c1b0abaf27e5752a62666865f54acc1"
+    ],
+    "priorReport": [
+      "3e4b3875a90cfd1d55836da900deb8c5",
+      "d29585aae7e19cb75f8d14003e637778"
+    ],
+    "openDate": [
+      "1cd4db12aa5c2601eee47b7d0eb8386c",
+      "2cb6efd4d2179f768a3220ad42311eb6"
+    ],
+    "firstReport": [
+      "cefa3a36f3c7a400e5c7feef2af18261",
+      "771bc20dd7d1e2b6372acb38e56ca293"
+    ],
+    "wins": [
+      "4a18b6fe604086092fa1461e24777885",
+      "deec1565c746611a977f81e67e527eff"
+    ],
+    "ties": [
+      "13d8827b0808cf6cc68be05df73db72f",
+      "d7be19ca29eb65fb85783a251904a927"
+    ],
+    "losses": [
+      "817dd3bee831f652657b831cf853a151",
+      "5621ab6b458ac826c2824788d12ccdba"
+    ],
+    "allFields": [
+      "9e6a6247792cb86b5fa9fcafcd66397d",
+      "b1fda409610f06d8e6a299374fbef90e"
+    ],
+    "plotEstimate": [
+      "0d5c61a5156b7085b94ac3151e062719",
+      "5338c7afc0e783126abd659818459e2d"
+    ],
+    "reportDates": [
+      "6cbfad7e496534fc3d7404dba65bc4a3",
+      "d22f9b70595b1127baebac16efdd1a92"
+    ],
+    "unclearLead": [
+      "e532145f8c5feb0918815dcb8d150d9c",
+      "8e33b1b72cb7cdf011b4f37a47c6d731"
+    ],
+    "matchPoints": [
+      "c2f2f63470dbc3022325c95d81e36aa7",
+      "63257b12c0527c8a9b6496057ec5ba32"
     ]
   },
   "locale": "ga",
