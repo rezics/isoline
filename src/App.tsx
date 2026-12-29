@@ -31,23 +31,13 @@ import {
 import type { Frame } from "./terrain";
 import type { MapControls } from "./scene";
 import { machine, options, type Text } from "./i18n";
-import { About, Method, Modal, Sources, Inspector } from "./Info";
+import { Modal, Inspector } from "./Info";
+import { About, Method, Sources } from "./Pages";
+import { useNavigation, useRoute, type Route } from "./navigation";
 import { Viewer, Finder } from "./Viewer";
 import { Timeline } from "./Timeline";
 import { Share } from "./Share";
-const params = new URLSearchParams(location.search);
-type Panel =
-	| "sources"
-	| "method"
-	| "about"
-	| "share"
-	| "allMaps"
-	| "filters"
-	| "compare"
-	| "explore"
-	| "language"
-	| "custom"
-	| null;
+type Panel = "share" | "allMaps" | "filters" | "compare" | "language" | "custom" | null;
 const modes = ["terrain", "contours", "columns", "table"] as const;
 const icons = [Mountain, Layers, ChartNoAxesColumnIncreasing, Table2];
 type Mode = (typeof modes)[number];
@@ -101,7 +91,13 @@ function normalizeDay(raw: string | null, data: Release, monthly: boolean) {
 	const d = raw && validDay(raw) && raw >= data.from && raw <= data.to ? raw : data.to;
 	return monthly ? (monthEnd(d) > data.to ? data.to : monthEnd(d)) : d;
 }
-export function App({ data, text }: { data: Release; text: Text }) {
+type AppProps = { data: Release; text: Text };
+export function App(props: AppProps) {
+	const route = useRoute(props.text);
+	return <Workspace key={route.visit} {...props} route={route} />;
+}
+function Workspace({ data, text, route }: AppProps & { route: Route }) {
+	const params = useMemo(() => new URLSearchParams(location.search), []);
 	const { t, label, locale, pct } = text;
 	const [selection, setSelection] = useState(() => {
 		let raw = params.get("collection");
@@ -341,6 +337,13 @@ export function App({ data, text }: { data: Release; text: Text }) {
 					? { release2: comparison.release }
 					: {}),
 	}).toString();
+	const nav = useNavigation(route, locale, url, data.maps[0]!.id, data.to);
+	const { page } = route;
+	const atlas = page === "atlas";
+	const focusOnOpen = useRef(false);
+	useEffect(() => {
+		open(null);
+	}, [page]);
 	const meta = {
 		map: map.id,
 		date,
@@ -376,11 +379,11 @@ export function App({ data, text }: { data: Release; text: Text }) {
 	}, []);
 	useEffect(() => {
 		const esc = (e: KeyboardEvent) => {
-			if (e.key === "Escape" && !panel) select("");
+			if (e.key === "Escape" && !panel && atlas) select("");
 		};
 		window.addEventListener("keydown", esc);
 		return () => window.removeEventListener("keydown", esc);
-	}, [panel]);
+	}, [panel, atlas]);
 	useEffect(() => {
 		try {
 			if (
@@ -408,11 +411,11 @@ export function App({ data, text }: { data: Release; text: Text }) {
 	const nScored = counts.measured + counts.estimated;
 	const isReduced = !!model || strict || delta || query.family !== "raw";
 	return (
-		<div className="app">
+		<div className={atlas ? "app" : "page"}>
 			<header className="topbar">
-				<a className="brand" href={"/?lang=" + locale}>
+				<a className="brand" {...nav.link("atlas")} aria-label="ISOLINE">
 					<img src="/isoline.svg" alt="" />
-					ISOLINE
+					<span>ISOLINE</span>
 				</a>
 				<span className="byline">
 					by <strong>REZICS</strong>
@@ -427,20 +430,17 @@ export function App({ data, text }: { data: Release; text: Text }) {
 							["about", Info],
 						] as const
 					).map(([k, Icon]) => (
-						<button
+						<a
 							key={k}
-							className={k === "atlas" ? "active" : k}
+							className={k}
 							title={t[k]}
 							aria-label={t[k]}
-							onClick={() => {
-								if (k === "atlas") {
-									open("allMaps");
-								} else open(k);
-							}}
+							aria-current={page === k ? "page" : undefined}
+							{...nav.link(k)}
 						>
 							<Icon />
 							<span>{t[k]}</span>
-						</button>
+						</a>
 					))}
 				</nav>
 				<div className="right">
@@ -459,199 +459,232 @@ export function App({ data, text }: { data: Release; text: Text }) {
 								: locale.toUpperCase()}
 						</span>
 					</button>
-					<button
-						className="share"
-						title={t.share}
-						aria-label={t.share}
-						onClick={() => open("share")}
-					>
-						<Link2 />
-						<span>{t.share}</span>
-					</button>
+					{atlas && (
+						<button
+							className="share"
+							title={t.share}
+							aria-label={t.share}
+							onClick={() => open("share")}
+						>
+							<Link2 />
+							<span>{t.share}</span>
+						</button>
+					)}
 				</div>
 			</header>
-			<main>
-				<div className="heading">
-					<div className="lead">
-						<h1>
-							<button title={t.changeMap} aria-haspopup="dialog" onClick={() => open("allMaps")}>
-								<span>{label(map.name)}</span>
-								<ChevronDown />
-							</button>
-						</h1>
-						<button className="legend" onClick={() => open("filters")} title={t.coverage}>
-							{(["measured", "estimated", "unknown"] as const).map((k) => (
-								<span className={"evidence " + k} key={k}>
-									{t[k]} <b>{counts[k]}</b>
-								</span>
-							))}
-							{frontier && (
-								<span className="basisTag" title={t.snapshotNote}>
-									{replay ? t.timeSeries : t.snapshot}
-									<Info />
-								</span>
-							)}
-						</button>
-					</div>
-					<div className="viewOptions">
-						<div className="switch modes">
-							{modes.map((k, i) => {
-								const Icon = icons[i]!;
-								return (
+			{!atlas && (
+				<main className={"document " + page} tabIndex={-1}>
+					{page === "about" && <About data={data} text={text} nav={nav} />}
+					{page === "method" && <Method text={text} />}
+					{page === "sources" && (
+						<Sources data={data} text={text} map={map} source={route.source} />
+					)}
+					{page === "explore" && (
+						<>
+							<div className="exploreHeader">
+								<h1>{t.explore}</h1>
+								<button
+									className="control"
+									title={t.changeMap}
+									aria-haspopup="dialog"
+									onClick={() => open("allMaps")}
+								>
+									{label(map.name)} <ChevronDown />
+								</button>
+								<bdi>{date}</bdi>
+							</div>
+							<Finder
+								searchState={nav.searchState}
+								text={text}
+								items={items}
+								select={(i) => {
+									inspect(i);
+									focusOnOpen.current = !table;
+									const target = new URL(nav.href("atlas"), location.origin);
+									target.searchParams.set("task", items[i]!.key);
+									nav.navigate(target.href);
+								}}
+							/>
+						</>
+					)}
+				</main>
+			)}
+			{atlas && (
+				<>
+					<main tabIndex={-1}>
+						<div className="heading">
+							<div className="lead">
+								<h1>
 									<button
-										key={k}
-										aria-label={t[k]}
-										title={t[k]}
-										disabled={failed && k !== "table"}
-										aria-pressed={table ? k === "table" : mode === k}
-										onClick={() => {
-											setBase(false);
-											view(k);
-										}}
+										title={t.changeMap}
+										aria-haspopup="dialog"
+										onClick={() => open("allMaps")}
 									>
-										<Icon />
-										<span>{t[k]}</span>
+										<span>{label(map.name)}</span>
+										<ChevronDown />
 									</button>
-								);
-							})}
+								</h1>
+								<button className="legend" onClick={() => open("filters")} title={t.coverage}>
+									{(["measured", "estimated", "unknown"] as const).map((k) => (
+										<span className={"evidence " + k} key={k}>
+											{t[k]} <b>{counts[k]}</b>
+										</span>
+									))}
+									{frontier && (
+										<span className="basisTag" title={t.snapshotNote}>
+											{replay ? t.timeSeries : t.snapshot}
+											<Info />
+										</span>
+									)}
+								</button>
+							</div>
+							<div className="viewOptions">
+								<div className="switch modes">
+									{modes.map((k, i) => {
+										const Icon = icons[i]!;
+										return (
+											<button
+												key={k}
+												aria-label={t[k]}
+												title={t[k]}
+												disabled={failed && k !== "table"}
+												aria-pressed={table ? k === "table" : mode === k}
+												onClick={() => {
+													setBase(false);
+													view(k);
+												}}
+											>
+												<Icon />
+												<span>{t[k]}</span>
+											</button>
+										);
+									})}
+								</div>
+								<button
+									className="control"
+									aria-label={t.filters}
+									title={t.filters}
+									aria-pressed={!!model || strict || query.family !== "raw"}
+									onClick={() => open("filters")}
+								>
+									<SlidersHorizontal />
+									<span>{t.filters}</span>
+								</button>
+								<button
+									className="control"
+									aria-label={t.compare}
+									title={t.compare}
+									aria-pressed={delta}
+									onClick={() => open("compare")}
+								>
+									<ArrowLeftRight />
+									<span>{t.compare}</span>
+								</button>
+							</div>
 						</div>
-						<button
-							className="control"
-							aria-label={t.filters}
-							title={t.filters}
-							aria-pressed={!!model || strict || query.family !== "raw"}
-							onClick={() => open("filters")}
-						>
-							<SlidersHorizontal />
-							<span>{t.filters}</span>
-						</button>
-						<button
-							className="control"
-							aria-label={t.compare}
-							title={t.compare}
-							aria-pressed={delta}
-							onClick={() => open("compare")}
-						>
-							<ArrowLeftRight />
-							<span>{t.compare}</span>
-						</button>
-					</div>
-				</div>
-				<Viewer
-					frame={frame}
-					table={table}
-					engine={engine}
-					tableRows={tableRows}
-					failed={failed}
-					fail={() => setFailed(true)}
-					select={inspect}
-					text={text}
-					togglePlane={() => setPlane((v) => !v)}
-					gap={setGap}
-					toggleBase={() => {
-						select("");
-						setBase((v) => !v);
-					}}
-				/>
-				{isReduced && !table && (
-					<div className="activeChoice">
-						<button onClick={() => open(delta ? "compare" : "filters")}>
-							{[
-								model || t.best,
-								strict ? t.only : "",
-								delta ? "Δ " + compareLabel : "",
-								query.family !== "raw" ? familyName : "",
-							]
-								.filter(Boolean)
-								.join(" · ")}
-						</button>
-						<button
-							title={t.clear}
-							onClick={() => {
-								measured(false);
-								system("");
-								scale("raw");
-								setComparison(undefined);
+						<Viewer
+							frame={frame}
+							table={table}
+							engine={engine}
+							focusOnOpen={focusOnOpen}
+							tableRows={tableRows}
+							failed={failed}
+							fail={() => setFailed(true)}
+							select={inspect}
+							text={text}
+							togglePlane={() => setPlane((v) => !v)}
+							gap={setGap}
+							toggleBase={() => {
+								select("");
+								setBase((v) => !v);
 							}}
-						>
-							<RotateCcw />
-						</button>
-					</div>
-				)}
-				{!table && !nScored && (
-					<div className="noScores">
-						<p>{delta ? t.noMatch : t.noData}</p>
-						{dates[0] && date < dates[0] && (
-							<button onClick={() => jump(dates[0]!)}>
-								{t.firstData} · {dates[0]}
-							</button>
+						/>
+						{isReduced && !table && (
+							<div className="activeChoice">
+								<button onClick={() => open(delta ? "compare" : "filters")}>
+									{[
+										model || t.best,
+										strict ? t.only : "",
+										delta ? "Δ " + compareLabel : "",
+										query.family !== "raw" ? familyName : "",
+									]
+										.filter(Boolean)
+										.join(" · ")}
+								</button>
+								<button
+									title={t.clear}
+									onClick={() => {
+										measured(false);
+										system("");
+										scale("raw");
+										setComparison(undefined);
+									}}
+								>
+									<RotateCcw />
+								</button>
+							</div>
 						)}
-						{strict && <button onClick={() => measured(false)}>{t.showEstimates}</button>}
-					</div>
-				)}
-				<button className="credit" onClick={() => open("sources")}>
-					{subtitle} · {date}
-				</button>
-				{current && (
-					<Inspector
-						key={current.row.path}
-						item={current}
+						{!table && !nScored && (
+							<div className="noScores">
+								<p>{delta ? t.noMatch : t.noData}</p>
+								{dates[0] && date < dates[0] && (
+									<button onClick={() => jump(dates[0]!)}>
+										{t.firstData} · {dates[0]}
+									</button>
+								)}
+								{strict && <button onClick={() => measured(false)}>{t.showEstimates}</button>}
+							</div>
+						)}
+						<button className="credit" onClick={() => nav.navigate(nav.href("sources"))}>
+							{subtitle} · {date}
+						</button>
+						{current && (
+							<Inspector
+								key={current.row.path}
+								item={current}
+								data={data}
+								text={text}
+								query={query}
+								close={() => select("")}
+								focus={table ? undefined : () => engine.current?.focus(index)}
+								selected={!!selection[current.row.path]}
+								change={() => setWeight(current.row.path, selection[current.row.path] ? 0 : 1)}
+								jump={jump}
+								source={() => nav.navigate(nav.href("sources", current.row.map.id))}
+								go={locate}
+							/>
+						)}
+					</main>
+					<Timeline
+						t={t}
 						data={data}
-						text={text}
-						query={query}
-						close={() => select("")}
-						focus={table ? undefined : () => engine.current?.focus(index)}
-						selected={!!selection[current.row.path]}
-						change={() => setWeight(current.row.path, selection[current.row.path] ? 0 : 1)}
-						jump={jump}
-						source={() => open("sources")}
-						go={locate}
+						date={date}
+						dates={dates}
+						monthly={monthly}
+						playing={playing}
+						onPlay={play}
+						onSeek={seek}
+						onStep={setMonthly}
+						snapshot={frame.basis === "snapshot"}
+						onSnapshot={
+							frontier && comparison?.mode !== "date"
+								? () => {
+										play(false);
+										if (!snapshot) setDate(data.to);
+										setSnapshot(!snapshot);
+									}
+								: undefined
+						}
 					/>
-				)}
-			</main>
-			<Timeline
-				t={t}
-				data={data}
-				date={date}
-				dates={dates}
-				monthly={monthly}
-				playing={playing}
-				onPlay={play}
-				onSeek={seek}
-				onStep={setMonthly}
-				snapshot={frame.basis === "snapshot"}
-				onSnapshot={
-					frontier && comparison?.mode !== "date"
-						? () => {
-								play(false);
-								if (!snapshot) setDate(data.to);
-								setSnapshot(!snapshot);
-							}
-						: undefined
-				}
-			/>
+				</>
+			)}
 			{panel && (
 				<Modal
 					key={panel}
 					title={t[panel]}
 					close={() => open(null)}
-					wide={["explore", "allMaps", "language", "share"].includes(panel)}
+					wide={["allMaps", "language", "share"].includes(panel)}
 				>
-					{panel === "method" && <Method text={text} />}
-					{panel === "about" && <About text={text} />}
-					{panel === "sources" && <Sources data={data} text={text} map={map} />}
-					{panel === "explore" && (
-						<Finder
-							text={text}
-							items={items}
-							explore
-							select={(i) => {
-								inspect(i);
-								open(null);
-								if (!table) engine.current?.focus(i);
-							}}
-						/>
-					)}
 					{panel === "language" && (
 						<>
 							<div className="choiceList languages">
@@ -661,8 +694,7 @@ export function App({ data, text }: { data: Release; text: Text }) {
 										lang={o.locale}
 										aria-pressed={locale === o.locale}
 										onClick={() => {
-											url.searchParams.set("lang", o.locale);
-											location.assign(url.href);
+											location.assign(nav.href(page, route.source, o.locale));
 										}}
 									>
 										<span>{o.native}</span>

@@ -102,21 +102,21 @@ nav {
 	display: flex;
 	gap: clamp(24px, 2.4vw, 54px);
 }
-nav button {
+nav a {
 	height: 100%;
 	font-weight: 500;
 	color: #465453;
 	position: relative;
 }
-nav button svg {
+nav a svg {
 	display: block;
 	width: 16px;
 }
-nav .active {
+nav [aria-current] {
 	color: var(--accent);
 	font-weight: 650;
 }
-.active:after {
+nav [aria-current]:after {
 	content: "";
 	position: absolute;
 	bottom: 0;
@@ -672,7 +672,7 @@ dialog header {
 	margin: 0;
 	height: 72px;
 }
-nav button,
+nav a,
 .legend,
 .switch button,
 .tools button {
@@ -723,8 +723,7 @@ nav button,
 	.brand img {
 		width: 32px;
 	}
-	nav button span,
-	nav .active,
+	nav a span,
 	.share span,
 	.desktop,
 	.credit {
@@ -734,7 +733,7 @@ nav button,
 		display: block;
 	}
 	.share,
-	nav button {
+	nav a {
 		height: 40px;
 		width: 40px;
 		margin: 0;

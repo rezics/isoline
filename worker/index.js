@@ -1,6 +1,6 @@
 // Matching static files bypass the Worker except under /data/.
 const immutable = /^\/(data\/(?:parts|releases)\/[0-9a-f]{64}\.json)$/;
-const locale = /^\/(?:lang|[a-z]{2,3}(?:-[a-z]{2,8})*)\/?$/i;
+const appPage = /^(?:\/(?:lang|[a-z]{2,3}(?:-[a-z]{2,8})*))?(?:\/(?:explore|sources|methodology|about))?\/?$/i;
 
 function missing() {
 	return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
@@ -44,7 +44,7 @@ export default {
    return response;
 		}
 		if (pathname === "/data" || pathname.startsWith("/data/")) return missing();
-		if (locale.test(pathname)) {
+		if (appPage.test(pathname)) {
 			return env.ASSETS.fetch(new Request(new URL("/", request.url), request));
 		}
 		return env.ASSETS.fetch(request);

@@ -19,17 +19,18 @@ export function Finder({
 	items,
 	select,
 	text,
-	explore = false,
+	searchState,
 	visibleRows,
 }: {
 	items: Item[];
 	select: (i: number) => void;
 	text: Text;
-	explore?: boolean;
+	searchState?: [string, (value: string) => void];
 	visibleRows?: RefObject<Item[] | null>;
 }) {
 	const { t } = text;
-	const [q, search] = useState("");
+	const localSearch = useState("");
+	const [q, search] = searchState ?? localSearch;
 	const [order, sort] = useState({ k: "", d: 1 });
 	const rows = items
 		.map((c, i) => ({ c, i }))
@@ -59,7 +60,7 @@ export function Finder({
 		});
 	useImperativeHandle(visibleRows, () => rows.map(({ c }) => c));
 	return (
-		<div className={"finder" + (explore ? " searchResults" : "")}>
+		<div className="finder">
 			<label className="searchLine">
 				<Search />
 				<input
@@ -133,6 +134,7 @@ export function Viewer({
 	table,
 	tableRows,
 	engine,
+	focusOnOpen,
 	failed,
 	fail,
 	select,
@@ -145,6 +147,7 @@ export function Viewer({
 	table: boolean;
 	tableRows: RefObject<Item[] | null>;
 	engine: RefObject<MapControls | null>;
+	focusOnOpen: RefObject<boolean>;
 	failed: boolean;
 	fail: () => void;
 	select: (n: number) => void;
@@ -171,6 +174,10 @@ export function Viewer({
 			engine.current = createMap(canvas.current!, overlay.current!, latest.current.frame, (i) =>
 				latest.current.select(i),
 			);
+			if (focusOnOpen.current) {
+				focusOnOpen.current = false;
+				engine.current.focus(latest.current.frame.selected ?? -1);
+			}
 		}
 		init().catch((e) => {
 			console.error(e);
@@ -182,7 +189,7 @@ export function Viewer({
 			engine.current?.dispose();
 			engine.current = null;
 		};
-	}, [table, engine]);
+	}, [table, engine, focusOnOpen]);
 	useEffect(() => {
 		engine.current?.update(frame);
 	}, [frame, engine]);

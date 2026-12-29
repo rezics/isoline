@@ -1,18 +1,9 @@
 import { ArrowUpRight, ChevronLeft, ChevronRight, Crosshair, Plus, Minus, X } from "lucide-react";
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import {
-	history as series,
-	contributors,
-	type AtlasMap,
-	type Query,
-	type Row,
-	type Sample,
-} from "./engine";
-import { readPart, type Evidence, type Release } from "./data";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { history as series, contributors, type Query, type Row, type Sample } from "./engine";
+import type { Release } from "./data";
 import type { Text } from "./i18n";
 import { format, type Item } from "./presentation";
-import { useState } from "react";
-const repo = "https://github.com/rezics/isoline";
 export function Modal({
 	title,
 	close,
@@ -59,126 +50,6 @@ export function Link({ href, children }: { href: string; children: ReactNode }) 
 			{children}
 			<ArrowUpRight size={13} />
 		</a>
-	);
-}
-function Credit({ value }: { value: string }) {
-	return (
-		<>
-			{value.split(/(https:\/\/[^\s·)]+)/g).map((chunk, i) =>
-				chunk.startsWith("https://") ? (
-					<Link key={i} href={chunk.replace(/[.,]$/, "")}>
-						{chunk.split("/")[2]}
-					</Link>
-				) : (
-					chunk
-				),
-			)}
-		</>
-	);
-}
-export function Sources({ text, data, map }: { text: Text; data: Release; map: AtlasMap }) {
-	const { t, label } = text;
-	const [notes, setNotes] = useState<Evidence["supplement"]>();
-	useEffect(() => {
-		readPart<Evidence>(data.atlas.hash)
-			.then((e) => setNotes(e.supplement))
-			.catch(() => setNotes([]));
-	}, [data]);
-	return (
-		<>
-			<p>{t.sourceNote}</p>
-			{map.id === "frontier" && <p>{t.snapshotNote}</p>}
-			<p className="small">
-				{t.version} · <code>{data.id.slice(0, 16)}</code> · {data.to} UTC
-			</p>
-			{[map, ...data.maps.filter((m) => m.id !== map.id)]
-				.filter((m) => m.id !== "custom")
-				.map((m, i) => (
-					<details key={m.id} className="srcDoc" open={i === 0}>
-						<summary>
-							{label(m.name)} <small>· {m.cells.length}</small>
-						</summary>
-						<p>{label(m.about)}</p>
-						<Link href={m.source}>{t.source}</Link>
-						<p className="small">
-							<Credit value={m.credit} />
-						</p>
-						{m.id === "benchmarks" && (
-							<small>
-								{data.count.toLocaleString(text.locale)} · {data.source.collectedAt.slice(0, 10)}{" "}
-								UTC · {data.undated} {t.unknown}
-							</small>
-						)}
-						{["academic", "research", "subjects", "engineering", "math", "livebench"].includes(
-							m.id,
-						) && <Link href={repo + "/tree/main/data/science"}>{t.credits}</Link>}
-					</details>
-				))}
-			<h3>{t.origin}</h3>
-			<Link href={repo + "/tree/main/research/atlas-2026-12-29"}>
-				AI Capability Atlas · {data.atlas.snapshot}
-			</Link>
-			{notes?.map((n) => (
-				<div className="entry" key={n.id}>
-					<h4>
-						{t.supplement} · {n.series}
-					</h4>
-					<p>
-						{label(n.subject)} · {label(n.metric)} · {n.value}
-						{n.unit} · {label(n.scope)}
-					</p>
-					<Link href={n.url}>
-						{n.locator} · {n.date}
-					</Link>
-				</div>
-			))}
-		</>
-	);
-}
-export function Method({ text }: { text: Text }) {
-	const { t } = text;
-	return (
-		<>
-			<h3>{t.read}</h3>
-			<p>{t.readBody}</p>
-			<h3>{t.units}</h3>
-			<p>{t.unitsBody}</p>
-			<p className="small">
-				<b>{t.level}</b> · {t.cellMean} ({t.measured} + {t.estimated})
-			</p>
-			<h3>{t.estimated}</h3>
-			<p>{t.estimateRule}</p>
-			<p>{t.notHuman}</p>
-			<Link href={repo + "/blob/main/docs/backtest.md"}>
-				{t.estimated} · {text.label("Occupational skills")} · MAE
-			</Link>
-			<h3>{t.time}</h3>
-			<p>{t.snapshotNote}</p>
-			<p>{t.timeBody}</p>
-			<p>{t.datesNote}</p>
-			<Link href={repo + "/blob/main/docs/methodology.md"}>{t.method}</Link>
-		</>
-	);
-}
-export function About({ text }: { text: Text }) {
-	return (
-		<>
-			<div className="wordmark">
-				<img src="/isoline.svg" width={52} alt="" />
-				ISOLINE
-			</div>
-			<h3>{text.t.tagline}</h3>
-			<p>{text.t.intro}</p>
-			<Link href={repo}>{text.t.repository}</Link>
-			<h3>{text.t.credits}</h3>
-			<p>
-				<Link href="https://github.com/rezics">REZICS</Link> ·{" "}
-				<Link href="https://www.dictionaryofcolorcombinations.com/#combination-263">
-					Sanzo Wada · 263
-				</Link>
-			</p>
-			<p className="small">Wang Jie · 人类与 AI 的工作能力对比 · 2026</p>
-		</>
 	);
 }
 function EventDetail({ sample, source, text }: { sample: Sample; source: Row; text: Text }) {

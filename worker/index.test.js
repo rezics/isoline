@@ -62,12 +62,13 @@ test("streams only exact immutable paths and supports HEAD", async () => {
 	}
 });
 
-test("locale navigation falls back to the app while missing data and files return 404", async () => {
-	for (const path of ["/", "/lang", "/en", "/zh-Hant/?date=2026-02-01"]) {
+test("serves app pages with optional locales and returns 404 for missing data and files", async () => {
+	for (const path of ["/", "/lang", "/en", "/zh-Hant/?date=2026-02-01", "/about", "/zh-Hans/about/",
+		"/sources?map=academic", "/ar/methodology", "/explore", "/de/explore/"]) {
 		expect(await (await request(path)).text()).toBe("ISOLINE");
 	}
 	for (const path of ["/data", "/data/parts/bad.json", "/data/runs.jsonl",
-		`/data/releases/${"b".repeat(64)}.json`, "/assets/missing.js"]) {
+		`/data/releases/${"b".repeat(64)}.json`, "/assets/missing.js", "/about/missing", "/zh-Hans/missing"]) {
 		expect((await request(path)).status).toBe(404);
 	}
 });

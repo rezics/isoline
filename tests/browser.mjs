@@ -172,12 +172,61 @@ async function exercise(mobile) {
 	await inspect.getByText("GPQA Diamond", { exact: true }).waitFor();
 	assert.equal(await date.inputValue(), "2025-08-07");
 	await title("Close").click();
-	await title("Sources").click();
-	assert.equal(await page.locator("dialog details").count(), 18);
-	await esc();
-	await title("Methodology").click();
+	const visit = async (name, path) => {
+		await page.getByRole("navigation").getByRole("link", { name, exact: true }).click();
+		assert.equal(new URL(page.url()).pathname, path);
+		assert.equal(
+			new URL(page.url()).searchParams.get("release"),
+			new URL(pinned).searchParams.get("release"),
+		);
+		assert.equal(await page.locator("nav [aria-current=page]").getAttribute("title"), name);
+		assert.equal(await page.locator("dialog").count(), 0);
+		await fits(page);
+	};
+	await visit("Sources", "/sources");
+	assert.equal(await page.locator("main details").count(), 18);
+	assert.equal(await page.locator("details[open]").getAttribute("id"), "benchmarks");
+	await visit("About", "/about");
+	await page.getByRole("heading", { name: "About ISOLINE" }).waitFor();
+	const listings = page.locator(".sourceIndex li");
+	assert.equal(await listings.count(), 18);
+	assert.equal(await listings.locator('a[href^="https://"]').count(), 18);
+	await page
+		.locator(".archive")
+		.getByText(/PHYBench/)
+		.waitFor();
+	await listings.getByRole("link", { name: /Academic fields/ }).click();
+	assert.equal(new URL(page.url()).hash, "#academic");
+	await page.reload();
+	await page.locator("#academic[open]").waitFor();
+	assert.equal(
+		await page.locator("#academic a").first().getAttribute("href"),
+		"https://help.openalex.org/data/subfields/",
+	);
+	await page.goBack();
+	await page.locator("main.about").waitFor();
+	await page.goForward();
+	await page.locator("#academic[open]").waitFor();
+	await visit("Methodology", "/methodology");
 	await page.getByText("Reading the map").waitFor();
-	await esc();
+	await visit("Explore", "/explore");
+	assert.equal(await page.locator(".finder tbody tr").count(), 16);
+	await choose("academic");
+	await page.waitForURL(/map=academic/);
+	await choose("benchmarks");
+	await page.getByRole("searchbox").fill("gpqa");
+	await page.waitForURL(/q=gpqa/);
+	await page.reload();
+	await title("GPQA Diamond").click();
+	await inspect.getByText("GPQA Diamond", { exact: true }).waitFor();
+	await page.goBack();
+	await page.locator("main.explore").waitFor();
+	assert.equal(await page.getByRole("searchbox").inputValue(), "gpqa");
+	assert.equal(await page.locator(".finder tbody tr").count(), 1);
+	await page.getByRole("searchbox").fill("");
+	await visit("Atlas", "/");
+	assert.equal(await date.inputValue(), "2025-08-07");
+	assert.equal(await page.locator(".finder tbody tr").count(), 16);
 	await title("Language").click();
 	assert((await page.locator(".languages button").count()) >= 9);
 	await esc();
@@ -374,6 +423,20 @@ try {
 		assert.equal(await page.locator("html").getAttribute("lang"), locale);
 		assert.equal(await page.locator("html").getAttribute("dir"), dir);
 		assert.notEqual(await page.locator("h1").innerText(), "US employment");
+		await page.locator("nav .about").click();
+		assert.equal(new URL(page.url()).pathname, "/" + locale + "/about");
+		await page.locator(".sourceIndex").waitFor();
+		await fits(page);
+		await page.locator("nav .sources").click();
+		await page.locator("#employment[open]").waitFor();
+		await fits(page);
+		if (locale === "zh-Hans") {
+			await page.locator(".lang").click();
+			await page.locator('.languages [lang="zh-Hant"]').click();
+			await page.waitForURL(/zh-Hant\/sources/);
+			await page.locator("#employment[open]").waitFor();
+			assert.equal(await page.locator("h1").innerText(), "資料來源");
+		}
 	}
 	await page.close();
 	const unsupported = await browser.newPage();

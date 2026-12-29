@@ -10,7 +10,6 @@
 .compareForm,
 .pick,
 .searchLine,
-.wordmark,
 .toggle,
 .activeChoice,
 .evidence,
@@ -157,8 +156,7 @@ h1 svg {
 .inspector .value {
 	margin: 12px 0 5px;
 }
-.inspector .event,
-.srcDoc {
+.inspector .event {
 	margin-top: 14px;
 	border-top: 1px solid var(--rule);
 	padding-top: 12px;
@@ -297,18 +295,6 @@ button.primary:not(:disabled):hover {
 	background: #46605d;
 	color: white;
 }
-.srcDoc summary {
-	font-weight: 680;
-	list-style-position: inside;
-	cursor: pointer;
-}
-.srcDoc summary::marker {
-	color: var(--accent);
-}
-.srcDoc summary small {
-	color: var(--muted);
-	font-weight: 540;
-}
 .prose .small {
 	line-height: 1.65;
 	overflow-wrap: anywhere;
@@ -316,12 +302,6 @@ button.primary:not(:disabled):hover {
 .prose .small a {
 	display: inline-flex;
 	font-size: 12px;
-}
-.wordmark {
-	font-size: 23px;
-	letter-spacing: 0.14em;
-	font-weight: 820;
-	gap: 10px;
 }
 dialog.wide {
 	width: min(810px, 94%);
@@ -404,15 +384,6 @@ dialog small,
 	flex: 1;
 	padding: 8px 0;
 	outline-offset: 0;
-}
-.searchResults {
-	height: min(62dvh, 550px);
-}
-.searchResults .searchLine {
-	padding: 0 4px 8px;
-}
-.searchResults input {
-	margin: 0;
 }
 .scrollTable {
 	flex: 1;
@@ -506,7 +477,7 @@ th:last-child {
 	.byline {
 		display: none;
 	}
-	.topbar nav button.about span,
+	.topbar nav a.about span,
 	.right .lang span {
 		display: none;
 	}
@@ -515,7 +486,7 @@ th:last-child {
 	}
 }
 @media (max-width: 1100px) {
-	.topbar nav button:not(.active) span,
+	.topbar nav a:not([aria-current]) span,
 	.control span {
 		display: none;
 	}
@@ -543,7 +514,7 @@ th:last-child {
 	}
 }
 @media (min-width: 761px) and (max-width: 960px) {
-	.topbar nav .active span {
+	.topbar nav [aria-current] span {
 		display: none;
 	}
 	.topbar nav {
@@ -609,22 +580,18 @@ th:last-child {
 		gap: 0;
 		margin-inline-end: 0;
 	}
-	nav button,
+	nav a,
 	.topbar .right button {
 		width: 36px;
 		height: 40px;
 		padding: 0;
-	}
-	nav button.about,
-	.topbar nav .active {
-		display: none;
 	}
 	.right {
 		margin: 0;
 		gap: 0;
 	}
 	.right svg,
-	.topbar nav button svg {
+	.topbar nav a svg {
 		width: 17px;
 		height: 17px;
 	}
@@ -749,7 +716,7 @@ th:last-child {
 	}
 }
 @media (max-width: 365px) {
-	nav button,
+	nav a,
 	.topbar .right button {
 		width: 33px;
 	}
